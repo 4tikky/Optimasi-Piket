@@ -1,0 +1,585 @@
+semester_id,minggu,santri_id,jenis_piket,slot_id,tugas_id,kategori_pekerjaan,lokasi,shift,bobot_beban
+2025-GANJIL,1,S093,Reguler,R001,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,1,S080,Reguler,R001,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,1,S038,Reguler,R002,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,1,S071,Reguler,R002,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,1,S015,Reguler,R003,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,1,S049,Reguler,R003,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,1,S021,Reguler,R004,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,1,S050,Reguler,R004,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,1,S011,Reguler,R005,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,1,S095,Reguler,R005,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,1,S085,Reguler,R006,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,1,S081,Reguler,R006,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,1,S070,Reguler,R007,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,1,S072,Reguler,R007,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,1,S074,Reguler,R008,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,1,S063,Reguler,R008,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,1,S001,Reguler,R009,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,1,S043,Reguler,R009,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,1,S059,Reguler,R010,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,1,S086,Reguler,R010,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,1,S026,Reguler,R011,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,1,S067,Reguler,R011,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,1,S061,Reguler,R012,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,1,S053,Reguler,R012,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,1,S024,Reguler,R013,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,1,S028,Reguler,R013,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,1,S006,Reguler,R014,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,1,S088,Reguler,R014,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,1,S003,Reguler,R015,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,1,S062,Reguler,R015,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,1,S045,Reguler,R016,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,1,S065,Reguler,R016,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,1,S057,Reguler,R017,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,1,S027,Reguler,R017,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,1,S084,Reguler,R018,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,1,S091,Reguler,R018,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,1,S009,Reguler,R019,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,1,S025,Reguler,R019,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,1,S058,Reguler,R020,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,1,S076,Reguler,R020,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,1,S031,Reguler,R021,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,1,S047,Reguler,R021,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,1,S068,Reguler,R022,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,1,S077,Reguler,R022,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,1,S056,Reguler,R023,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,1,S090,Reguler,R023,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,1,S013,Reguler,R024,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,1,S054,Reguler,R024,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,1,S082,Roan Akbar,,T001,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,1,S041,Roan Akbar,,T001,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,1,S001,Roan Akbar,,T001,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,1,S047,Roan Akbar,,T002,Piket ndalem,Ndalem Ibu,Sore,2
+2025-GANJIL,1,S071,Roan Akbar,,T002,Piket ndalem,Ndalem Ibu,Sore,2
+2025-GANJIL,1,S060,Roan Akbar,,T003,Piket ndalem,Ndalem Umi,Pagi,2
+2025-GANJIL,1,S003,Roan Akbar,,T003,Piket ndalem,Ndalem Umi,Pagi,2
+2025-GANJIL,1,S054,Roan Akbar,,T004,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,1,S075,Roan Akbar,,T004,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,1,S013,Roan Akbar,,T004,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,1,S019,Roan Akbar,,T005,Menyapu,DS Atas,Pagi,1
+2025-GANJIL,1,S070,Roan Akbar,,T005,Menyapu,DS Atas,Pagi,1
+2025-GANJIL,1,S015,Roan Akbar,,T006,Membersihkan kamar mandi,DS Atas,Pagi,3
+2025-GANJIL,1,S044,Roan Akbar,,T006,Membersihkan kamar mandi,DS Atas,Pagi,3
+2025-GANJIL,1,S081,Roan Akbar,,T007,Membersihkan kamar mandi,DS Atas,Pagi,3
+2025-GANJIL,1,S046,Roan Akbar,,T007,Membersihkan kamar mandi,DS Atas,Pagi,3
+2025-GANJIL,1,S059,Roan Akbar,,T008,Pekerjaan gabungan,DS Atas,Pagi,3
+2025-GANJIL,1,S008,Roan Akbar,,T008,Pekerjaan gabungan,DS Atas,Pagi,3
+2025-GANJIL,1,S068,Roan Akbar,,T008,Pekerjaan gabungan,DS Atas,Pagi,3
+2025-GANJIL,1,S036,Roan Akbar,,T008,Pekerjaan gabungan,DS Atas,Pagi,3
+2025-GANJIL,1,S078,Roan Akbar,,T009,Membersihkan tempat wudhu,DS Atas,Pagi,2
+2025-GANJIL,1,S061,Roan Akbar,,T009,Membersihkan tempat wudhu,DS Atas,Pagi,2
+2025-GANJIL,1,S095,Roan Akbar,,T010,Pekerjaan gabungan,DS Bawah,Pagi,2
+2025-GANJIL,1,S049,Roan Akbar,,T010,Pekerjaan gabungan,DS Bawah,Pagi,2
+2025-GANJIL,1,S053,Roan Akbar,,T010,Pekerjaan gabungan,DS Bawah,Pagi,2
+2025-GANJIL,1,S039,Roan Akbar,,T011,Membersihkan kamar mandi,DS Bawah,Pagi,4
+2025-GANJIL,1,S084,Roan Akbar,,T011,Membersihkan kamar mandi,DS Bawah,Pagi,4
+2025-GANJIL,1,S002,Roan Akbar,,T012,Membersihkan kamar mandi,DS Bawah,Pagi,4
+2025-GANJIL,1,S020,Roan Akbar,,T012,Membersihkan kamar mandi,DS Bawah,Pagi,4
+2025-GANJIL,1,S022,Roan Akbar,,T013,Membersihkan tempat wudhu,DS Bawah,Pagi,2
+2025-GANJIL,1,S080,Roan Akbar,,T013,Membersihkan tempat wudhu,DS Bawah,Pagi,2
+2025-GANJIL,1,S024,Roan Akbar,,T014,Pekerjaan gabungan,DS Bawah,Pagi,2
+2025-GANJIL,1,S034,Roan Akbar,,T014,Pekerjaan gabungan,DS Bawah,Pagi,2
+2025-GANJIL,1,S093,Roan Akbar,,T015,Pekerjaan gabungan,DS Bawah,Pagi,3
+2025-GANJIL,1,S057,Roan Akbar,,T015,Pekerjaan gabungan,DS Bawah,Pagi,3
+2025-GANJIL,1,S083,Roan Akbar,,T015,Pekerjaan gabungan,DS Bawah,Pagi,3
+2025-GANJIL,1,S073,Roan Akbar,,T016,Menyapu,DN,Pagi,2
+2025-GANJIL,1,S052,Roan Akbar,,T016,Menyapu,DN,Pagi,2
+2025-GANJIL,1,S056,Roan Akbar,,T016,Menyapu,DN,Pagi,2
+2025-GANJIL,1,S079,Roan Akbar,,T017,Pekerjaan gabungan,DN,Pagi,4
+2025-GANJIL,1,S043,Roan Akbar,,T017,Pekerjaan gabungan,DN,Pagi,4
+2025-GANJIL,1,S062,Roan Akbar,,T017,Pekerjaan gabungan,DN,Pagi,4
+2025-GANJIL,1,S030,Roan Akbar,,T017,Pekerjaan gabungan,DN,Pagi,4
+2025-GANJIL,1,S010,Roan Akbar,,T018,Pekerjaan gabungan,AB Atas,Pagi,2
+2025-GANJIL,1,S051,Roan Akbar,,T018,Pekerjaan gabungan,AB Atas,Pagi,2
+2025-GANJIL,1,S058,Roan Akbar,,T019,Menata barang,AB Atas,Pagi,2
+2025-GANJIL,1,S091,Roan Akbar,,T019,Menata barang,AB Atas,Pagi,2
+2025-GANJIL,1,S055,Roan Akbar,,T020,Membersihkan kamar mandi,AB Atas,Pagi,3
+2025-GANJIL,1,S032,Roan Akbar,,T020,Membersihkan kamar mandi,AB Atas,Pagi,3
+2025-GANJIL,1,S086,Roan Akbar,,T021,Membersihkan kamar mandi,AB Atas,Pagi,3
+2025-GANJIL,1,S005,Roan Akbar,,T021,Membersihkan kamar mandi,AB Atas,Pagi,3
+2025-GANJIL,1,S016,Roan Akbar,,T022,Membersihkan kamar mandi,AB Atas,Pagi,3
+2025-GANJIL,1,S021,Roan Akbar,,T022,Membersihkan kamar mandi,AB Atas,Pagi,3
+2025-GANJIL,1,S067,Roan Akbar,,T023,Pekerjaan gabungan,AB Atas,Pagi,4
+2025-GANJIL,1,S011,Roan Akbar,,T023,Pekerjaan gabungan,AB Atas,Pagi,4
+2025-GANJIL,1,S063,Roan Akbar,,T024,Menata barang,AB Atas,Pagi,1
+2025-GANJIL,1,S048,Roan Akbar,,T025,Pekerjaan gabungan,AB Atas,Pagi,3
+2025-GANJIL,1,S006,Roan Akbar,,T025,Pekerjaan gabungan,AB Atas,Pagi,3
+2025-GANJIL,1,S026,Roan Akbar,,T025,Pekerjaan gabungan,AB Atas,Pagi,3
+2025-GANJIL,1,S066,Roan Akbar,,T026,Membuang sampah,AB Bawah,Pagi,3
+2025-GANJIL,1,S029,Roan Akbar,,T026,Membuang sampah,AB Bawah,Pagi,3
+2025-GANJIL,1,S027,Roan Akbar,,T026,Membuang sampah,AB Bawah,Pagi,3
+2025-GANJIL,1,S088,Roan Akbar,,T027,Membuang sampah,AB Bawah,Sore,2
+2025-GANJIL,1,S035,Roan Akbar,,T028,Pekerjaan gabungan,AB Bawah,Pagi,2
+2025-GANJIL,1,S069,Roan Akbar,,T028,Pekerjaan gabungan,AB Bawah,Pagi,2
+2025-GANJIL,1,S092,Roan Akbar,,T029,Mengepel,AB Bawah,Sore,2
+2025-GANJIL,1,S037,Roan Akbar,,T029,Mengepel,AB Bawah,Sore,2
+2025-GANJIL,1,S028,Roan Akbar,,T030,Membersihkan kamar mandi,AB Bawah,Pagi,4
+2025-GANJIL,1,S045,Roan Akbar,,T030,Membersihkan kamar mandi,AB Bawah,Pagi,4
+2025-GANJIL,1,S018,Roan Akbar,,T031,Membersihkan kamar mandi,AB Bawah,Pagi,4
+2025-GANJIL,1,S096,Roan Akbar,,T031,Membersihkan kamar mandi,AB Bawah,Pagi,4
+2025-GANJIL,1,S097,Roan Akbar,,T032,Membersihkan kamar mandi,AB Bawah,Pagi,4
+2025-GANJIL,1,S072,Roan Akbar,,T032,Membersihkan kamar mandi,AB Bawah,Pagi,4
+2025-GANJIL,1,S038,Roan Akbar,,T033,Membersihkan kamar mandi,AB Bawah,Pagi,4
+2025-GANJIL,1,S085,Roan Akbar,,T033,Membersihkan kamar mandi,AB Bawah,Pagi,4
+2025-GANJIL,1,S065,Roan Akbar,,T034,Mengepel,AB Bawah,Pagi,4
+2025-GANJIL,1,S050,Roan Akbar,,T034,Mengepel,AB Bawah,Pagi,4
+2025-GANJIL,1,S064,Roan Akbar,,T035,Pekerjaan gabungan,AB Bawah,Pagi,4
+2025-GANJIL,1,S007,Roan Akbar,,T035,Pekerjaan gabungan,AB Bawah,Pagi,4
+2025-GANJIL,1,S099,Roan Akbar,,T036,Pekerjaan gabungan,AB Bawah,Pagi,4
+2025-GANJIL,1,S089,Roan Akbar,,T036,Pekerjaan gabungan,AB Bawah,Pagi,4
+2025-GANJIL,1,S014,Roan Akbar,,T037,Pekerjaan gabungan,NI,Pagi,4
+2025-GANJIL,1,S009,Roan Akbar,,T037,Pekerjaan gabungan,NI,Pagi,4
+2025-GANJIL,1,S090,Roan Akbar,,T037,Pekerjaan gabungan,NI,Pagi,4
+2025-GANJIL,1,S087,Roan Akbar,,T037,Pekerjaan gabungan,NI,Pagi,4
+2025-GANJIL,1,S012,Roan Akbar,,T038,Pekerjaan gabungan,NI,Pagi,2
+2025-GANJIL,1,S076,Roan Akbar,,T038,Pekerjaan gabungan,NI,Pagi,2
+2025-GANJIL,1,S042,Roan Akbar,,T039,Membuang sampah,NI,Pagi,3
+2025-GANJIL,1,S023,Roan Akbar,,T039,Membuang sampah,NI,Pagi,3
+2025-GANJIL,1,S074,Roan Akbar,,T040,Membersihkan tempat wudhu,NI,Pagi,2
+2025-GANJIL,1,S017,Roan Akbar,,T040,Membersihkan tempat wudhu,NI,Pagi,2
+2025-GANJIL,1,S040,Roan Akbar,,T041,Menata barang,NI,Pagi,1
+2025-GANJIL,1,S033,Roan Akbar,,T042,Membersihkan kamar mandi,NI,Pagi,4
+2025-GANJIL,1,S004,Roan Akbar,,T042,Membersihkan kamar mandi,NI,Pagi,4
+2025-GANJIL,1,S077,Roan Akbar,,T043,Membersihkan kamar mandi,NI,Pagi,4
+2025-GANJIL,1,S025,Roan Akbar,,T043,Membersihkan kamar mandi,NI,Pagi,4
+2025-GANJIL,1,S094,Roan Akbar,,T044,Membersihkan kamar mandi,NI,Pagi,4
+2025-GANJIL,1,S031,Roan Akbar,,T044,Membersihkan kamar mandi,NI,Pagi,4
+2025-GANJIL,2,S023,Reguler,R001,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,2,S073,Reguler,R001,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,2,S078,Reguler,R002,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,2,S041,Reguler,R002,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,2,S012,Reguler,R003,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,2,S096,Reguler,R003,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,2,S079,Reguler,R004,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,2,S069,Reguler,R004,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,2,S083,Reguler,R005,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,2,S016,Reguler,R005,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,2,S010,Reguler,R006,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,2,S022,Reguler,R006,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,2,S052,Reguler,R007,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,2,S060,Reguler,R007,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,2,S075,Reguler,R008,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,2,S094,Reguler,R008,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,2,S082,Reguler,R009,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,2,S007,Reguler,R009,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,2,S002,Reguler,R010,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,2,S087,Reguler,R010,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,2,S005,Reguler,R011,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,2,S089,Reguler,R011,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,2,S037,Reguler,R012,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,2,S076,Reguler,R012,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,2,S051,Reguler,R013,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,2,S020,Reguler,R013,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,2,S044,Reguler,R014,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,2,S042,Reguler,R014,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,2,S035,Reguler,R015,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,2,S019,Reguler,R015,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,2,S008,Reguler,R016,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,2,S049,Reguler,R016,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,2,S066,Reguler,R017,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,2,S064,Reguler,R017,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,2,S046,Reguler,R018,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,2,S055,Reguler,R018,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,2,S092,Reguler,R019,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,2,S032,Reguler,R019,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,2,S053,Reguler,R020,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,2,S021,Reguler,R020,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,2,S034,Reguler,R021,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,2,S014,Reguler,R021,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,2,S039,Reguler,R022,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,2,S033,Reguler,R022,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,2,S040,Reguler,R023,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,2,S090,Reguler,R023,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,2,S056,Reguler,R024,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,2,S062,Reguler,R024,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,2,S073,Roan Akbar,,T001,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,2,S017,Roan Akbar,,T001,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,2,S087,Roan Akbar,,T001,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,2,S018,Roan Akbar,,T002,Piket ndalem,Ndalem Ibu,Sore,2
+2025-GANJIL,2,S034,Roan Akbar,,T002,Piket ndalem,Ndalem Ibu,Sore,2
+2025-GANJIL,2,S063,Roan Akbar,,T003,Piket ndalem,Ndalem Umi,Pagi,2
+2025-GANJIL,2,S019,Roan Akbar,,T003,Piket ndalem,Ndalem Umi,Pagi,2
+2025-GANJIL,2,S035,Roan Akbar,,T004,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,2,S092,Roan Akbar,,T004,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,2,S032,Roan Akbar,,T004,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,2,S041,Roan Akbar,,T005,Menyapu,DS Atas,Pagi,1
+2025-GANJIL,2,S024,Roan Akbar,,T005,Menyapu,DS Atas,Pagi,1
+2025-GANJIL,2,S010,Roan Akbar,,T006,Membersihkan kamar mandi,DS Atas,Pagi,3
+2025-GANJIL,2,S082,Roan Akbar,,T006,Membersihkan kamar mandi,DS Atas,Pagi,3
+2025-GANJIL,2,S013,Roan Akbar,,T007,Membersihkan kamar mandi,DS Atas,Pagi,3
+2025-GANJIL,2,S095,Roan Akbar,,T007,Membersihkan kamar mandi,DS Atas,Pagi,3
+2025-GANJIL,2,S002,Roan Akbar,,T008,Pekerjaan gabungan,DS Atas,Pagi,3
+2025-GANJIL,2,S077,Roan Akbar,,T008,Pekerjaan gabungan,DS Atas,Pagi,3
+2025-GANJIL,2,S007,Roan Akbar,,T008,Pekerjaan gabungan,DS Atas,Pagi,3
+2025-GANJIL,2,S006,Roan Akbar,,T008,Pekerjaan gabungan,DS Atas,Pagi,3
+2025-GANJIL,2,S015,Roan Akbar,,T009,Membersihkan tempat wudhu,DS Atas,Pagi,2
+2025-GANJIL,2,S094,Roan Akbar,,T009,Membersihkan tempat wudhu,DS Atas,Pagi,2
+2025-GANJIL,2,S012,Roan Akbar,,T010,Pekerjaan gabungan,DS Bawah,Pagi,2
+2025-GANJIL,2,S051,Roan Akbar,,T010,Pekerjaan gabungan,DS Bawah,Pagi,2
+2025-GANJIL,2,S052,Roan Akbar,,T010,Pekerjaan gabungan,DS Bawah,Pagi,2
+2025-GANJIL,2,S039,Roan Akbar,,T011,Membersihkan kamar mandi,DS Bawah,Pagi,4
+2025-GANJIL,2,S040,Roan Akbar,,T011,Membersihkan kamar mandi,DS Bawah,Pagi,4
+2025-GANJIL,2,S064,Roan Akbar,,T012,Membersihkan kamar mandi,DS Bawah,Pagi,4
+2025-GANJIL,2,S048,Roan Akbar,,T012,Membersihkan kamar mandi,DS Bawah,Pagi,4
+2025-GANJIL,2,S005,Roan Akbar,,T013,Membersihkan tempat wudhu,DS Bawah,Pagi,2
+2025-GANJIL,2,S096,Roan Akbar,,T013,Membersihkan tempat wudhu,DS Bawah,Pagi,2
+2025-GANJIL,2,S057,Roan Akbar,,T014,Pekerjaan gabungan,DS Bawah,Pagi,2
+2025-GANJIL,2,S030,Roan Akbar,,T014,Pekerjaan gabungan,DS Bawah,Pagi,2
+2025-GANJIL,2,S091,Roan Akbar,,T015,Pekerjaan gabungan,DS Bawah,Pagi,3
+2025-GANJIL,2,S053,Roan Akbar,,T015,Pekerjaan gabungan,DS Bawah,Pagi,3
+2025-GANJIL,2,S076,Roan Akbar,,T015,Pekerjaan gabungan,DS Bawah,Pagi,3
+2025-GANJIL,2,S093,Roan Akbar,,T016,Menyapu,DN,Pagi,2
+2025-GANJIL,2,S060,Roan Akbar,,T016,Menyapu,DN,Pagi,2
+2025-GANJIL,2,S031,Roan Akbar,,T016,Menyapu,DN,Pagi,2
+2025-GANJIL,2,S036,Roan Akbar,,T017,Pekerjaan gabungan,DN,Pagi,4
+2025-GANJIL,2,S069,Roan Akbar,,T017,Pekerjaan gabungan,DN,Pagi,4
+2025-GANJIL,2,S079,Roan Akbar,,T017,Pekerjaan gabungan,DN,Pagi,4
+2025-GANJIL,2,S058,Roan Akbar,,T017,Pekerjaan gabungan,DN,Pagi,4
+2025-GANJIL,2,S001,Roan Akbar,,T018,Pekerjaan gabungan,AB Atas,Pagi,2
+2025-GANJIL,2,S071,Roan Akbar,,T018,Pekerjaan gabungan,AB Atas,Pagi,2
+2025-GANJIL,2,S038,Roan Akbar,,T019,Menata barang,AB Atas,Pagi,2
+2025-GANJIL,2,S065,Roan Akbar,,T019,Menata barang,AB Atas,Pagi,2
+2025-GANJIL,2,S097,Roan Akbar,,T020,Membersihkan kamar mandi,AB Atas,Pagi,3
+2025-GANJIL,2,S008,Roan Akbar,,T020,Membersihkan kamar mandi,AB Atas,Pagi,3
+2025-GANJIL,2,S099,Roan Akbar,,T021,Membersihkan kamar mandi,AB Atas,Pagi,3
+2025-GANJIL,2,S025,Roan Akbar,,T021,Membersihkan kamar mandi,AB Atas,Pagi,3
+2025-GANJIL,2,S016,Roan Akbar,,T022,Membersihkan kamar mandi,AB Atas,Pagi,3
+2025-GANJIL,2,S078,Roan Akbar,,T022,Membersihkan kamar mandi,AB Atas,Pagi,3
+2025-GANJIL,2,S080,Roan Akbar,,T023,Pekerjaan gabungan,AB Atas,Pagi,4
+2025-GANJIL,2,S022,Roan Akbar,,T023,Pekerjaan gabungan,AB Atas,Pagi,4
+2025-GANJIL,2,S084,Roan Akbar,,T024,Menata barang,AB Atas,Pagi,1
+2025-GANJIL,2,S059,Roan Akbar,,T025,Pekerjaan gabungan,AB Atas,Pagi,3
+2025-GANJIL,2,S047,Roan Akbar,,T025,Pekerjaan gabungan,AB Atas,Pagi,3
+2025-GANJIL,2,S088,Roan Akbar,,T025,Pekerjaan gabungan,AB Atas,Pagi,3
+2025-GANJIL,2,S081,Roan Akbar,,T026,Membuang sampah,AB Bawah,Pagi,3
+2025-GANJIL,2,S004,Roan Akbar,,T026,Membuang sampah,AB Bawah,Pagi,3
+2025-GANJIL,2,S066,Roan Akbar,,T026,Membuang sampah,AB Bawah,Pagi,3
+2025-GANJIL,2,S067,Roan Akbar,,T027,Membuang sampah,AB Bawah,Sore,2
+2025-GANJIL,2,S027,Roan Akbar,,T028,Pekerjaan gabungan,AB Bawah,Pagi,2
+2025-GANJIL,2,S037,Roan Akbar,,T028,Pekerjaan gabungan,AB Bawah,Pagi,2
+2025-GANJIL,2,S045,Roan Akbar,,T029,Mengepel,AB Bawah,Sore,2
+2025-GANJIL,2,S026,Roan Akbar,,T029,Mengepel,AB Bawah,Sore,2
+2025-GANJIL,2,S049,Roan Akbar,,T030,Membersihkan kamar mandi,AB Bawah,Pagi,4
+2025-GANJIL,2,S009,Roan Akbar,,T030,Membersihkan kamar mandi,AB Bawah,Pagi,4
+2025-GANJIL,2,S033,Roan Akbar,,T031,Membersihkan kamar mandi,AB Bawah,Pagi,4
+2025-GANJIL,2,S029,Roan Akbar,,T031,Membersihkan kamar mandi,AB Bawah,Pagi,4
+2025-GANJIL,2,S023,Roan Akbar,,T032,Membersihkan kamar mandi,AB Bawah,Pagi,4
+2025-GANJIL,2,S061,Roan Akbar,,T032,Membersihkan kamar mandi,AB Bawah,Pagi,4
+2025-GANJIL,2,S050,Roan Akbar,,T033,Membersihkan kamar mandi,AB Bawah,Pagi,4
+2025-GANJIL,2,S054,Roan Akbar,,T033,Membersihkan kamar mandi,AB Bawah,Pagi,4
+2025-GANJIL,2,S042,Roan Akbar,,T034,Mengepel,AB Bawah,Pagi,4
+2025-GANJIL,2,S044,Roan Akbar,,T034,Mengepel,AB Bawah,Pagi,4
+2025-GANJIL,2,S062,Roan Akbar,,T035,Pekerjaan gabungan,AB Bawah,Pagi,4
+2025-GANJIL,2,S086,Roan Akbar,,T035,Pekerjaan gabungan,AB Bawah,Pagi,4
+2025-GANJIL,2,S028,Roan Akbar,,T036,Pekerjaan gabungan,AB Bawah,Pagi,4
+2025-GANJIL,2,S046,Roan Akbar,,T036,Pekerjaan gabungan,AB Bawah,Pagi,4
+2025-GANJIL,2,S068,Roan Akbar,,T037,Pekerjaan gabungan,NI,Pagi,4
+2025-GANJIL,2,S075,Roan Akbar,,T037,Pekerjaan gabungan,NI,Pagi,4
+2025-GANJIL,2,S056,Roan Akbar,,T037,Pekerjaan gabungan,NI,Pagi,4
+2025-GANJIL,2,S070,Roan Akbar,,T037,Pekerjaan gabungan,NI,Pagi,4
+2025-GANJIL,2,S014,Roan Akbar,,T038,Pekerjaan gabungan,NI,Pagi,2
+2025-GANJIL,2,S020,Roan Akbar,,T038,Pekerjaan gabungan,NI,Pagi,2
+2025-GANJIL,2,S085,Roan Akbar,,T039,Membuang sampah,NI,Pagi,3
+2025-GANJIL,2,S090,Roan Akbar,,T039,Membuang sampah,NI,Pagi,3
+2025-GANJIL,2,S074,Roan Akbar,,T040,Membersihkan tempat wudhu,NI,Pagi,2
+2025-GANJIL,2,S021,Roan Akbar,,T040,Membersihkan tempat wudhu,NI,Pagi,2
+2025-GANJIL,2,S055,Roan Akbar,,T041,Menata barang,NI,Pagi,1
+2025-GANJIL,2,S089,Roan Akbar,,T042,Membersihkan kamar mandi,NI,Pagi,4
+2025-GANJIL,2,S003,Roan Akbar,,T042,Membersihkan kamar mandi,NI,Pagi,4
+2025-GANJIL,2,S011,Roan Akbar,,T043,Membersihkan kamar mandi,NI,Pagi,4
+2025-GANJIL,2,S043,Roan Akbar,,T043,Membersihkan kamar mandi,NI,Pagi,4
+2025-GANJIL,2,S072,Roan Akbar,,T044,Membersihkan kamar mandi,NI,Pagi,4
+2025-GANJIL,2,S083,Roan Akbar,,T044,Membersihkan kamar mandi,NI,Pagi,4
+2025-GANJIL,3,S048,Reguler,R001,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,3,S055,Reguler,R001,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,3,S041,Reguler,R002,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,3,S027,Reguler,R002,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,3,S032,Reguler,R003,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,3,S009,Reguler,R003,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,3,S040,Reguler,R004,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,3,S045,Reguler,R004,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,3,S036,Reguler,R005,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,3,S029,Reguler,R005,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,3,S030,Reguler,R006,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,3,S099,Reguler,R006,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,3,S052,Reguler,R007,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,3,S079,Reguler,R007,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,3,S015,Reguler,R008,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,3,S019,Reguler,R008,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,3,S007,Reguler,R009,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,3,S073,Reguler,R009,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,3,S018,Reguler,R010,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,3,S017,Reguler,R010,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,3,S070,Reguler,R011,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,3,S065,Reguler,R011,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,3,S054,Reguler,R012,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,3,S003,Reguler,R012,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,3,S024,Reguler,R013,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,3,S087,Reguler,R013,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,3,S002,Reguler,R014,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,3,S071,Reguler,R014,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,3,S035,Reguler,R015,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,3,S025,Reguler,R015,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,3,S069,Reguler,R016,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,3,S005,Reguler,R016,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,3,S097,Reguler,R017,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,3,S004,Reguler,R017,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,3,S047,Reguler,R018,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,3,S080,Reguler,R018,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,3,S089,Reguler,R019,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,3,S058,Reguler,R019,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,3,S050,Reguler,R020,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,3,S063,Reguler,R020,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,3,S034,Reguler,R021,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,3,S077,Reguler,R021,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,3,S022,Reguler,R022,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,3,S093,Reguler,R022,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,3,S012,Reguler,R023,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,3,S037,Reguler,R023,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,3,S074,Reguler,R024,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,3,S067,Reguler,R024,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,3,S086,Roan Akbar,,T001,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,3,S080,Roan Akbar,,T001,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,3,S081,Roan Akbar,,T001,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,3,S071,Roan Akbar,,T002,Piket ndalem,Ndalem Ibu,Sore,2
+2025-GANJIL,3,S055,Roan Akbar,,T002,Piket ndalem,Ndalem Ibu,Sore,2
+2025-GANJIL,3,S026,Roan Akbar,,T003,Piket ndalem,Ndalem Umi,Pagi,2
+2025-GANJIL,3,S072,Roan Akbar,,T003,Piket ndalem,Ndalem Umi,Pagi,2
+2025-GANJIL,3,S035,Roan Akbar,,T004,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,3,S094,Roan Akbar,,T004,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,3,S079,Roan Akbar,,T004,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,3,S010,Roan Akbar,,T005,Menyapu,DS Atas,Pagi,1
+2025-GANJIL,3,S006,Roan Akbar,,T005,Menyapu,DS Atas,Pagi,1
+2025-GANJIL,3,S097,Roan Akbar,,T006,Membersihkan kamar mandi,DS Atas,Pagi,3
+2025-GANJIL,3,S037,Roan Akbar,,T006,Membersihkan kamar mandi,DS Atas,Pagi,3
+2025-GANJIL,3,S021,Roan Akbar,,T007,Membersihkan kamar mandi,DS Atas,Pagi,3
+2025-GANJIL,3,S032,Roan Akbar,,T007,Membersihkan kamar mandi,DS Atas,Pagi,3
+2025-GANJIL,3,S024,Roan Akbar,,T008,Pekerjaan gabungan,DS Atas,Pagi,3
+2025-GANJIL,3,S089,Roan Akbar,,T008,Pekerjaan gabungan,DS Atas,Pagi,3
+2025-GANJIL,3,S088,Roan Akbar,,T008,Pekerjaan gabungan,DS Atas,Pagi,3
+2025-GANJIL,3,S064,Roan Akbar,,T008,Pekerjaan gabungan,DS Atas,Pagi,3
+2025-GANJIL,3,S092,Roan Akbar,,T009,Membersihkan tempat wudhu,DS Atas,Pagi,2
+2025-GANJIL,3,S053,Roan Akbar,,T009,Membersihkan tempat wudhu,DS Atas,Pagi,2
+2025-GANJIL,3,S007,Roan Akbar,,T010,Pekerjaan gabungan,DS Bawah,Pagi,2
+2025-GANJIL,3,S019,Roan Akbar,,T010,Pekerjaan gabungan,DS Bawah,Pagi,2
+2025-GANJIL,3,S008,Roan Akbar,,T010,Pekerjaan gabungan,DS Bawah,Pagi,2
+2025-GANJIL,3,S076,Roan Akbar,,T011,Membersihkan kamar mandi,DS Bawah,Pagi,4
+2025-GANJIL,3,S028,Roan Akbar,,T011,Membersihkan kamar mandi,DS Bawah,Pagi,4
+2025-GANJIL,3,S034,Roan Akbar,,T012,Membersihkan kamar mandi,DS Bawah,Pagi,4
+2025-GANJIL,3,S099,Roan Akbar,,T012,Membersihkan kamar mandi,DS Bawah,Pagi,4
+2025-GANJIL,3,S014,Roan Akbar,,T013,Membersihkan tempat wudhu,DS Bawah,Pagi,2
+2025-GANJIL,3,S063,Roan Akbar,,T013,Membersihkan tempat wudhu,DS Bawah,Pagi,2
+2025-GANJIL,3,S013,Roan Akbar,,T014,Pekerjaan gabungan,DS Bawah,Pagi,2
+2025-GANJIL,3,S062,Roan Akbar,,T014,Pekerjaan gabungan,DS Bawah,Pagi,2
+2025-GANJIL,3,S061,Roan Akbar,,T015,Pekerjaan gabungan,DS Bawah,Pagi,3
+2025-GANJIL,3,S048,Roan Akbar,,T015,Pekerjaan gabungan,DS Bawah,Pagi,3
+2025-GANJIL,3,S017,Roan Akbar,,T015,Pekerjaan gabungan,DS Bawah,Pagi,3
+2025-GANJIL,3,S058,Roan Akbar,,T016,Menyapu,DN,Pagi,2
+2025-GANJIL,3,S030,Roan Akbar,,T016,Menyapu,DN,Pagi,2
+2025-GANJIL,3,S075,Roan Akbar,,T016,Menyapu,DN,Pagi,2
+2025-GANJIL,3,S016,Roan Akbar,,T017,Pekerjaan gabungan,DN,Pagi,4
+2025-GANJIL,3,S004,Roan Akbar,,T017,Pekerjaan gabungan,DN,Pagi,4
+2025-GANJIL,3,S015,Roan Akbar,,T017,Pekerjaan gabungan,DN,Pagi,4
+2025-GANJIL,3,S011,Roan Akbar,,T017,Pekerjaan gabungan,DN,Pagi,4
+2025-GANJIL,3,S074,Roan Akbar,,T018,Pekerjaan gabungan,AB Atas,Pagi,2
+2025-GANJIL,3,S027,Roan Akbar,,T018,Pekerjaan gabungan,AB Atas,Pagi,2
+2025-GANJIL,3,S033,Roan Akbar,,T019,Menata barang,AB Atas,Pagi,2
+2025-GANJIL,3,S060,Roan Akbar,,T019,Menata barang,AB Atas,Pagi,2
+2025-GANJIL,3,S012,Roan Akbar,,T020,Membersihkan kamar mandi,AB Atas,Pagi,3
+2025-GANJIL,3,S049,Roan Akbar,,T020,Membersihkan kamar mandi,AB Atas,Pagi,3
+2025-GANJIL,3,S073,Roan Akbar,,T021,Membersihkan kamar mandi,AB Atas,Pagi,3
+2025-GANJIL,3,S095,Roan Akbar,,T021,Membersihkan kamar mandi,AB Atas,Pagi,3
+2025-GANJIL,3,S022,Roan Akbar,,T022,Membersihkan kamar mandi,AB Atas,Pagi,3
+2025-GANJIL,3,S051,Roan Akbar,,T022,Membersihkan kamar mandi,AB Atas,Pagi,3
+2025-GANJIL,3,S043,Roan Akbar,,T023,Pekerjaan gabungan,AB Atas,Pagi,4
+2025-GANJIL,3,S078,Roan Akbar,,T023,Pekerjaan gabungan,AB Atas,Pagi,4
+2025-GANJIL,3,S050,Roan Akbar,,T024,Menata barang,AB Atas,Pagi,1
+2025-GANJIL,3,S002,Roan Akbar,,T025,Pekerjaan gabungan,AB Atas,Pagi,3
+2025-GANJIL,3,S036,Roan Akbar,,T025,Pekerjaan gabungan,AB Atas,Pagi,3
+2025-GANJIL,3,S018,Roan Akbar,,T025,Pekerjaan gabungan,AB Atas,Pagi,3
+2025-GANJIL,3,S046,Roan Akbar,,T026,Membuang sampah,AB Bawah,Pagi,3
+2025-GANJIL,3,S020,Roan Akbar,,T026,Membuang sampah,AB Bawah,Pagi,3
+2025-GANJIL,3,S023,Roan Akbar,,T026,Membuang sampah,AB Bawah,Pagi,3
+2025-GANJIL,3,S066,Roan Akbar,,T027,Membuang sampah,AB Bawah,Sore,2
+2025-GANJIL,3,S096,Roan Akbar,,T028,Pekerjaan gabungan,AB Bawah,Pagi,2
+2025-GANJIL,3,S054,Roan Akbar,,T028,Pekerjaan gabungan,AB Bawah,Pagi,2
+2025-GANJIL,3,S042,Roan Akbar,,T029,Mengepel,AB Bawah,Sore,2
+2025-GANJIL,3,S093,Roan Akbar,,T029,Mengepel,AB Bawah,Sore,2
+2025-GANJIL,3,S029,Roan Akbar,,T030,Membersihkan kamar mandi,AB Bawah,Pagi,4
+2025-GANJIL,3,S041,Roan Akbar,,T030,Membersihkan kamar mandi,AB Bawah,Pagi,4
+2025-GANJIL,3,S083,Roan Akbar,,T031,Membersihkan kamar mandi,AB Bawah,Pagi,4
+2025-GANJIL,3,S067,Roan Akbar,,T031,Membersihkan kamar mandi,AB Bawah,Pagi,4
+2025-GANJIL,3,S052,Roan Akbar,,T032,Membersihkan kamar mandi,AB Bawah,Pagi,4
+2025-GANJIL,3,S009,Roan Akbar,,T032,Membersihkan kamar mandi,AB Bawah,Pagi,4
+2025-GANJIL,3,S031,Roan Akbar,,T033,Membersihkan kamar mandi,AB Bawah,Pagi,4
+2025-GANJIL,3,S090,Roan Akbar,,T033,Membersihkan kamar mandi,AB Bawah,Pagi,4
+2025-GANJIL,3,S082,Roan Akbar,,T034,Mengepel,AB Bawah,Pagi,4
+2025-GANJIL,3,S040,Roan Akbar,,T034,Mengepel,AB Bawah,Pagi,4
+2025-GANJIL,3,S057,Roan Akbar,,T035,Pekerjaan gabungan,AB Bawah,Pagi,4
+2025-GANJIL,3,S038,Roan Akbar,,T035,Pekerjaan gabungan,AB Bawah,Pagi,4
+2025-GANJIL,3,S005,Roan Akbar,,T036,Pekerjaan gabungan,AB Bawah,Pagi,4
+2025-GANJIL,3,S059,Roan Akbar,,T036,Pekerjaan gabungan,AB Bawah,Pagi,4
+2025-GANJIL,3,S087,Roan Akbar,,T037,Pekerjaan gabungan,NI,Pagi,4
+2025-GANJIL,3,S084,Roan Akbar,,T037,Pekerjaan gabungan,NI,Pagi,4
+2025-GANJIL,3,S085,Roan Akbar,,T037,Pekerjaan gabungan,NI,Pagi,4
+2025-GANJIL,3,S077,Roan Akbar,,T037,Pekerjaan gabungan,NI,Pagi,4
+2025-GANJIL,3,S068,Roan Akbar,,T038,Pekerjaan gabungan,NI,Pagi,2
+2025-GANJIL,3,S045,Roan Akbar,,T038,Pekerjaan gabungan,NI,Pagi,2
+2025-GANJIL,3,S069,Roan Akbar,,T039,Membuang sampah,NI,Pagi,3
+2025-GANJIL,3,S047,Roan Akbar,,T039,Membuang sampah,NI,Pagi,3
+2025-GANJIL,3,S065,Roan Akbar,,T040,Membersihkan tempat wudhu,NI,Pagi,2
+2025-GANJIL,3,S044,Roan Akbar,,T040,Membersihkan tempat wudhu,NI,Pagi,2
+2025-GANJIL,3,S025,Roan Akbar,,T041,Menata barang,NI,Pagi,1
+2025-GANJIL,3,S070,Roan Akbar,,T042,Membersihkan kamar mandi,NI,Pagi,4
+2025-GANJIL,3,S091,Roan Akbar,,T042,Membersihkan kamar mandi,NI,Pagi,4
+2025-GANJIL,3,S056,Roan Akbar,,T043,Membersihkan kamar mandi,NI,Pagi,4
+2025-GANJIL,3,S001,Roan Akbar,,T043,Membersihkan kamar mandi,NI,Pagi,4
+2025-GANJIL,3,S003,Roan Akbar,,T044,Membersihkan kamar mandi,NI,Pagi,4
+2025-GANJIL,3,S039,Roan Akbar,,T044,Membersihkan kamar mandi,NI,Pagi,4
+2025-GANJIL,4,S017,Reguler,R001,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,4,S048,Reguler,R001,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,4,S088,Reguler,R002,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,4,S042,Reguler,R002,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,4,S096,Reguler,R003,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,4,S061,Reguler,R003,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,4,S094,Reguler,R004,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,4,S060,Reguler,R004,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,4,S097,Reguler,R005,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,4,S084,Reguler,R005,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,4,S020,Reguler,R006,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,4,S066,Reguler,R006,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,4,S072,Reguler,R007,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,4,S013,Reguler,R007,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,4,S074,Reguler,R008,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,4,S009,Reguler,R008,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,4,S081,Reguler,R009,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,4,S068,Reguler,R009,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,4,S018,Reguler,R010,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,4,S043,Reguler,R010,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,4,S056,Reguler,R011,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,4,S065,Reguler,R011,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,4,S021,Reguler,R012,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,4,S052,Reguler,R012,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,4,S099,Reguler,R013,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,4,S010,Reguler,R013,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,4,S006,Reguler,R014,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,4,S033,Reguler,R014,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,4,S008,Reguler,R015,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,4,S092,Reguler,R015,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,4,S079,Reguler,R016,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,4,S058,Reguler,R016,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,4,S057,Reguler,R017,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,4,S030,Reguler,R017,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,4,S064,Reguler,R018,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,4,S011,Reguler,R018,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,4,S026,Reguler,R019,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,4,S075,Reguler,R019,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,4,S062,Reguler,R020,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,4,S025,Reguler,R020,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,4,S078,Reguler,R021,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,4,S083,Reguler,R021,,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,4,S091,Reguler,R022,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,4,S031,Reguler,R022,,Piket ndalem,Ndalem Ibu,Sore,3
+2025-GANJIL,4,S054,Reguler,R023,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,4,S053,Reguler,R023,,Piket ndalem,Ndalem Umi,Pagi,3
+2025-GANJIL,4,S032,Reguler,R024,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,4,S045,Reguler,R024,,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,4,S083,Roan Akbar,,T001,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,4,S077,Roan Akbar,,T001,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,4,S036,Roan Akbar,,T001,Piket ndalem,Ndalem Ibu,Pagi,3
+2025-GANJIL,4,S099,Roan Akbar,,T002,Piket ndalem,Ndalem Ibu,Sore,2
+2025-GANJIL,4,S064,Roan Akbar,,T002,Piket ndalem,Ndalem Ibu,Sore,2
+2025-GANJIL,4,S021,Roan Akbar,,T003,Piket ndalem,Ndalem Umi,Pagi,2
+2025-GANJIL,4,S054,Roan Akbar,,T003,Piket ndalem,Ndalem Umi,Pagi,2
+2025-GANJIL,4,S060,Roan Akbar,,T004,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,4,S062,Roan Akbar,,T004,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,4,S052,Roan Akbar,,T004,Piket ndalem,Ndalem Umi,Sore,3
+2025-GANJIL,4,S045,Roan Akbar,,T005,Menyapu,DS Atas,Pagi,1
+2025-GANJIL,4,S002,Roan Akbar,,T005,Menyapu,DS Atas,Pagi,1
+2025-GANJIL,4,S041,Roan Akbar,,T006,Membersihkan kamar mandi,DS Atas,Pagi,3
+2025-GANJIL,4,S027,Roan Akbar,,T006,Membersihkan kamar mandi,DS Atas,Pagi,3
+2025-GANJIL,4,S046,Roan Akbar,,T007,Membersihkan kamar mandi,DS Atas,Pagi,3
+2025-GANJIL,4,S055,Roan Akbar,,T007,Membersihkan kamar mandi,DS Atas,Pagi,3
+2025-GANJIL,4,S049,Roan Akbar,,T008,Pekerjaan gabungan,DS Atas,Pagi,3
+2025-GANJIL,4,S030,Roan Akbar,,T008,Pekerjaan gabungan,DS Atas,Pagi,3
+2025-GANJIL,4,S067,Roan Akbar,,T008,Pekerjaan gabungan,DS Atas,Pagi,3
+2025-GANJIL,4,S039,Roan Akbar,,T008,Pekerjaan gabungan,DS Atas,Pagi,3
+2025-GANJIL,4,S014,Roan Akbar,,T009,Membersihkan tempat wudhu,DS Atas,Pagi,2
+2025-GANJIL,4,S016,Roan Akbar,,T009,Membersihkan tempat wudhu,DS Atas,Pagi,2
+2025-GANJIL,4,S059,Roan Akbar,,T010,Pekerjaan gabungan,DS Bawah,Pagi,2
+2025-GANJIL,4,S034,Roan Akbar,,T010,Pekerjaan gabungan,DS Bawah,Pagi,2
+2025-GANJIL,4,S051,Roan Akbar,,T010,Pekerjaan gabungan,DS Bawah,Pagi,2
+2025-GANJIL,4,S008,Roan Akbar,,T011,Membersihkan kamar mandi,DS Bawah,Pagi,4
+2025-GANJIL,4,S029,Roan Akbar,,T011,Membersihkan kamar mandi,DS Bawah,Pagi,4
+2025-GANJIL,4,S084,Roan Akbar,,T012,Membersihkan kamar mandi,DS Bawah,Pagi,4
+2025-GANJIL,4,S063,Roan Akbar,,T012,Membersihkan kamar mandi,DS Bawah,Pagi,4
+2025-GANJIL,4,S028,Roan Akbar,,T013,Membersihkan tempat wudhu,DS Bawah,Pagi,2
+2025-GANJIL,4,S038,Roan Akbar,,T013,Membersihkan tempat wudhu,DS Bawah,Pagi,2
+2025-GANJIL,4,S081,Roan Akbar,,T014,Pekerjaan gabungan,DS Bawah,Pagi,2
+2025-GANJIL,4,S065,Roan Akbar,,T014,Pekerjaan gabungan,DS Bawah,Pagi,2
+2025-GANJIL,4,S082,Roan Akbar,,T015,Pekerjaan gabungan,DS Bawah,Pagi,3
+2025-GANJIL,4,S092,Roan Akbar,,T015,Pekerjaan gabungan,DS Bawah,Pagi,3
+2025-GANJIL,4,S023,Roan Akbar,,T015,Pekerjaan gabungan,DS Bawah,Pagi,3
+2025-GANJIL,4,S091,Roan Akbar,,T016,Menyapu,DN,Pagi,2
+2025-GANJIL,4,S089,Roan Akbar,,T016,Menyapu,DN,Pagi,2
+2025-GANJIL,4,S009,Roan Akbar,,T016,Menyapu,DN,Pagi,2
+2025-GANJIL,4,S095,Roan Akbar,,T017,Pekerjaan gabungan,DN,Pagi,4
+2025-GANJIL,4,S020,Roan Akbar,,T017,Pekerjaan gabungan,DN,Pagi,4
+2025-GANJIL,4,S032,Roan Akbar,,T017,Pekerjaan gabungan,DN,Pagi,4
+2025-GANJIL,4,S026,Roan Akbar,,T017,Pekerjaan gabungan,DN,Pagi,4
+2025-GANJIL,4,S005,Roan Akbar,,T018,Pekerjaan gabungan,AB Atas,Pagi,2
+2025-GANJIL,4,S080,Roan Akbar,,T018,Pekerjaan gabungan,AB Atas,Pagi,2
+2025-GANJIL,4,S003,Roan Akbar,,T019,Menata barang,AB Atas,Pagi,2
+2025-GANJIL,4,S019,Roan Akbar,,T019,Menata barang,AB Atas,Pagi,2
+2025-GANJIL,4,S040,Roan Akbar,,T020,Membersihkan kamar mandi,AB Atas,Pagi,3
+2025-GANJIL,4,S066,Roan Akbar,,T020,Membersihkan kamar mandi,AB Atas,Pagi,3
+2025-GANJIL,4,S070,Roan Akbar,,T021,Membersihkan kamar mandi,AB Atas,Pagi,3
+2025-GANJIL,4,S007,Roan Akbar,,T021,Membersihkan kamar mandi,AB Atas,Pagi,3
+2025-GANJIL,4,S075,Roan Akbar,,T022,Membersihkan kamar mandi,AB Atas,Pagi,3
+2025-GANJIL,4,S072,Roan Akbar,,T022,Membersihkan kamar mandi,AB Atas,Pagi,3
+2025-GANJIL,4,S001,Roan Akbar,,T023,Pekerjaan gabungan,AB Atas,Pagi,4
+2025-GANJIL,4,S006,Roan Akbar,,T023,Pekerjaan gabungan,AB Atas,Pagi,4
+2025-GANJIL,4,S031,Roan Akbar,,T024,Menata barang,AB Atas,Pagi,1
+2025-GANJIL,4,S090,Roan Akbar,,T025,Pekerjaan gabungan,AB Atas,Pagi,3
+2025-GANJIL,4,S024,Roan Akbar,,T025,Pekerjaan gabungan,AB Atas,Pagi,3
+2025-GANJIL,4,S061,Roan Akbar,,T025,Pekerjaan gabungan,AB Atas,Pagi,3
+2025-GANJIL,4,S076,Roan Akbar,,T026,Membuang sampah,AB Bawah,Pagi,3
+2025-GANJIL,4,S071,Roan Akbar,,T026,Membuang sampah,AB Bawah,Pagi,3
+2025-GANJIL,4,S048,Roan Akbar,,T026,Membuang sampah,AB Bawah,Pagi,3
+2025-GANJIL,4,S011,Roan Akbar,,T027,Membuang sampah,AB Bawah,Sore,2
+2025-GANJIL,4,S025,Roan Akbar,,T028,Pekerjaan gabungan,AB Bawah,Pagi,2
+2025-GANJIL,4,S035,Roan Akbar,,T028,Pekerjaan gabungan,AB Bawah,Pagi,2
+2025-GANJIL,4,S058,Roan Akbar,,T029,Mengepel,AB Bawah,Sore,2
+2025-GANJIL,4,S010,Roan Akbar,,T029,Mengepel,AB Bawah,Sore,2
+2025-GANJIL,4,S017,Roan Akbar,,T030,Membersihkan kamar mandi,AB Bawah,Pagi,4
+2025-GANJIL,4,S037,Roan Akbar,,T030,Membersihkan kamar mandi,AB Bawah,Pagi,4
+2025-GANJIL,4,S097,Roan Akbar,,T031,Membersihkan kamar mandi,AB Bawah,Pagi,4
+2025-GANJIL,4,S093,Roan Akbar,,T031,Membersihkan kamar mandi,AB Bawah,Pagi,4
+2025-GANJIL,4,S042,Roan Akbar,,T032,Membersihkan kamar mandi,AB Bawah,Pagi,4
+2025-GANJIL,4,S012,Roan Akbar,,T032,Membersihkan kamar mandi,AB Bawah,Pagi,4
+2025-GANJIL,4,S085,Roan Akbar,,T033,Membersihkan kamar mandi,AB Bawah,Pagi,4
+2025-GANJIL,4,S088,Roan Akbar,,T033,Membersihkan kamar mandi,AB Bawah,Pagi,4
+2025-GANJIL,4,S033,Roan Akbar,,T034,Mengepel,AB Bawah,Pagi,4
+2025-GANJIL,4,S096,Roan Akbar,,T034,Mengepel,AB Bawah,Pagi,4
+2025-GANJIL,4,S094,Roan Akbar,,T035,Pekerjaan gabungan,AB Bawah,Pagi,4
+2025-GANJIL,4,S022,Roan Akbar,,T035,Pekerjaan gabungan,AB Bawah,Pagi,4
+2025-GANJIL,4,S069,Roan Akbar,,T036,Pekerjaan gabungan,AB Bawah,Pagi,4
+2025-GANJIL,4,S074,Roan Akbar,,T036,Pekerjaan gabungan,AB Bawah,Pagi,4
+2025-GANJIL,4,S015,Roan Akbar,,T037,Pekerjaan gabungan,NI,Pagi,4
+2025-GANJIL,4,S053,Roan Akbar,,T037,Pekerjaan gabungan,NI,Pagi,4
+2025-GANJIL,4,S013,Roan Akbar,,T037,Pekerjaan gabungan,NI,Pagi,4
+2025-GANJIL,4,S044,Roan Akbar,,T037,Pekerjaan gabungan,NI,Pagi,4
+2025-GANJIL,4,S004,Roan Akbar,,T038,Pekerjaan gabungan,NI,Pagi,2
+2025-GANJIL,4,S078,Roan Akbar,,T038,Pekerjaan gabungan,NI,Pagi,2
+2025-GANJIL,4,S073,Roan Akbar,,T039,Membuang sampah,NI,Pagi,3
+2025-GANJIL,4,S018,Roan Akbar,,T039,Membuang sampah,NI,Pagi,3
+2025-GANJIL,4,S050,Roan Akbar,,T040,Membersihkan tempat wudhu,NI,Pagi,2
+2025-GANJIL,4,S087,Roan Akbar,,T040,Membersihkan tempat wudhu,NI,Pagi,2
+2025-GANJIL,4,S057,Roan Akbar,,T041,Menata barang,NI,Pagi,1
+2025-GANJIL,4,S068,Roan Akbar,,T042,Membersihkan kamar mandi,NI,Pagi,4
+2025-GANJIL,4,S047,Roan Akbar,,T042,Membersihkan kamar mandi,NI,Pagi,4
+2025-GANJIL,4,S043,Roan Akbar,,T043,Membersihkan kamar mandi,NI,Pagi,4
+2025-GANJIL,4,S086,Roan Akbar,,T043,Membersihkan kamar mandi,NI,Pagi,4
+2025-GANJIL,4,S056,Roan Akbar,,T044,Membersihkan kamar mandi,NI,Pagi,4
+2025-GANJIL,4,S079,Roan Akbar,,T044,Membersihkan kamar mandi,NI,Pagi,4

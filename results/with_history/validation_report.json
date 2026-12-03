@@ -1,0 +1,103 @@
+{
+  "status": "lulus",
+  "jumlah_baris": {
+    "santri.csv": 99,
+    "slot_reguler.csv": 24,
+    "ketersediaan.csv": 2352,
+    "keanggotaan_semester.csv": 196,
+    "pekerjaan_roan.csv": 44,
+    "riwayat_piket.csv": 584,
+    "izin.csv": 0,
+    "jadwal_referensi.csv": 192,
+    "jadwal_roan_referensi.csv": 392,
+    "perubahan_ketersediaan.csv": 0,
+    "kondisi_awal.csv": 98,
+    "config.json": null
+  },
+  "kapasitas": {
+    "reguler_per_minggu": 48,
+    "roan_per_minggu": 98
+  },
+  "pemeriksaan": {
+    "jumlah_dan_id_santri": true,
+    "keanggotaan_semester": true,
+    "profil_santri": true,
+    "distribusi_santri": true,
+    "kelompok_santri": true,
+    "struktur_slot": true,
+    "kapasitas_reguler": true,
+    "grid_ketersediaan": true,
+    "id_tugas": true,
+    "kapasitas_roan": true,
+    "metadata_roan": true,
+    "bobot_roan": true,
+    "kelompok_roan": true,
+    "kelayakan_reguler": true,
+    "kelayakan_roan": true,
+    "periode_riwayat": true,
+    "riwayat_reguler_m1": true,
+    "riwayat_roan_m1": true,
+    "riwayat_reguler_m2": true,
+    "riwayat_roan_m2": true,
+    "riwayat_reguler_m3": true,
+    "riwayat_roan_m3": true,
+    "riwayat_reguler_m4": true,
+    "riwayat_roan_m4": true,
+    "kelayakan_reguler_arsip": true,
+    "kondisi_awal": true,
+    "periode_referensi": true,
+    "referensi_m5": true,
+    "referensi_m6": true,
+    "referensi_m7": true,
+    "referensi_m8": true,
+    "periode_referensi_roan": true,
+    "referensi_roan_m5": true,
+    "referensi_roan_m6": true,
+    "referensi_roan_m7": true,
+    "referensi_roan_m8": true,
+    "perubahan_ketersediaan": true,
+    "id_dan_jumlah_izin": true
+  },
+  "error": [],
+  "kelayakan": {
+    "reguler": {
+      "feasible": true,
+      "posisi_terisi": 48,
+      "posisi_dibutuhkan": 48,
+      "posisi_tidak_terisi": [],
+      "posisi_tanpa_kandidat": []
+    },
+    "roan": {
+      "feasible": true,
+      "posisi_terisi": 98,
+      "posisi_dibutuhkan": 98,
+      "posisi_tidak_terisi": [],
+      "posisi_tanpa_kandidat": []
+    },
+    "izin": {},
+    "reguler_arsip": {
+      "feasible": true,
+      "posisi_terisi": 48,
+      "posisi_dibutuhkan": 48,
+      "posisi_tidak_terisi": [],
+      "posisi_tanpa_kandidat": []
+    }
+  },
+  "skenario_dataset": "with_history",
+  "semester_aktif": "2026-GENAP",
+  "semester_riwayat": "2025-GANJIL",
+  "gunakan_riwayat_lintas_semester": true,
+  "distribusi": {
+    "kompleks": {
+      "AB Atas": 21,
+      "DS Bawah": 20,
+      "AB Bawah": 20,
+      "DS Atas": 21,
+      "NI": 16
+    },
+    "kelompok_piket": {
+      "AB": 57,
+      "DS": 41
+    }
+  }
+}

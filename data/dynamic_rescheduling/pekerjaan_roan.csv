@@ -1,0 +1,45 @@
+tugas_id,lokasi,jenis_pekerjaan,kategori_pekerjaan,shift,kapasitas,estimasi_durasi_menit,tingkat_kesulitan,bobot_beban,kelompok_diizinkan,sumber_data
+T001,Ndalem Ibu,Piket ndalem pagi dan mengelap kaca,Piket ndalem,Pagi,3,55,3,3,AB,referensi_jadwal;atribut_estimasi
+T002,Ndalem Ibu,Piket ndalem sore,Piket ndalem,Sore,2,45,2,2,AB,referensi_jadwal;atribut_estimasi
+T003,Ndalem Umi,Piket ndalem pagi,Piket ndalem,Pagi,2,45,2,2,DS,referensi_jadwal;atribut_estimasi
+T004,Ndalem Umi,Piket ndalem sore dan mengelap kaca,Piket ndalem,Sore,3,55,3,3,DS,referensi_jadwal;atribut_estimasi
+T005,DS Atas,Menyapu lorong,Menyapu,Pagi,2,25,1,1,AB|DS,referensi_jadwal;atribut_estimasi
+T006,DS Atas,Membersihkan kamar mandi 1,Membersihkan kamar mandi,Pagi,2,45,3,3,AB|DS,referensi_jadwal;atribut_estimasi
+T007,DS Atas,Membersihkan kamar mandi 2,Membersihkan kamar mandi,Pagi,2,45,3,3,AB|DS,referensi_jadwal;atribut_estimasi
+T008,DS Atas,Menyikat area depan kamar mandi dan jemuran,Pekerjaan gabungan,Pagi,4,65,3,3,AB|DS,referensi_jadwal;atribut_estimasi
+T009,DS Atas,Membersihkan tempat wudhu,Membersihkan tempat wudhu,Pagi,2,35,2,2,AB|DS,referensi_jadwal;atribut_estimasi
+T010,DS Bawah,Menyapu dan mengepel lorong,Pekerjaan gabungan,Pagi,3,50,2,2,AB|DS,referensi_jadwal;atribut_estimasi
+T011,DS Bawah,Membersihkan kamar mandi 1,Membersihkan kamar mandi,Pagi,2,50,3,4,AB|DS,referensi_jadwal;atribut_estimasi
+T012,DS Bawah,Membersihkan kamar mandi 2,Membersihkan kamar mandi,Pagi,2,50,3,4,AB|DS,referensi_jadwal;atribut_estimasi
+T013,DS Bawah,Membersihkan tempat wudhu dan menata ember,Membersihkan tempat wudhu,Pagi,2,40,2,2,AB|DS,referensi_jadwal;atribut_estimasi
+T014,DS Bawah,Membersihkan lorong belakang Ndalem Umi,Pekerjaan gabungan,Pagi,2,40,2,2,AB|DS,referensi_jadwal;atribut_estimasi
+T015,DS Bawah,Menyikat jemuran NI dan menata ember,Pekerjaan gabungan,Pagi,3,55,3,3,AB|DS,referensi_jadwal;atribut_estimasi
+T016,DN,Menyapu halaman ndalem dan lorong,Menyapu,Pagi,3,45,2,2,AB|DS,referensi_jadwal;atribut_estimasi
+T017,DN,Menyapu dan mengepel aula DN,Pekerjaan gabungan,Pagi,4,75,3,4,AB|DS,referensi_jadwal;atribut_estimasi
+T018,AB Atas,Menyapu dan mengepel lorong,Pekerjaan gabungan,Pagi,2,45,2,2,AB|DS,referensi_jadwal;atribut_estimasi
+T019,AB Atas,Menurunkan galon,Menata barang,Pagi,2,30,3,2,AB|DS,referensi_jadwal;atribut_estimasi
+T020,AB Atas,Membersihkan kamar mandi 1,Membersihkan kamar mandi,Pagi,2,45,3,3,AB|DS,referensi_jadwal;atribut_estimasi
+T021,AB Atas,Membersihkan kamar mandi 2,Membersihkan kamar mandi,Pagi,2,45,3,3,AB|DS,referensi_jadwal;atribut_estimasi
+T022,AB Atas,Membersihkan kamar mandi 3,Membersihkan kamar mandi,Pagi,2,45,3,3,AB|DS,referensi_jadwal;atribut_estimasi
+T023,AB Atas,Menyikat area depan kamar mandi,Pekerjaan gabungan,Pagi,2,50,3,4,AB|DS,referensi_jadwal;atribut_estimasi
+T024,AB Atas,Menata rak sandal,Menata barang,Pagi,1,25,1,1,AB|DS,referensi_jadwal;atribut_estimasi
+T025,AB Atas,Menyikat jemuran,Pekerjaan gabungan,Pagi,3,55,3,3,AB|DS,referensi_jadwal;atribut_estimasi
+T026,AB Bawah,Membuang sampah pagi dan mencuci tempat sampah,Membuang sampah,Pagi,3,50,3,3,AB|DS,referensi_jadwal;atribut_estimasi
+T027,AB Bawah,Membuang sampah sore,Membuang sampah,Sore,1,30,2,2,AB|DS,referensi_jadwal;atribut_estimasi
+T028,AB Bawah,Menyapu dan mengepel lorong pagi,Pekerjaan gabungan,Pagi,2,45,2,2,AB|DS,referensi_jadwal;atribut_estimasi
+T029,AB Bawah,Mengepel lorong sore,Mengepel,Sore,2,35,2,2,AB|DS,referensi_jadwal;atribut_estimasi
+T030,AB Bawah,Membersihkan kamar mandi 1,Membersihkan kamar mandi,Pagi,2,50,3,4,AB|DS,referensi_jadwal;atribut_estimasi
+T031,AB Bawah,Membersihkan kamar mandi 2,Membersihkan kamar mandi,Pagi,2,50,3,4,AB|DS,referensi_jadwal;atribut_estimasi
+T032,AB Bawah,Membersihkan kamar mandi 3,Membersihkan kamar mandi,Pagi,2,50,3,4,AB|DS,referensi_jadwal;atribut_estimasi
+T033,AB Bawah,Membersihkan kamar mandi 4,Membersihkan kamar mandi,Pagi,2,50,3,4,AB|DS,referensi_jadwal;atribut_estimasi
+T034,AB Bawah,Membersihkan lantai hitam,Mengepel,Pagi,2,55,3,4,AB|DS,referensi_jadwal;atribut_estimasi
+T035,AB Bawah,Menyikat area depan kamar mandi,Pekerjaan gabungan,Pagi,2,55,3,4,AB|DS,referensi_jadwal;atribut_estimasi
+T036,AB Bawah,Menyikat jemuran,Pekerjaan gabungan,Pagi,2,55,3,4,AB|DS,referensi_jadwal;atribut_estimasi
+T037,NI,Menyapu dan mengepel aula kecil dan besar,Pekerjaan gabungan,Pagi,4,80,3,4,AB|DS,referensi_jadwal;atribut_estimasi
+T038,NI,Menyapu dan mengepel lorong,Pekerjaan gabungan,Pagi,2,45,2,2,AB|DS,referensi_jadwal;atribut_estimasi
+T039,NI,Membuang sampah dan mencuci tempat sampah,Membuang sampah,Pagi,2,45,3,3,AB|DS,referensi_jadwal;atribut_estimasi
+T040,NI,Membersihkan tempat wudhu,Membersihkan tempat wudhu,Pagi,2,35,2,2,AB|DS,referensi_jadwal;atribut_estimasi
+T041,NI,Menata sandal dan sepatu,Menata barang,Pagi,1,30,1,1,AB|DS,referensi_jadwal;atribut_estimasi
+T042,NI,Membersihkan kamar mandi 6,Membersihkan kamar mandi,Pagi,2,50,3,4,AB|DS,referensi_jadwal;atribut_estimasi
+T043,NI,Membersihkan kamar mandi 7,Membersihkan kamar mandi,Pagi,2,50,3,4,AB|DS,referensi_jadwal;atribut_estimasi
+T044,NI,Membersihkan kamar mandi 8,Membersihkan kamar mandi,Pagi,2,50,3,4,AB|DS,referensi_jadwal;atribut_estimasi

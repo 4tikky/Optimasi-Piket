@@ -1,0 +1,99 @@
+semester_id,santri_id,frekuensi_reguler_historis,akumulasi_beban_historis,tugas_roan_terakhir,kategori_roan_terakhir,minggu_roan_terakhir
+2026-GENAP,S001,1,16,T023,Pekerjaan gabungan,4
+2026-GENAP,S002,2,17,T005,Menyapu,4
+2026-GENAP,S003,2,18,T019,Menata barang,4
+2026-GENAP,S004,1,16,T038,Pekerjaan gabungan,4
+2026-GENAP,S005,2,17,T018,Pekerjaan gabungan,4
+2026-GENAP,S006,2,17,T023,Pekerjaan gabungan,4
+2026-GENAP,S007,2,18,T021,Membersihkan kamar mandi,4
+2026-GENAP,S008,2,18,T011,Membersihkan kamar mandi,4
+2026-GENAP,S009,3,23,T016,Menyapu,4
+2026-GENAP,S010,2,14,T029,Mengepel,4
+2026-GENAP,S011,2,20,T027,Membuang sampah,4
+2026-GENAP,S012,2,17,T032,Membersihkan kamar mandi,4
+2026-GENAP,S013,2,18,T037,Pekerjaan gabungan,4
+2026-GENAP,S014,1,13,T009,Membersihkan tempat wudhu,4
+2026-GENAP,S015,2,19,T037,Pekerjaan gabungan,4
+2026-GENAP,S016,1,15,T009,Membersihkan tempat wudhu,4
+2026-GENAP,S017,2,18,T030,Membersihkan kamar mandi,4
+2026-GENAP,S018,2,18,T039,Membuang sampah,4
+2026-GENAP,S019,2,13,T019,Menata barang,4
+2026-GENAP,S020,2,19,T017,Pekerjaan gabungan,4
+2026-GENAP,S021,3,19,T003,Piket ndalem,4
+2026-GENAP,S022,2,19,T035,Pekerjaan gabungan,4
+2026-GENAP,S023,1,16,T015,Pekerjaan gabungan,4
+2026-GENAP,S024,2,15,T025,Pekerjaan gabungan,4
+2026-GENAP,S025,3,19,T028,Pekerjaan gabungan,4
+2026-GENAP,S026,2,17,T017,Pekerjaan gabungan,4
+2026-GENAP,S027,2,16,T006,Membersihkan kamar mandi,4
+2026-GENAP,S028,1,17,T013,Membersihkan tempat wudhu,4
+2026-GENAP,S029,1,18,T011,Membersihkan kamar mandi,4
+2026-GENAP,S030,2,17,T008,Pekerjaan gabungan,4
+2026-GENAP,S031,2,17,T024,Menata barang,4
+2026-GENAP,S032,3,22,T017,Pekerjaan gabungan,4
+2026-GENAP,S033,2,20,T034,Mengepel,4
+2026-GENAP,S034,2,16,T010,Pekerjaan gabungan,4
+2026-GENAP,S035,2,16,T028,Pekerjaan gabungan,4
+2026-GENAP,S036,1,16,T001,Piket ndalem,4
+2026-GENAP,S037,2,17,T030,Membersihkan kamar mandi,4
+2026-GENAP,S038,1,15,T013,Membersihkan tempat wudhu,4
+2026-GENAP,S039,1,18,T008,Pekerjaan gabungan,4
+2026-GENAP,S040,2,18,T020,Membersihkan kamar mandi,4
+2026-GENAP,S041,2,17,T006,Membersihkan kamar mandi,4
+2026-GENAP,S042,2,19,T032,Membersihkan kamar mandi,4
+2026-GENAP,S043,2,22,T043,Membersihkan kamar mandi,4
+2026-GENAP,S044,1,16,T037,Pekerjaan gabungan,4
+2026-GENAP,S045,3,18,T005,Menyapu,4
+2026-GENAP,S046,1,16,T007,Membersihkan kamar mandi,4
+2026-GENAP,S047,2,18,T042,Membersihkan kamar mandi,4
+2026-GENAP,S048,2,19,T026,Membuang sampah,4
+2026-GENAP,S049,2,18,T008,Pekerjaan gabungan,4
+2026-GENAP,S050,2,17,T040,Membersihkan tempat wudhu,4
+2026-GENAP,S051,1,12,T010,Pekerjaan gabungan,4
+2026-GENAP,S052,3,20,T004,Piket ndalem,4
+2026-GENAP,S053,3,20,T037,Pekerjaan gabungan,4
+2026-GENAP,S054,3,20,T003,Piket ndalem,4
+2026-GENAP,S055,2,15,T007,Membersihkan kamar mandi,4
+2026-GENAP,S056,3,23,T044,Membersihkan kamar mandi,4
+2026-GENAP,S057,2,16,T041,Menata barang,4
+2026-GENAP,S058,3,19,T029,Mengepel,4
+2026-GENAP,S059,1,15,T010,Pekerjaan gabungan,4
+2026-GENAP,S060,2,15,T004,Piket ndalem,4
+2026-GENAP,S061,2,18,T025,Pekerjaan gabungan,4
+2026-GENAP,S062,3,22,T004,Piket ndalem,4
+2026-GENAP,S063,2,15,T012,Membersihkan kamar mandi,4
+2026-GENAP,S064,2,19,T002,Piket ndalem,4
+2026-GENAP,S065,3,19,T014,Pekerjaan gabungan,4
+2026-GENAP,S066,2,17,T020,Membersihkan kamar mandi,4
+2026-GENAP,S067,2,19,T008,Pekerjaan gabungan,4
+2026-GENAP,S068,2,19,T042,Membersihkan kamar mandi,4
+2026-GENAP,S069,2,19,T036,Pekerjaan gabungan,4
+2026-GENAP,S070,2,18,T021,Membersihkan kamar mandi,4
+2026-GENAP,S071,2,15,T026,Membuang sampah,4
+2026-GENAP,S072,2,19,T022,Membersihkan kamar mandi,4
+2026-GENAP,S073,2,17,T039,Membuang sampah,4
+2026-GENAP,S074,3,19,T036,Pekerjaan gabungan,4
+2026-GENAP,S075,2,18,T022,Membersihkan kamar mandi,4
+2026-GENAP,S076,2,18,T026,Membuang sampah,4
+2026-GENAP,S077,2,20,T001,Piket ndalem,4
+2026-GENAP,S078,2,17,T038,Pekerjaan gabungan,4
+2026-GENAP,S079,3,24,T044,Membersihkan kamar mandi,4
+2026-GENAP,S080,2,17,T018,Pekerjaan gabungan,4
+2026-GENAP,S081,2,17,T014,Pekerjaan gabungan,4
+2026-GENAP,S082,1,16,T015,Pekerjaan gabungan,4
+2026-GENAP,S083,2,20,T001,Piket ndalem,4
+2026-GENAP,S084,2,19,T012,Membersihkan kamar mandi,4
+2026-GENAP,S085,1,18,T033,Membersihkan kamar mandi,4
+2026-GENAP,S086,1,17,T043,Membersihkan kamar mandi,4
+2026-GENAP,S087,2,19,T040,Membersihkan tempat wudhu,4
+2026-GENAP,S088,2,18,T033,Membersihkan kamar mandi,4
+2026-GENAP,S089,2,19,T016,Menyapu,4
+2026-GENAP,S090,2,20,T025,Pekerjaan gabungan,4
+2026-GENAP,S091,2,17,T016,Menyapu,4
+2026-GENAP,S092,2,16,T015,Pekerjaan gabungan,4
+2026-GENAP,S093,2,17,T031,Membersihkan kamar mandi,4
+2026-GENAP,S094,2,19,T035,Pekerjaan gabungan,4
+2026-GENAP,S095,1,15,T017,Pekerjaan gabungan,4
+2026-GENAP,S096,2,18,T034,Mengepel,4
+2026-GENAP,S097,2,20,T031,Membersihkan kamar mandi,4
+2026-GENAP,S098,0,0,,,
