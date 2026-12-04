@@ -1,0 +1,53 @@
+{
+  "mode": "quick",
+  "development_seeds": [
+    11,
+    22
+  ],
+  "evaluation_seeds": [
+    101,
+    202
+  ],
+  "execution_seed": 2026,
+  "ablation_execution_seeds": [
+    2026
+  ],
+  "robustness_seeds": [
+    101
+  ],
+  "multiweek_seeds": [
+    101
+  ],
+  "horizon": 2,
+  "workers": 2,
+  "screen_generations": 5,
+  "population_sizes": [
+    30,
+    50
+  ],
+  "generation_counts": [
+    5,
+    8
+  ],
+  "rates": [
+    [
+      0.8,
+      0.2
+    ],
+    [
+      0.9,
+      0.1
+    ]
+  ],
+  "selection": [
+    [
+      2,
+      1
+    ],
+    [
+      3,
+      2
+    ]
+  ],
+  "shortlist": 2
+}

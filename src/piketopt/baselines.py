@@ -21,23 +21,24 @@ def greedy_regular(problem):
     return tuple(matched[pos.slot, pos.number] for pos in problem.positions)
 
 
-def exact_regular(problem):
+def exact_regular(problem, evaluate=None):
     if not problem.separable:
         return None
+    evaluate = problem.evaluate if evaluate is None else evaluate
     best = list(problem.witness)
     for block in problem.blocks.values():
         if all(problem.pool[i] == problem.pool[block[0]] for i in block):
             choices = combinations(problem.pool[block[0]], len(block))
         else:
             choices = product(*(problem.pool[i] for i in block))
-        current, block_score = tuple(best), problem.evaluate(best)
+        current, block_score = tuple(best), evaluate(best)
         for workers in choices:
             if len(set(workers)) != len(workers):
                 continue
             candidate = list(best)
             for index, worker in zip(block, workers):
                 candidate[index] = worker
-            score = problem.evaluate(candidate)
+            score = evaluate(candidate)
             if score < block_score:
                 current, block_score = tuple(candidate), score
         best = list(current)

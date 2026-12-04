@@ -32,7 +32,7 @@ class GAResult:
     runtime: float
 
 
-def run_ga(problem, config):
+def run_ga(problem, config, *, mutation_policy=None):
     rng = Random(config.random_seed)
     start = perf_counter()
     evaluations = 0
@@ -73,6 +73,8 @@ def run_ga(problem, config):
         expired = config.early_stopping is not None and generation - best_generation >= config.early_stopping
         if generation == config.generations or expired:
             break
+        mutation_rate = (mutation_policy(config.mutation_rate, generation - best_generation)
+                         if mutation_policy else config.mutation_rate)
         next_population = population[:config.elite_size]
         while len(next_population) < config.population_size:
             parent_a = tournament(population, config.tournament_size, rng)
@@ -83,7 +85,7 @@ def run_ga(problem, config):
                 child = parent_a.chromosome
                 if rng.random() < config.crossover_rate:
                     child = problem.crossover(child, parent_b.chromosome, rng)
-                if rng.random() < config.mutation_rate:
+                if rng.random() < mutation_rate:
                     child = problem.mutate(child, rng)
                 if problem.validate(child):
                     child = problem.repair(child, rng)
