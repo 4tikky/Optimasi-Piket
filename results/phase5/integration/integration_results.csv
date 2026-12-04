@@ -1,0 +1,5 @@
+scenario,status,completed_locked,santri_asal,pengganti,beban_asal,beban_pengganti,prioritas_asal,initial_regular,initial_roan,regular_published,regular_executions_completed,regular_people_with_actual,regular_workload_credit,roan_executions_completed,regular_preservation_rate,roan_preservation_rate,priorities,roan_priority_fulfillment,actual_workload_variance,actual_frequency_gini,prior_records,final_ledger_records
+S8,SUDAH_DIKONFIRMASI,True,,,,,,,,,,,,,,,,,,,,
+S13_izin,LAYAK,,S048,S057,0,3,False,,,,,,,,,,,,,,,
+S13_tanpa_izin,LAYAK,,S048,S057,0,3,True,,,,,,,,,,,,,,,
+S15,LAYAK,,,,,,,46,98,46,45,45,135,95,0.9782608695652174,0.9387755102040817,1,1.0,9.185443565181174,0.1689342403628118,584,725

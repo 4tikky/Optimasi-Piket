@@ -11,7 +11,7 @@ from ..history import Ledger
 from . import regular, roan
 from .models import (
     APPROVED, CANCELLED, FEASIBLE, INFEASIBLE, NEEDS_DECISION, PENDING, REGULAR, REJECTED, ROAN,
-    Approval, CatalogApproval, Decision, DomainError, WIB, Leave, Preview, Revision, ScopeApproval, Unresolved,
+    Approval, CatalogApproval, CrossSlotProposal, Decision, DomainError, WIB, Leave, Preview, Revision, ScopeApproval, Unresolved,
     deadline, diff, wib,
 )
 
@@ -291,6 +291,18 @@ class ScheduleService:
         problem = regular.RegularRepair(self.week, self.snapshot, self._ledger.state(self.week, True),
                                         mutable,affected,active,self._permits(at))
         return tuple(row for row in problem.info if row.assignment_id == assignment_id)
+
+    def propose_cross_slot_approval(self, izin_id, at):
+        """Bentuk draf persetujuan tanpa mengubah eligibilitas atau jadwal."""
+        leave = self._get_leave(izin_id)
+        key = leave.request.assignment_id
+        if leave.status_izin != APPROVED or key is None:
+            raise DomainError("PERSETUJUAN_LINTAS_SLOT", "Draf memerlukan posisi reguler dengan izin disetujui.")
+        target = self._in_context(key)
+        candidates = self.find_replacement_candidates(key, at)
+        return tuple(CrossSlotProposal(izin_id, key, row.santri_id, self.week.semester, self.week.number,
+                                       target.tanggal, self.snapshot.revision_id)
+                     for row in candidates if row.status == "BUTUH_PERSETUJUAN")
 
     def approve_cross_slot_replacement(self, approval_id, izin_id, replacement, actor, at, reason):
         actor.admin()

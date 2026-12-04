@@ -1,4 +1,4 @@
-# PiketOpt · Phase 4
+# PiketOpt · Phase 5
 
 **Optimasi Penjadwalan Piket Santri di Pondok Pesantren Mahasiswa Nurul Hikmah Tembalang Menggunakan Genetic Algorithm**
 
@@ -86,3 +86,11 @@ Mode standard memakai lima seed development dan sepuluh seed held-out. Perintah 
 
 - [Ringkasan hasil Phase 4](results/phase4/standard/phase4_summary.md) · [Temuan dan interpretasi akademik](docs/experimental_findings.md)
 - [Desain](docs/phase4_experiment_design.md) · [Operator](docs/genetic_operator_comparison.md) · [Tuning](docs/parameter_tuning.md) · [Metrik](docs/evaluation_metrics.md)
+
+
+## Penjadwalan ulang Phase 5
+
+Jalankan `python scripts/run_phase5.py --output results/phase5-v2`, lalu `python scripts/plot_phase5.py --results-dir results/phase5-v2`. Artefak yang sudah dijalankan ada di `results/phase5/`. Gunakan folder keluaran baru agar hasil sebelumnya tidak tertimpa.
+
+- [Hasil Phase 5](results/phase5/phase5_summary.md) · [Alur izin](docs/leave_management_workflow.md) · [Formula gangguan](docs/schedule_disruption.md)
+- [Penjadwalan ulang](docs/phase5_dynamic_rescheduling.md) · [Desain eksperimen](docs/rescheduling_experiment_design.md) · [Kontrak layanan Phase 6](docs/application_service_contract.md)

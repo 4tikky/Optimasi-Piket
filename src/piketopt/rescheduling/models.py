@@ -157,6 +157,17 @@ class Leave:
 
 
 @dataclass(frozen=True)
+class CrossSlotProposal:
+    izin_id: str
+    assignment_id: str
+    santri_pengganti: str
+    semester_id: str
+    minggu: int
+    tanggal_piket: date
+    revision_id: str
+
+
+@dataclass(frozen=True)
 class Approval:
     persetujuan_id: str
     izin_id: str | None

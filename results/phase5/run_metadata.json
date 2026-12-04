@@ -1,0 +1,57 @@
+{
+  "seeds": [
+    101,
+    202,
+    303,
+    404,
+    505,
+    606,
+    707,
+    808,
+    909,
+    1010
+  ],
+  "phase": "5",
+  "code_version": {
+    "package": "0.3.0",
+    "git_commit": "262c49e732b224b40c300dca4241fbc0e8dfe454",
+    "tracked_code_dirty": false
+  },
+  "runtime_sec": 166.57011220200366,
+  "reference_datasets_preserved": true,
+  "counts": {
+    "regular_rescheduling_runs": 113,
+    "jadwal_reguler_sebelum": 580,
+    "replacement_candidates": 1960,
+    "unresolved_assignments": 4,
+    "jadwal_reguler_revisi": 436,
+    "leave_requests": 42,
+    "schedule_revision_history": 32,
+    "perubahan_jadwal": 212,
+    "replacement_approvals": 9,
+    "roan_rescheduling_runs": 45,
+    "jadwal_roan_sebelum": 294,
+    "jadwal_roan_revisi": 373,
+    "integration_results": 4,
+    "execution_history_after_repair": 729,
+    "kondisi_penghubung_setelah_reschedule": 98,
+    "regular_rescheduling_summary": 41,
+    "roan_rescheduling_summary": 9
+  },
+  "weights_regular": {
+    "F": 0.3,
+    "G": 0.15,
+    "E": 0.05,
+    "D": 0.5
+  },
+  "weights_roan": {
+    "B": 0.25,
+    "R": 0.15,
+    "C": 0.15,
+    "K": 0.1,
+    "D": 0.35
+  },
+  "normalization_regular_D": "unaffected mutable workers removed / unaffected mutable positions",
+  "normalization_roan_D": "comparable changes over mandatory overflow / movable comparable after overflow",
+  "baseline_scope": "regeneration is analytical only; compare fitness and gaps within matching scopes"
+}
