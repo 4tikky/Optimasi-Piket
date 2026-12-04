@@ -1,4 +1,4 @@
-# PiketOpt · Phase 2 dan 3
+# PiketOpt · Phase 4
 
 **Optimasi Penjadwalan Piket Santri di Pondok Pesantren Mahasiswa Nurul Hikmah Tembalang Menggunakan Genetic Algorithm**
 
@@ -72,3 +72,17 @@ Bobot E hanya aktif jika penugasan berulang dimungkinkan. R dan K pada Roan dino
 - [Formulasi](docs/mathematical_formulation.md) · [Representasi](docs/chromosome_representation.md) · [Fitness](docs/fitness_design.md) · [Operator](docs/genetic_operators.md)
 - [Integrasi dan ledger](docs/integrated_architecture.md) · [Protokol eksperimen](docs/experiment_protocol.md) · [Notebook demo](notebooks/integrated_ga_demo.ipynb)
 - [Ringkasan hasil](results/phase2_3/implementation_summary.md) · [Laporan tes](results/phase2_3/test_report.txt)
+
+
+## Eksperimen Phase 4
+
+```bash
+python scripts/run_phase4.py --mode quick
+python scripts/run_phase4.py --mode standard
+python scripts/plot_phase4.py
+```
+
+Mode standard memakai lima seed development dan sepuluh seed held-out. Perintah yang sama melanjutkan run melalui checkpoint. Gunakan `--output` untuk percobaan dengan konfigurasi lain dan `--results-dir` pada skrip grafik bila keluaran dipindah.
+
+- [Ringkasan hasil Phase 4](results/phase4/standard/phase4_summary.md) · [Temuan dan interpretasi akademik](docs/experimental_findings.md)
+- [Desain](docs/phase4_experiment_design.md) · [Operator](docs/genetic_operator_comparison.md) · [Tuning](docs/parameter_tuning.md) · [Metrik](docs/evaluation_metrics.md)

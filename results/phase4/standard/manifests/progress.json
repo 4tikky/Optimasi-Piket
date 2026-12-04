@@ -1,0 +1,30 @@
+{
+  "development_frozen": {
+    "rows": 260,
+    "unique_checkpoints": 178
+  },
+  "baseline": {
+    "rows": 66,
+    "unique_checkpoints": 262
+  },
+  "final_evaluation": {
+    "rows": 86,
+    "unique_checkpoints": 262
+  },
+  "sensitivity": {
+    "rows": 90,
+    "unique_checkpoints": 332
+  },
+  "robustness": {
+    "rows": 54,
+    "unique_checkpoints": 403
+  },
+  "ablation": {
+    "rows": 120,
+    "unique_checkpoints": 525
+  },
+  "multiweek": {
+    "rows": 72,
+    "unique_checkpoints": 789
+  }
+}

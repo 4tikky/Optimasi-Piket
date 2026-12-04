@@ -1,0 +1,62 @@
+{
+  "regular": {
+    "candidate": "tour_3_elite_5",
+    "screening_winner": "original",
+    "ga": {
+      "population_size": 200,
+      "generations": 23,
+      "crossover_rate": 0.9,
+      "mutation_rate": 0.3,
+      "tournament_size": 3,
+      "elite_size": 5,
+      "random_seed": 42,
+      "early_stopping": null
+    },
+    "ops": {
+      "crossover": "prefix",
+      "mutation": "single",
+      "initialization": "random",
+      "swaps": 3,
+      "patience": 12,
+      "adaptive_factor": 2.5
+    },
+    "selection_seeds": [
+      11,
+      22,
+      33,
+      44,
+      55
+    ],
+    "objective_budget": 4685
+  },
+  "roan": {
+    "candidate": "tour_5_elite_2",
+    "screening_winner": "cycle_adaptive_mixed",
+    "ga": {
+      "population_size": 50,
+      "generations": 300,
+      "crossover_rate": 0.9,
+      "mutation_rate": 0.3,
+      "tournament_size": 5,
+      "elite_size": 2,
+      "random_seed": 42,
+      "early_stopping": null
+    },
+    "ops": {
+      "crossover": "cycle",
+      "mutation": "adaptive",
+      "initialization": "mixed",
+      "swaps": 3,
+      "patience": 12,
+      "adaptive_factor": 2.5
+    },
+    "selection_seeds": [
+      11,
+      22,
+      33,
+      44,
+      55
+    ],
+    "objective_budget": 14450
+  }
+}

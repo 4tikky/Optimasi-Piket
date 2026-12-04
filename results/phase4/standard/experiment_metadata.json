@@ -1,0 +1,145 @@
+{
+  "protocol": {
+    "mode": "standard",
+    "development_seeds": [
+      11,
+      22,
+      33,
+      44,
+      55
+    ],
+    "evaluation_seeds": [
+      101,
+      202,
+      303,
+      404,
+      505,
+      606,
+      707,
+      808,
+      909,
+      1010
+    ],
+    "execution_seed": 2026,
+    "ablation_execution_seeds": [
+      2026,
+      2041
+    ],
+    "robustness_seeds": [
+      101,
+      202,
+      303
+    ],
+    "multiweek_seeds": [
+      101,
+      202,
+      303
+    ],
+    "horizon": 4,
+    "workers": 2,
+    "screen_generations": 100,
+    "population_sizes": [
+      30,
+      50,
+      100,
+      200
+    ],
+    "generation_counts": [
+      50,
+      100,
+      200,
+      300
+    ],
+    "rates": [
+      [
+        0.6,
+        0.1
+      ],
+      [
+        0.8,
+        0.05
+      ],
+      [
+        0.8,
+        0.2
+      ],
+      [
+        0.9,
+        0.1
+      ],
+      [
+        0.9,
+        0.3
+      ]
+    ],
+    "selection": [
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        3,
+        5
+      ]
+    ],
+    "shortlist": 2
+  },
+  "dataset_version": "1.1",
+  "git_commit": "64547a09c8b9574ffedf892ec2c961c7e40bd7dc",
+  "dataset_sha256": "240aee42a25407c1ae97c0d99c1914c5398f61334485ced43cdd1617b05385bd",
+  "source_sha256": "91c1fe1dee3427a9c31f92b5fd3ea8b11f062fc4fa9909551cab5b06e2f6472f",
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "architecture": "x86_64",
+  "logical_cpus": 3,
+  "packages": {
+    "numpy": "2.3.5",
+    "scipy": "1.16.3",
+    "pandas": "2.2.3",
+    "matplotlib": "3.10.8",
+    "pytest": "8.4.2"
+  },
+  "namespace": "19bea72b40b6d7116f74cb8f75df125afa7554f85397e57d892157c5b8f34855",
+  "physical_runs": 789,
+  "executed_this_invocation": 789,
+  "reused_requests_this_invocation": 121,
+  "stages": {
+    "development_frozen": {
+      "rows": 260,
+      "unique_checkpoints": 178
+    },
+    "baseline": {
+      "rows": 66,
+      "unique_checkpoints": 262
+    },
+    "final_evaluation": {
+      "rows": 86,
+      "unique_checkpoints": 262
+    },
+    "sensitivity": {
+      "rows": 90,
+      "unique_checkpoints": 332
+    },
+    "robustness": {
+      "rows": 54,
+      "unique_checkpoints": 403
+    },
+    "ablation": {
+      "rows": 120,
+      "unique_checkpoints": 525
+    },
+    "multiweek": {
+      "rows": 72,
+      "unique_checkpoints": 789
+    }
+  },
+  "completed": true
+}

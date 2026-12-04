@@ -1,0 +1,7 @@
+comparison,pairs,nonzero_pairs,median_difference,rank_biserial,p,p_holm
+regular: tuned - original,10,0,0.0,0.0,1.0,1.0
+roan: tuned - original,10,10,-0.13510689990281827,-1.0,0.001953125,0.01171875
+ablation selected_ops: C - A,10,10,-0.08283007080383174,-1.0,0.001953125,0.01171875
+ablation selected_ops: C - B,10,10,-0.08808280114766996,-1.0,0.001953125,0.01171875
+ablation original_ops: C - A,10,10,-0.07147658383081124,-1.0,0.001953125,0.01171875
+ablation original_ops: C - B,10,10,-0.06210664537924013,-1.0,0.001953125,0.01171875
