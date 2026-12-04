@@ -81,7 +81,7 @@ def plot_ablation(output):
     chart(output, "distribusi_lintas_kompleks", "Jenis penempatan Roan", "Konfigurasi pencarian", "Penugasan",
           lambda ax: (frame[columns].set_axis(labels).plot.bar(stacked=True, ax=ax,
                       color=[FOREST, SAGE, "#b7ba8e", "#c68856"], rot=0),
-                      ax.legend(frameon=False, ncol=2)))
+                      ax.legend(frameon=False, ncol=4, loc="upper center", bbox_to_anchor=(0.5, -0.22))))
 
 
 def plot_multiweek(output):

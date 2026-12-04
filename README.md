@@ -18,7 +18,7 @@ Versi Phase 1 tetap tersedia di commit `f7cb3b486609a6eafabf1208458c3ce2381d2bd4
 | `c_roan_3`, `c_roan_10` | Izin pra-penugasan Roan. Katalog yang disetujui menampung masing-masing 95 dan 88 peserta. |
 | `d_transisi_libur` | Dua minggu arsip, kemudian semester baru dan minggu libur dengan 88 santri hadir dan 8 posisi reguler. |
 
-Kebutuhan normal default adalah dua petugas per slot, terpisah dari kapasitas lima komitmen. Reguler memilih dari komitmen efektif dan ketersediaan mingguan. Roan mempertimbangkan kategori sebelumnya, beban aktual, kompleks, serta preferensi Ndalem untuk santri dengan ketidakhadiran reguler tanpa izin. Jadwal referensi dibentuk dengan pencocokan dan urutan preferensi. Nilai optimal untuk tujuan Phase 2 belum dievaluasi.
+Kebutuhan normal default adalah dua petugas per slot, terpisah dari kapasitas lima komitmen. Reguler memilih dari komitmen efektif dan ketersediaan mingguan. Roan mempertimbangkan kategori sebelumnya, beban aktual, kompleks, serta preferensi Ndalem untuk santri dengan ketidakhadiran reguler tanpa izin. Jadwal referensi dibentuk dengan pencocokan dan urutan preferensi. Baseline Phase 2 menguji klaim optimalitas pada konteks yang memenuhi asumsi eksaknya.
 
 ## Menjalankan
 
