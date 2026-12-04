@@ -1,0 +1,55 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.14, pytest-8.4.2, pluggy-1.7.0 -- /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python
+rootdir: /workspace/work/optimasi-piket-publish
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.14.2
+collecting ... collected 45 items
+
+tests/test_dataset.py::DatasetTest::test_all_expected_feasibility_results PASSED [  2%]
+tests/test_dataset.py::DatasetTest::test_approved_leave_cannot_become_unexcused_absence PASSED [  4%]
+tests/test_dataset.py::DatasetTest::test_approved_leave_does_not_trigger_ndalem_priority PASSED [  6%]
+tests/test_dataset.py::DatasetTest::test_assignment_to_inactive_task_fails PASSED [  8%]
+tests/test_dataset.py::DatasetTest::test_cold_start_has_no_history_and_two_feasible_weeks PASSED [ 11%]
+tests/test_dataset.py::DatasetTest::test_cross_slot_requires_explicit_permission PASSED [ 13%]
+tests/test_dataset.py::DatasetTest::test_deadline_inclusive_then_late_fails PASSED [ 15%]
+tests/test_dataset.py::DatasetTest::test_distribution_and_commitment_limits PASSED [ 17%]
+tests/test_dataset.py::DatasetTest::test_duplicate_actual_credit_is_rejected PASSED [ 20%]
+tests/test_dataset.py::DatasetTest::test_duplicate_approved_commitment_is_rejected PASSED [ 22%]
+tests/test_dataset.py::DatasetTest::test_dynamic_cases_preserve_unaffected_assignments PASSED [ 24%]
+tests/test_dataset.py::DatasetTest::test_effective_revision_keeps_previous_week PASSED [ 26%]
+tests/test_dataset.py::DatasetTest::test_explicit_infeasible_check_has_distinct_exit_code PASSED [ 28%]
+tests/test_dataset.py::DatasetTest::test_generation_reproduces_bytes_with_different_hash_seed PASSED [ 31%]
+tests/test_dataset.py::DatasetTest::test_history_outcomes_and_approved_normal_demand_change PASSED [ 33%]
+tests/test_dataset.py::DatasetTest::test_holiday_cannot_silently_relax_commitments PASSED [ 35%]
+tests/test_dataset.py::DatasetTest::test_ineligible_regular_group_is_rejected PASSED [ 37%]
+tests/test_dataset.py::DatasetTest::test_late_edit_to_completed_assignment_fails PASSED [ 40%]
+tests/test_dataset.py::DatasetTest::test_only_actual_replacement_gets_workload_credit PASSED [ 42%]
+tests/test_dataset.py::DatasetTest::test_roan_costs_are_preferences_and_common_areas_are_open PASSED [ 44%]
+tests/test_dataset.py::DatasetTest::test_roan_leaves_and_approved_merge_capacities PASSED [ 46%]
+tests/test_dataset.py::DatasetTest::test_roan_unapproved_catalogue_change_fails PASSED [ 48%]
+tests/test_dataset.py::DatasetTest::test_same_slot_and_not_yet_worked_are_preferred PASSED [ 51%]
+tests/test_dataset.py::DatasetTest::test_transition_resets_fairness_and_holiday_needs_are_approved PASSED [ 53%]
+tests/test_ga_engine.py::test_load_dynamic_lengths[a_cold_start-1-48-98] PASSED [ 55%]
+tests/test_ga_engine.py::test_load_dynamic_lengths[b_with_history-5-46-98] PASSED [ 57%]
+tests/test_ga_engine.py::test_load_dynamic_lengths[c_reguler_ringan-1-48-98] PASSED [ 60%]
+tests/test_ga_engine.py::test_load_dynamic_lengths[c_reguler_disetujui-1-48-98] PASSED [ 62%]
+tests/test_ga_engine.py::test_load_dynamic_lengths[c_roan_3-1-48-95] PASSED [ 64%]
+tests/test_ga_engine.py::test_load_dynamic_lengths[c_roan_10-1-48-88] PASSED [ 66%]
+tests/test_ga_engine.py::test_load_dynamic_lengths[d_transisi_libur-2-8-88] PASSED [ 68%]
+tests/test_ga_engine.py::test_archives_infeasibility_and_missing_data PASSED [ 71%]
+tests/test_ga_engine.py::test_roundtrips_and_sparse_mapping PASSED       [ 73%]
+tests/test_ga_engine.py::test_regular_constraints_and_holiday PASSED     [ 75%]
+tests/test_ga_engine.py::test_cross_slot_requires_position_specific_approval PASSED [ 77%]
+tests/test_ga_engine.py::test_empty_and_malformed_problem PASSED         [ 80%]
+tests/test_ga_engine.py::test_manual_regular_variance_group_weighting_and_repetition PASSED [ 82%]
+tests/test_ga_engine.py::test_manual_roan_components_and_renormalization PASSED [ 84%]
+tests/test_ga_engine.py::test_exact_regular_and_ga_vs_exhaustive PASSED  [ 86%]
+tests/test_ga_engine.py::test_exact_roan_and_ga_vs_exhaustive PASSED     [ 88%]
+tests/test_ga_engine.py::test_operators_and_tournament PASSED            [ 91%]
+tests/test_ga_engine.py::test_elitism_reproducibility_and_search_failure PASSED [ 93%]
+tests/test_ga_engine.py::test_actual_replacements_leave_pending_and_timing PASSED [ 95%]
+tests/test_ga_engine.py::test_prehistory_drops_reference_current_future_and_other_semesters PASSED [ 97%]
+tests/test_ga_engine.py::test_pipeline_ablation_and_multiweek_ledger PASSED [100%]
+
+============================== 45 passed in 7.02s ==============================

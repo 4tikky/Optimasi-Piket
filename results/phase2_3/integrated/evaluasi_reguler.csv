@@ -1,0 +1,6 @@
+metode,status,fitness,runtime_detik,pelanggaran,gap_absolut,gap_persen,F_raw,G_raw,E_raw,F_normalized,G_normalized,E_normalized,F_weights,G_weights,E_weights
+GA,LAYAK,0.1106191552541771,0.3069974940008251,0,0.0,0.0,0.06547619047619038,11.0,0.0,0.0784913353720692,0.2391304347826087,0.0,0.8,0.2,0.0
+Referensi,LAYAK,0.1106191552541771,0.00013107699851389043,0,,,,,,,,,,,
+Random Feasible,LAYAK,0.5107388201923503,0.00011074899884988554,0,,,,,,,,,,,
+Greedy,LAYAK,0.1106191552541771,0.0024147000003722496,0,,,,,,,,,,,
+Eksak per slot,LAYAK,0.1106191552541771,0.003541453999787336,0,,,,,,,,,,,

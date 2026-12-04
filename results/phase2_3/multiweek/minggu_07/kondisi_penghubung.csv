@@ -1,0 +1,99 @@
+santri_id,frequency,previous_regular,workload,last_roan,current_regular,priority
+S001,2,False,29,Pekerjaan gabungan,0,False
+S002,3,True,27,Pekerjaan gabungan,0,False
+S003,6,True,35,Pekerjaan gabungan,3,False
+S004,3,True,29,Menata barang,0,False
+S005,6,True,32,Menyapu,3,False
+S006,2,False,21,Pekerjaan gabungan,0,False
+S007,2,False,23,Membersihkan kamar mandi,0,False
+S008,4,True,27,Pekerjaan gabungan,3,False
+S009,2,False,24,Pekerjaan gabungan,3,False
+S010,2,False,29,Membersihkan kamar mandi,0,False
+S011,2,False,25,Membuang sampah,3,False
+S012,6,True,37,Membersihkan kamar mandi,3,False
+S013,6,True,41,Pekerjaan gabungan,3,False
+S014,1,False,22,Pekerjaan gabungan,3,False
+S015,2,False,20,Membuang sampah,0,False
+S016,2,False,25,Pekerjaan gabungan,3,False
+S017,3,True,25,Mengepel,0,False
+S018,2,False,26,Piket ndalem,0,True
+S019,2,False,24,Pekerjaan gabungan,3,False
+S020,2,False,23,Menyapu,3,False
+S021,5,False,33,Piket ndalem,3,False
+S022,3,False,27,Membersihkan tempat wudhu,3,False
+S023,2,False,27,Pekerjaan gabungan,3,False
+S024,3,False,27,Membersihkan kamar mandi,0,False
+S025,2,False,24,Piket ndalem,0,False
+S026,3,True,24,Pekerjaan gabungan,0,False
+S027,2,True,23,Pekerjaan gabungan,0,False
+S028,3,False,27,Pekerjaan gabungan,3,False
+S029,3,True,29,Membersihkan kamar mandi,0,False
+S030,3,True,27,Membersihkan kamar mandi,0,False
+S031,3,True,26,Pekerjaan gabungan,0,False
+S032,3,False,24,Pekerjaan gabungan,3,False
+S033,2,False,22,Membersihkan kamar mandi,0,False
+S034,2,False,20,Pekerjaan gabungan,3,False
+S035,2,False,26,Pekerjaan gabungan,0,False
+S036,2,False,24,Membersihkan kamar mandi,3,False
+S037,3,True,27,Pekerjaan gabungan,0,False
+S038,4,True,30,Membuang sampah,0,False
+S039,3,True,31,Pekerjaan gabungan,0,False
+S040,2,False,23,Membersihkan tempat wudhu,3,False
+S041,2,False,21,Pekerjaan gabungan,3,False
+S042,2,False,22,Mengepel,3,False
+S043,2,False,28,Piket ndalem,3,False
+S044,3,True,30,Membersihkan kamar mandi,0,False
+S045,3,False,26,Piket ndalem,0,False
+S046,2,False,21,Pekerjaan gabungan,0,False
+S047,2,False,25,Piket ndalem,0,False
+S048,2,True,22,Membersihkan kamar mandi,0,False
+S049,4,True,28,Menyapu,0,False
+S050,4,False,28,Pekerjaan gabungan,0,True
+S051,3,True,26,Pekerjaan gabungan,0,False
+S052,5,True,30,Piket ndalem,3,False
+S053,3,True,24,Membersihkan kamar mandi,0,False
+S054,5,True,38,Pekerjaan gabungan,3,False
+S055,2,False,21,Membersihkan kamar mandi,3,False
+S056,2,False,25,Membersihkan kamar mandi,0,False
+S057,2,False,28,Membersihkan kamar mandi,0,False
+S058,3,True,23,Membersihkan kamar mandi,0,False
+S059,2,False,25,Membersihkan tempat wudhu,3,False
+S060,3,True,24,Menyapu,0,False
+S061,3,False,29,Pekerjaan gabungan,3,False
+S062,3,True,22,Membersihkan tempat wudhu,0,False
+S063,2,False,20,Membersihkan kamar mandi,3,False
+S064,2,False,24,Membersihkan kamar mandi,0,False
+S065,2,False,24,Pekerjaan gabungan,0,True
+S066,3,True,28,Membersihkan kamar mandi,0,False
+S067,4,False,31,Piket ndalem,3,False
+S068,3,True,25,Pekerjaan gabungan,0,False
+S069,2,False,24,Membersihkan kamar mandi,3,False
+S070,5,True,31,Membersihkan kamar mandi,3,False
+S071,2,False,29,Membersihkan kamar mandi,0,False
+S072,3,True,25,Membersihkan tempat wudhu,0,False
+S073,2,False,26,Pekerjaan gabungan,3,False
+S074,3,True,27,Pekerjaan gabungan,0,False
+S075,2,False,20,Menyapu,0,False
+S076,3,True,27,Pekerjaan gabungan,0,False
+S077,1,False,23,Piket ndalem,3,False
+S078,3,True,24,Pekerjaan gabungan,0,False
+S079,4,True,28,Membersihkan tempat wudhu,0,False
+S080,2,False,26,Pekerjaan gabungan,3,False
+S081,3,False,30,Membersihkan kamar mandi,3,False
+S082,2,False,26,Piket ndalem,3,False
+S083,2,False,25,Membuang sampah,3,False
+S084,3,True,23,Membuang sampah,0,False
+S085,2,False,25,Membuang sampah,0,False
+S086,3,True,29,Menata barang,0,False
+S087,3,True,26,Mengepel,0,False
+S088,2,False,26,Mengepel,3,False
+S089,2,False,21,Membersihkan kamar mandi,3,False
+S090,4,True,32,Menata barang,3,False
+S091,3,True,26,Menata barang,0,False
+S092,2,False,24,Membersihkan kamar mandi,3,False
+S093,2,False,24,Membersihkan kamar mandi,3,False
+S094,4,False,27,Membersihkan kamar mandi,3,False
+S095,2,True,24,Pekerjaan gabungan,0,False
+S096,4,True,34,Membersihkan kamar mandi,0,False
+S097,2,True,21,Pekerjaan gabungan,0,False
+S098,3,True,29,Membersihkan kamar mandi,0,False
