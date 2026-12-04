@@ -21,7 +21,7 @@ class WorkerPosition:
 
 
 class RegularProblem:
-    def __init__(self, week, state, weights=None):
+    def __init__(self, week, state, weights=None, *, candidate_pools=None):
         self.week = week
         self.students = tuple(sorted(week.people))
         self.student_code = {person: index for index, person in enumerate(self.students)}
@@ -33,9 +33,13 @@ class RegularProblem:
             for number in range(1, row["kebutuhan_petugas"] + 1):
                 block.append(len(self.positions))
                 self.positions.append(WorkerPosition(slot, number, row["tanggal"], week.slots[slot]["jam"]))
-                lock = week.locks.get((slot, number))
-                self.pool.append(tuple(self.student_code[person] for person in self.students
-                                       if (lock is None or lock == person) and week.regular_eligible(slot, person, number)))
+                if candidate_pools is None:
+                    lock = week.locks.get((slot, number))
+                    eligible = (person for person in self.students if (lock is None or lock == person)
+                                and week.regular_eligible(slot, person, number))
+                else:
+                    eligible = candidate_pools[slot, number]
+                self.pool.append(tuple(self.student_code[person] for person in eligible))
             if block:
                 self.blocks[slot] = tuple(block)
         self.allowed = tuple(map(frozenset, self.pool))

@@ -64,6 +64,20 @@ class Ledger:
         self._records.update(additions)
         self._ids.update(ids)
 
+    def confirm_pending(self, row):
+        """Ganti proyeksi menunggu dengan satu hasil terminal, secara atomik."""
+        key = row["semester_id"], row["assignment_id"]
+        old = self._records.get(key)
+        if old is None:
+            self.append([row])
+            return
+        if (old["status_pelaksanaan"] != PENDING or row["status_pelaksanaan"] == PENDING
+                or any(row[field] != old[field] for field in ("minggu", "jenis_piket", "tanggal", "santri_terjadwal"))):
+            raise ValueError("Pelaksanaan sudah final atau konfirmasi tidak cocok dengan kejadian menunggu.")
+        checked = Ledger([value for identity,value in self._records.items() if identity != key])
+        checked.append([row])
+        self._records, self._ids = checked._records, checked._ids
+
     def state(self, week, include_current_regular=False):
         count, prior_load, current_load = Counter(), Counter(), Counter()
         previous_regular, priority, category = set(), set(), {}
@@ -88,6 +102,8 @@ class Ledger:
             elif current:
                 if status in WORKED:
                     current_load[person] += row["bobot_beban_aktual"]
+                    if status == "DIGANTIKAN" and row.get("ketidakhadiran_asal_tanpa_izin") is True:
+                        priority.add(row["santri_terjadwal"])
                 elif status == MISS:
                     priority.add(row["santri_terjadwal"])
         return {person: StudentState(count[person], person in previous_regular, prior_load[person],

@@ -14,7 +14,7 @@ PLACEMENTS = ("sendiri", "bersama", "pasangan", "lainnya")
 
 
 class RoanProblem:
-    def __init__(self, week, state, weights=None, include_workload=True, include_priority=True):
+    def __init__(self, week, state, weights=None, include_workload=True, include_priority=True, *, allowed_tasks=None):
         self.week = week
         self.students = tuple(sorted(week.participants))
         if len(set(self.students)) != len(self.students) or set(self.students) - set(week.people):
@@ -47,6 +47,8 @@ class RoanProblem:
                 self.placement[i, j] = PLACEMENTS.index(preference_kind(area, week.jobs[key]["lokasi"]))
                 if key in restrictions:
                     self.eligible[i, j] = area in restrictions[key]
+                if allowed_tasks is not None and person in allowed_tasks:
+                    self.eligible[i, j] &= key in allowed_tasks[person]
         prior_categories = [state[person].last_roan for person in self.students]
         self.repeat = (np.array(prior_categories, dtype=object)[:, None] == np.array(category, dtype=object)[None, :])
         self.repeat_denom = sum(bool(key) for key in prior_categories)
