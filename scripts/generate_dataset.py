@@ -2,13 +2,17 @@
 
 import argparse
 import json
+import sys
 from collections import defaultdict
 from datetime import timedelta
 from pathlib import Path
 
 import numpy as np
 
-from dataset import (
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from scripts.dataset import (
     COMPLEX_GROUP, DAYS, LOCATIONS, REGULAR_CATEGORY, ROOT, SCHEMA, SHIFTS, assignment_id,
     completed_before, initial_state, latest_rows, leave_deadline, load_config, maximum_matching, preference_cost,
     read_csv, record, regular_candidates, regular_demand_rule, replacement_candidates, schedule_week, slot_date,

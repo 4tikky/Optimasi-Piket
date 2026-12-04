@@ -1,0 +1,12 @@
+# Integrasi reguler, pelaksanaan, dan Roan
+
+1. Loader membaca skema 1.1 untuk paket, semester aktif, dan minggu yang dipilih. Ledger awal hanya memuat tanggal dan indeks minggu sebelum target pada semester yang sama.
+2. GA A memakai komitmen yang efektif pada Senin, ketersediaan, kebutuhan, dan frekuensi dari ledger. Hasil valid diekspor sebagai jadwal terbit. Paket izin C memakai keputusan yang sudah ada. Posisi buntu memerlukan pengurus.
+3. Status aktual datang dari konfirmasi eksplisit atau profil sintetis dengan seed terpisah. CSV eksplisit mengikat assignment_id, santri_terjadwal, status_pelaksanaan, dan santri_pelaksana. Perubahan kepada petugas luar slot memerlukan persetujuan yang berlaku pada posisi tersebut. Baris yang belum diberikan menjadi menunggu.
+4. Ledger memberi beban dan frekuensi kepada pelaksana aktual untuk SELESAI dan DIGANTIKAN jika terkonfirmasi. IZIN, TIDAK_HADIR_TANPA_IZIN, dan MENUNGGU_KONFIRMASI bernilai nol. Satu posisi memiliki maksimal satu hasil. Ketidakhadiran tanpa izin yang terkonfirmasi memicu prioritas pada Roan hari Minggu minggu itu.
+5. GA B memakai histori sebelum minggu ini ditambah reguler aktual yang baru dikonfirmasi. Kondisi awal dan pelaksanaan minggu target di jadwal referensi diabaikan ketika publikasi baru dibentuk. Opsi konfirmasi Roan simulasi menambahkan hasil ke ledger. Tanpa opsi itu, jadwal Roan tetap proyeksi.
+6. Pada demo multiweek, setiap minggu membaca anggaran pekerjaan dan ketersediaan yang sesuai. Ledger membawa simulasi sebelumnya ke minggu selanjutnya. Minggu tambahan B dihasilkan di memori menggunakan generator Phase 1.1 dan komitmen diverifikasi sama. Sumber CSV di disk tetap utuh. Perpanjangan memakai input dan baseline minggu tambahan, tanpa menyalin pelaksanaan masa depan.
+
+Profil all_complete menyelesaikan semua posisi. Profil leave_and_miss menyimulasikan dua izin dan tiga ketidakhadiran tanpa izin. Profil mixed menambahkan satu status menunggu. Izin sintetis membuat posisi pelaksanaan tidak terisi. Pengganti diberikan secara eksplisit melalui konfirmasi yang sah. Pencarian pengganti dan optimasi gangguan jadwal merupakan pekerjaan Phase 5.
+
+Keluaran jadwal dan ledger dipisahkan. Satu ledger memakai satu hasil terminal per posisi dalam run. Perubahan status operasional atau beberapa revisi pelaksanaan memerlukan model penyimpanan lanjutan. Semua data simulasi berada di konteks semester aktif. Riwayat semester lain tetap arsip.

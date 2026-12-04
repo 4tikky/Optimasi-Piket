@@ -1,4 +1,4 @@
-# PiketOpt · Phase 1.1
+# PiketOpt · Phase 2 dan 3
 
 **Optimasi Penjadwalan Piket Santri di Pondok Pesantren Mahasiswa Nurul Hikmah Tembalang Menggunakan Genetic Algorithm**
 
@@ -40,16 +40,35 @@ Validator menerima direktori induk maupun satu paket. Jalankan `python scripts/v
 
 [Ringkasan hasil dan jumlah baris](results/dataset_summary.md) · [Laporan gabungan](results/validation_report.json) · [Kamus data](docs/data_dictionary.md)
 
-## Kontrak Phase 2
+## Mesin Phase 2 dan 3
 
-- **GA A, reguler mingguan.** Urutkan slot aktif berdasarkan `slot_id`, lalu posisi 1 hingga kebutuhan aktual. Nilai gen adalah bilangan dari ID santri, misalnya `S001 → 1`. Panjang **L_A** adalah total kebutuhan minggu terpilih, seperti 48, 46, atau 8 gen. Panjang tetap selama satu run.
-- **GA B, Roan mingguan.** Urutkan peserta berstatus `TERSEDIA` berdasarkan `santri_id`. Beri kode integer 1 dan seterusnya pada ID tugas aktif minggu itu yang diurutkan secara leksikografis, termasuk paket gabungan. Simpan mapping bersama identitas semester dan minggu. Panjang **L_B** mengikuti jumlah peserta, seperti 98, 95, atau 88 gen. Beban reguler terkonfirmasi sebelum Roan masuk ke kondisi awal GA B.
+Jalankan dari akar repo. Dataset Phase 1.1 yang sudah tersedia dapat langsung dipakai.
+
+```bash
+python -m pip install -r requirements.txt
+python scripts/run_regular_ga.py
+python scripts/run_roan_ga.py
+python scripts/run_integrated_ga.py
+python scripts/run_multiweek_demo.py
+python -m pytest
+```
+
+Default memakai skenario `b_with_history`, minggu 5 semester aktif, populasi 50, 100 generasi, dan seed GA 42. Gunakan `--scenario`, `--semester`, `--week`, `--seed` dan `--output` untuk mengubah konteks. Untuk integrasi dan multiweek, seed pelaksanaan dikendalikan oleh `--execution-seed`. Profil `--execution-profile` menerima `all_complete`, `leave_and_miss`, atau `mixed`.
+
+Untuk konfirmasi aktual yang disiapkan sendiri, CSV harus berisi `assignment_id`, `santri_terjadwal`, `status_pelaksanaan`, dan `santri_pelaksana`. Berikan lewat `--confirmations` pada integrasi dengan parameter GA yang sesuai publikasi. Untuk run Roan tersendiri, berikan juga `--regular-schedule`. Posisi yang belum memiliki konfirmasi berstatus menunggu. `--no-roan-completion` mengekspor hasil Roan sebagai proyeksi tanpa menambahkan beban aktual.
+
+- **GA A** menggunakan posisi pekerja per slot aktif dan kode integer santri dari roster. Panjangnya mengikuti kebutuhan mingguan.
+- **GA B** menggunakan satu posisi per peserta tersedia dan kode integer paket mingguan. Panjangnya mengikuti jumlah peserta aktif.
 
 ```text
-P_A = w1F + w2G + w3D
-P_B = w1B + w2R + w3C + w4K
+P_A = 0.8 F_norm + 0.2 G_norm + w_E E_norm
+P_B = w_B B_norm + w_R R_norm + w_C C_norm + w_K K_norm
 Fitness_A = P_A
 Fitness_B = P_B
 ```
 
-Kedua fitness menggunakan minimasi langsung. F membandingkan frekuensi dalam kelompok komitmen yang setara, G memberi penalti untuk tugas berulang atau berlebih, dan D menghitung posisi terbit yang berubah berdasarkan `assignment_id`. B mengukur ketimpangan beban aktual, R pengulangan kategori Roan, C biaya lintas kompleks, dan K preferensi Ndalem yang tidak terpenuhi untuk santri dengan ketidakhadiran tanpa izin. Definisi matematis lengkap dan bobot objektif merupakan pekerjaan Phase 2.
+Bobot E hanya aktif jika penugasan berulang dimungkinkan. R dan K pada Roan dinonaktifkan ketika penyebutnya nol, lalu bobot aktif dinormalisasi. Pencocokan lebih dahulu memeriksa batas keras. Pembanding reguler eksak berlaku pada slot independen. Pembanding Hungarian berlaku pada formulasi Roan satu minggu dengan kapasitas tetap. Tahap ini berhenti pada eksperimen diagnostik.
+
+- [Formulasi](docs/mathematical_formulation.md) · [Representasi](docs/chromosome_representation.md) · [Fitness](docs/fitness_design.md) · [Operator](docs/genetic_operators.md)
+- [Integrasi dan ledger](docs/integrated_architecture.md) · [Protokol eksperimen](docs/experiment_protocol.md) · [Notebook demo](notebooks/integrated_ga_demo.ipynb)
+- [Ringkasan hasil](results/phase2_3/implementation_summary.md) · [Laporan tes](results/phase2_3/test_report.txt)
