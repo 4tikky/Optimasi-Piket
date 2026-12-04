@@ -1,0 +1,5 @@
+pelaksanaan_id,semester_id,minggu,tanggal,jenis_piket,assignment_id,slot_id,tugas_id,santri_terjadwal,santri_pelaksana,status_pelaksanaan,bobot_beban_aktual,kategori_pekerjaan,status_konfirmasi_pengurus
+E0001,2026-GENAP,1,2026-01-05,REGULER,2026-GENAP:2026-01-05:R:R001:01,R001,,S038,S038,SELESAI,3,Piket ndalem,DIKONFIRMASI
+E0002,2026-GENAP,1,2026-01-07,REGULER,2026-GENAP:2026-01-07:R:R012:02,R012,,S079,,IZIN,0,Piket ndalem,DIKONFIRMASI
+E0003,2026-GENAP,1,2026-01-07,REGULER,2026-GENAP:2026-01-07:R:R009:02,R009,,S048,,MENUNGGU_KONFIRMASI,0,Piket ndalem,MENUNGGU
+E0004,2026-GENAP,1,2026-01-07,REGULER,2026-GENAP:2026-01-07:R:R010:02,R010,,S073,,MENUNGGU_KONFIRMASI,0,Piket ndalem,MENUNGGU

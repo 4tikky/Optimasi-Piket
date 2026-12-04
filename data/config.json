@@ -1,95 +1,161 @@
 {
+  "versi_skema": "1.1",
   "random_seed": 2026,
-  "jumlah_santri": 98,
+  "jumlah_santri_aktif": 98,
   "distribusi_kompleks": {
-    "AB Atas": 21,
-    "AB Bawah": 20,
-    "NI": 16,
-    "DS Atas": 21,
-    "DS Bawah": 20
-  },
-  "periode_optimasi_minggu": 4,
-  "periode_riwayat_minggu": 4,
-  "tanggal_mulai_optimasi": "2026-01-05",
-  "maksimum_piket_reguler_per_minggu": 1,
-  "aturan_kelompok_piket": {
-    "per_kompleks": {
-      "AB Atas": "AB",
-      "AB Bawah": "AB",
-      "NI": "AB",
-      "DS Atas": "DS",
-      "DS Bawah": "DS"
-    },
-    "per_lokasi_reguler": {
-      "Ndalem Ibu": "AB",
-      "Ndalem Umi": "DS"
-    },
-    "per_lokasi_roan": {
-      "Ndalem Ibu": [
-        "AB"
-      ],
-      "Ndalem Umi": [
-        "DS"
-      ]
-    }
-  },
-  "aturan_kapasitas": {
-    "reguler_per_slot": 2,
-    "roan_min_per_tugas": 1,
-    "roan_maks_per_tugas": 4
-  },
-  "aturan_rotasi": {
-    "atribut": "kategori_pekerjaan",
-    "jendela_minggu": 1,
-    "hard_constraint": false
-  },
-  "batas_waktu_izin": {
-    "hari_sebelum": 1,
-    "jam": "16:00",
-    "zona_waktu": "Asia/Jakarta"
-  },
-  "konfigurasi_ketersediaan": {
-    "probabilitas": {
-      "Senin": {
-        "Pagi": 0.82,
-        "Sore": 0.62
-      },
-      "Selasa": {
-        "Pagi": 0.8,
-        "Sore": 0.6
-      },
-      "Rabu": {
-        "Pagi": 0.78,
-        "Sore": 0.64
-      },
-      "Kamis": {
-        "Pagi": 0.81,
-        "Sore": 0.65
-      },
-      "Jumat": {
-        "Pagi": 0.83,
-        "Sore": 0.72
-      },
-      "Sabtu": {
-        "Pagi": 0.9,
-        "Sore": 0.81
-      }
-    },
-    "simpangan_individu_per_shift": 0.12,
-    "maksimum_percobaan": 100
-  },
-  "skenario_izin": {
-    "ringan": 1,
-    "sedang": 3,
-    "berat": 6
+    "AB Atas": 24,
+    "AB Bawah": 17,
+    "NI": 17,
+    "DS Atas": 26,
+    "DS Bawah": 14
   },
   "semester_aktif": "2026-GENAP",
   "semester_arsip": "2025-GANJIL",
-  "gunakan_riwayat_lintas_semester": true,
-  "jumlah_santri_baru": 1,
-  "selisih_probabilitas_semester_arsip": {
-    "Pagi": -0.08,
-    "Sore": 0.1
+  "semester": {
+    "2025-GANJIL": {
+      "tanggal_mulai": "2025-08-18",
+      "tanggal_selesai": "2025-12-28"
+    },
+    "2026-GENAP": {
+      "tanggal_mulai": "2026-01-05",
+      "tanggal_selesai": "2026-06-28"
+    }
   },
-  "jumlah_perubahan_ketersediaan": 1
+  "kapasitas_komitmen": 5,
+  "kebutuhan_reguler_default": 2,
+  "peserta_komitmen_opsional": [],
+  "batas_izin_reguler": {
+    "hari_sebelum": 1,
+    "jam": "16:00",
+    "zona": "Asia/Jakarta"
+  },
+  "preferensi_kompleks": {
+    "sendiri": 0,
+    "bersama": 0,
+    "pasangan": 1,
+    "lainnya": 3
+  },
+  "ketersediaan": {
+    "komitmen": 0.97,
+    "pagi": 0.73,
+    "sore": 0.61,
+    "arsip_offset": -0.12,
+    "percobaan": 100
+  },
+  "bobot_reguler": 3,
+  "reset_fairness_semester": true,
+  "aturan_libur": {
+    "aktif": true,
+    "jumlah_hadir": 88,
+    "slot_disetujui": {
+      "R001": 1,
+      "R003": 2,
+      "R005": 1,
+      "R007": 1,
+      "R009": 2,
+      "R011": 1
+    },
+    "izin_di_luar_komitmen": true,
+    "keputusan_pengurus_id": "LIBUR-SIM-01",
+    "katalog_roan": "turun_10"
+  },
+  "penyesuaian_roan_disetujui": {
+    "turun_3": {
+      "jumlah_absen": 3,
+      "keputusan_pengurus_id": "ROAN-SIM-03",
+      "paket": {
+        "P001": {
+          "anggota": [
+            "T022",
+            "T023"
+          ],
+          "kapasitas": 1,
+          "kategori": "Pekerjaan gabungan",
+          "bobot": 4
+        }
+      },
+      "nonaktif": [],
+      "kapasitas": {}
+    },
+    "turun_10": {
+      "jumlah_absen": 10,
+      "keputusan_pengurus_id": "ROAN-SIM-10",
+      "paket": {
+        "P001": {
+          "anggota": [
+            "T022",
+            "T023"
+          ],
+          "kapasitas": 1,
+          "kategori": "Pekerjaan gabungan",
+          "bobot": 4
+        }
+      },
+      "nonaktif": [
+        "T014",
+        "T034"
+      ],
+      "kapasitas": {
+        "T008": 3,
+        "T015": 2,
+        "T037": 3
+      }
+    }
+  },
+  "skenario": {
+    "a_cold_start": {
+      "minggu": 2,
+      "riwayat": 0
+    },
+    "b_with_history": {
+      "minggu": 5,
+      "riwayat": 4,
+      "kebutuhan_reguler": {
+        "5": {
+          "keputusan_pengurus_id": "REG-SIM-M05",
+          "slot": {
+            "R001": 3,
+            "R002": 1,
+            "R024": 0
+          }
+        }
+      }
+    },
+    "c_reguler_ringan": {
+      "minggu": 1,
+      "riwayat": 0,
+      "izin_reguler": 1
+    },
+    "c_reguler_buntu": {
+      "minggu": 1,
+      "riwayat": 0,
+      "izin_reguler": 3,
+      "buntu": true,
+      "harapan": "TIDAK_LAYAK"
+    },
+    "c_reguler_disetujui": {
+      "minggu": 1,
+      "riwayat": 0,
+      "izin_reguler": 3,
+      "buntu": true,
+      "lintas_slot_disetujui": true
+    },
+    "c_roan_3": {
+      "minggu": 1,
+      "riwayat": 0,
+      "izin_roan": "turun_3"
+    },
+    "c_roan_10": {
+      "minggu": 1,
+      "riwayat": 0,
+      "izin_roan": "turun_10"
+    },
+    "d_transisi_libur": {
+      "minggu": 2,
+      "riwayat": 0,
+      "arsip_minggu": 2,
+      "libur_minggu": 2
+    }
+  },
+  "bobot_roan_override": {}
 }

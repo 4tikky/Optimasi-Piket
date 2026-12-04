@@ -1,170 +1,59 @@
-# Kamus data PiketOpt
+# Kamus data Phase 1.1
 
-CSV menggunakan UTF-8 dengan satu header. Semua ID adalah string. Kolom rujukan tugas atau slot yang tidak berlaku di riwayat disimpan kosong. Pada kondisi awal, atribut Roan terakhir yang belum tersedia disimpan sebagai sel kosong (null). Kolom tanggal memakai kalender Gregorian. Waktu lokal memakai WIB (`Asia/Jakarta`).
+Setiap paket mandiri berisi 17 CSV UTF-8 dan satu konfigurasi JSON. Angka ditulis sebagai integer kecuali probabilitas konfigurasi. Tanggal memakai `YYYY-MM-DD`, waktu lokal WIB memakai `YYYY-MM-DDTHH:MM`, dan sel kosong menandakan nilai null atau rujukan yang tidak berlaku. Nama kolom dan format berbeda dari Phase 1.
 
-## `santri.csv`
+## Roster dan kalender
 
-| Kolom | Tipe | Arti dan nilai |
+| Berkas | Kolom dan tipe | Relasi dan nilai |
 |---|---|---|
-| `santri_id` | string | Kunci utama. Default `S001`–`S098` aktif, `S099` khusus arsip B dan C |
-| `nama_dummy` | string | Label sintetis seperti `Santri 001` |
-| `kompleks` | string | AB Atas, AB Bawah, NI, DS Atas, atau DS Bawah |
-| `kelompok_piket` | string | AB atau DS, sesuai pemetaan konfigurasi |
-| `peserta_reguler` | integer | 1 dapat ikut reguler, 0 di luar daftar kandidat |
-| `status_aktif` | integer | 1 aktif pada semester berjalan, 0 hanya tersimpan sebagai peserta arsip |
+| `santri.csv` | `santri_id` string, `kompleks` string, `kelompok_piket` string, `status_aktif` integer | PK santri. Lima kompleks, kelompok AB atau DS, status 1 untuk aktif di semester berjalan atau 0 untuk identitas arsip. |
+| `semester.csv` | `semester_id` string, `tanggal_mulai`, `tanggal_selesai`, `status` string | PK semester. Mulai Senin, rentang inklusif. Status AKTIF atau ARSIP. |
+| `keanggotaan_semester.csv` | `semester_id`, `santri_id`, `status_keanggotaan` string | PK gabungan semester dan santri, keduanya FK. Status AKTIF pada semester aktif atau ARSIP pada semester historis. |
+| `slot_reguler.csv` | `slot_id`, `hari`, `lokasi`, `kelompok_piket`, `shift`, `jam` string, `kapasitas_komitmen` integer | PK slot. Hari Senin–Sabtu, lokasi Ndalem Ibu atau Ndalem Umi, shift Pagi 07:00 atau Sore 16:00. Kapasitas komitmen tepat 5. |
 
-## `slot_reguler.csv`
+## Komitmen dan kebutuhan reguler
 
-| Kolom | Tipe | Arti dan nilai |
+| Berkas | Kolom dan tipe | Relasi dan nilai |
 |---|---|---|
-| `slot_id` | string | Kunci slot mingguan, `R001`–`R024` |
-| `hari` | string | Senin hingga Sabtu |
-| `lokasi` | string | Ndalem Ibu atau Ndalem Umi |
-| `kelompok_piket` | string | Kelompok yang diizinkan di lokasi, AB atau DS |
-| `shift` | string | Pagi atau Sore |
-| `jam` | string | `HH:MM`, `07:00` untuk Pagi dan `16:00` untuk Sore |
-| `kapasitas` | integer | Tepat 2 petugas per slot |
+| `komitmen.csv` | `komitmen_id`, `semester_id`, `santri_id`, `slot_id`, `status_komitmen`, `waktu_pengajuan`, `revisi_dari`, `persetujuan_pengurus`, `berlaku_mulai` | PK pengajuan. FK roster semester, slot dan pengajuan sebelumnya. Status DISETUJUI, DIREVISI untuk persetujuan yang digantikan, atau DITOLAK_PENUH. Persetujuan DISETUJUI pada pengajuan yang pernah efektif. Berlaku mulai Senin, null bila ditolak. |
+| `kebutuhan_reguler_mingguan.csv` | `semester_id`, `minggu` integer, `tanggal`, `slot_id`, `kebutuhan_petugas` integer, `status_slot`, `mode_penjadwalan`, `persetujuan_pengurus` | PK semester, minggu dan slot. Tanggal cocok dengan hari slot. Kebutuhan ≥0, AKTIF jika positif dan NONAKTIF jika nol. Mode NORMAL atau LIBUR. ID keputusan wajib untuk penyesuaian dan mode LIBUR. |
+| `ketersediaan_mingguan.csv` | `semester_id`, `minggu` integer, `tanggal`, `santri_id`, `slot_id`, `tersedia`, `hadir` integer | PK semester, minggu, santri dan slot. Grid mencakup calon pengganti di luar slot komitmen. Nilai 0/1. Santri tidak hadir memiliki tersedia 0. |
 
-## `ketersediaan.csv`
+## Katalog dan peserta Roan
 
-| Kolom | Tipe | Arti dan nilai |
+| Berkas | Kolom dan tipe | Relasi dan nilai |
 |---|---|---|
-| `semester_id` | string | ID semester yang memiliki rekaman |
-| `santri_id` | string | FK ke santri |
-| `hari` | string | Senin hingga Sabtu |
-| `shift` | string | Pagi atau Sore |
-| `tersedia` | integer | 1 tersedia, 0 tidak tersedia |
+| `pekerjaan_roan.csv` | `tugas_id`, `lokasi`, `kategori_pekerjaan`, `jenis_pekerjaan`, `estimasi_durasi`, `tingkat_kesulitan`, `bobot_beban`, `prioritas_pekerjaan`, `kapasitas_default` | PK template Tnnn. Lokasi lima kompleks, DN atau dua ndalem. Durasi integer menit, kesulitan 1–3, bobot 1–5 per petugas, prioritas UTAMA atau BIASA. Kapasitas default integer positif. Template sumber adalah `data/katalog_roan_template.csv`. |
+| `peserta_roan.csv` | `semester_id`, `minggu` integer, `tanggal`, `santri_id`, `status_ketersediaan` | PK semester, minggu dan santri. Tanggal hari Minggu. Status TERSEDIA, IZIN atau TIDAK_HADIR. Hanya TERSEDIA masuk kromosom. |
+| `kebutuhan_roan_mingguan.csv` | `semester_id`, `minggu` integer, `tanggal`, `tugas_id`, `kapasitas_aktual` integer, `status_tugas`, `kategori_pekerjaan`, `bobot_beban_aktual` integer, `persetujuan_pengurus`, `lokasi` | PK semester, minggu dan ID tugas. ID Tnnn untuk template atau Pnnn untuk paket. AKTIF memiliki kapasitas positif, DIGABUNG atau NONAKTIF nol. Bobot per petugas 1–5. Lokasi dan kategori ditentukan katalog mingguan. ID keputusan pengurus wajib. |
+| `penggabungan_tugas_roan.csv` | `semester_id`, `minggu` integer, `tanggal`, `paket_id`, `tugas_asal_id`, `persetujuan_pengurus` | Relasi satu paket ke dua atau lebih template. PK semester, minggu, paket dan sumber. Sumber berstatus DIGABUNG dengan kapasitas 0. Paket berstatus AKTIF di katalog mingguan. |
 
-Kunci gabungan `(semester_id, santri_id, hari, shift)`. Slot reguler memakai hari dan shift yang sama dalam semester terkait. Pola berlaku di seluruh minggu pada semester tersebut.
+## Publikasi, izin, dan pekerjaan aktual
 
-## `pekerjaan_roan.csv`
-
-| Kolom | Tipe | Arti dan nilai |
+| Berkas | Kolom dan tipe | Relasi dan nilai |
 |---|---|---|
-| `tugas_id` | string | Kunci pekerjaan, `T001` hingga `T044` pada katalog default |
-| `lokasi` | string | Lima kompleks, DN, Ndalem Ibu, atau Ndalem Umi |
-| `jenis_pekerjaan` | string | Uraian tugas |
-| `kategori_pekerjaan` | string | Menyapu, Mengepel, Membersihkan kamar mandi, Membersihkan tempat wudhu, Membuang sampah, Menata barang, Piket ndalem, atau Pekerjaan gabungan |
-| `shift` | string | Pagi atau Sore pada Minggu |
-| `kapasitas` | integer | 1–4 petugas per pekerjaan |
-| `estimasi_durasi_menit` | integer | Estimasi positif dalam menit |
-| `tingkat_kesulitan` | integer | 1 ringan, 2 sedang, 3 berat |
-| `bobot_beban` | integer | Estimasi 1–5 per petugas |
-| `kelompok_diizinkan` | string | Daftar AB atau DS dipisah karakter pipa. Urutan mengikuti konfigurasi |
-| `sumber_data` | string | `referensi_jadwal;atribut_estimasi` menandai tugas rujukan dengan atribut taksiran. `sintetis` disediakan untuk pengembangan katalog |
+| `jadwal_reguler.csv` | `semester_id`, `minggu` integer, `tanggal`, `slot_id`, `santri_id`, `status_jadwal`, `versi_jadwal` dan `posisi` integer, `assignment_id` | FK kebutuhan reguler dan roster. Status TERBIT. Versi 1 baseline, versi tertinggi jadwal terkini. Posisi mulai 1. |
+| `jadwal_roan.csv` | `semester_id`, `minggu` integer, `tanggal`, `tugas_id`, `santri_id`, `status_jadwal`, `versi_jadwal` dan `posisi` integer, `assignment_id` | FK kebutuhan Roan dan roster. Status TERBIT. Semua contoh memakai versi 1. Paket gabungan hanya satu penugasan per santri. |
+| `riwayat_pelaksanaan.csv` | `pelaksanaan_id`, `semester_id`, `minggu` integer, `tanggal`, `jenis_piket`, `assignment_id`, `slot_id`, `tugas_id`, `santri_terjadwal`, `santri_pelaksana`, `status_pelaksanaan`, `bobot_beban_aktual` integer, `kategori_pekerjaan`, `status_konfirmasi_pengurus` | PK pelaksanaan. Maksimum satu hasil per assignment. REGULER merujuk slot, ROAN merujuk tugas, kolom lainnya null. Santri terjadwal berasal dari versi 1. Pelaksana null sebelum pekerjaan dianggap selesai. Status SELESAI, IZIN, TIDAK_HADIR_TANPA_IZIN, DIGANTIKAN atau MENUNGGU_KONFIRMASI. Konfirmasi DIKONFIRMASI atau MENUNGGU. Bobot 0 tanpa pekerjaan aktual. |
+| `izin.csv` | `izin_id`, `semester_id`, `minggu` integer, `santri_id`, `jenis_piket`, `assignment_id`, `tanggal_piket`, `waktu_pengajuan`, `status_izin`, `status_penanganan`, `santri_pengganti` | PK izin. DISETUJUI pada fixture. REGULER merujuk ID penugasan asal dan maksimal H-1 16:00. ROAN pra-penugasan memakai assignment null dengan status PRAJADWAL. Reguler memakai DIGANTI, TIDAK_DIGANTI untuk kejadian historis yang ditutup, atau BUTUH_PENGURUS. FK santri pengganti null bila kosong. |
+| `persetujuan_pengganti.csv` | `persetujuan_id`, `izin_id`, `assignment_id`, `semester_id`, `santri_pengganti`, `status_persetujuan` | PK persetujuan. Rujukan tepat ke izin reguler, posisi dan orang. DISETUJUI memberi hak mengganti posisi itu lintas slot, dengan kelompok dan ketersediaan tetap berlaku. |
+| `kondisi_awal.csv` | `semester_id`, `minggu` integer, `tanggal`, `santri_id`, `frekuensi_reguler_historis`, `beban_historis`, `kategori_roan_terakhir`, `beban_menjelang_roan`, `prioritas_ndalem_roan` | PK semester, minggu, santri. Tanggal Senin. Frekuensi dan beban integer dari pelaksanaan terkonfirmasi sebelum Senin semester yang sama. Kategori sebelumnya null bila kosong. Beban aktual menjelang Minggu menambahkan reguler yang sudah selesai. Prioritas Ndalem 0/1 untuk ketidakhadiran tanpa izin sejak Senin. |
 
-## `riwayat_piket.csv`
+ID penugasan berbentuk `semester:tanggal:R|T:slot_atau_tugas:posisi`. PK jadwal adalah `(assignment_id, versi_jadwal)`. Satu posisi hanya memiliki satu ID walaupun petugas berganti. Jadwal terbit yang masih memuat petugas berizin tanpa pengganti tidak dianggap terisi. Diagnosis posisi kosong tersedia di laporan validasi.
 
-| Kolom | Tipe | Arti dan nilai |
-|---|---|---|
-| `semester_id` | string | ID semester yang memiliki rekaman |
-| `minggu` | integer | Indeks historis 1–4 untuk B dan C. A hanya memuat header |
-| `santri_id` | string | FK ke santri |
-| `jenis_piket` | string | Reguler atau Roan Akbar |
-| `slot_id` | string | FK ke slot reguler untuk Reguler, kosong pada Roan Akbar |
-| `tugas_id` | string | FK ke pekerjaan Roan, kosong pada Reguler |
-| `kategori_pekerjaan` | string | Piket ndalem untuk Reguler atau kategori dari katalog Roan |
-| `lokasi` | string | Salinan lokasi dari slot atau pekerjaan |
-| `shift` | string | Salinan shift dari slot atau pekerjaan |
-| `bobot_beban` | integer | 3 untuk Reguler atau salinan bobot pekerjaan Roan |
+## Konfigurasi JSON
 
-Kunci logis reguler adalah `(semester_id, minggu, slot_id, santri_id)`. Kunci logis Roan adalah `(semester_id, minggu, santri_id)`. Hari reguler diturunkan dari slot dan hari Roan adalah Minggu.
-
-## `jadwal_referensi.csv`
-
-| Kolom | Tipe | Arti dan nilai |
-|---|---|---|
-| `semester_id` | string | ID semester yang memiliki rekaman |
-| `minggu` | integer | Indeks periode optimasi, 1–4 untuk A dan 5–8 untuk B/C |
-| `tanggal_piket` | tanggal | `YYYY-MM-DD`, diturunkan dari minggu dan hari slot |
-| `slot_id` | string | FK ke slot reguler |
-| `posisi` | integer | 1 atau 2 dalam slot |
-| `santri_id` | string | FK ke santri yang dijadwalkan |
-
-Kunci gabungan `(semester_id, minggu, slot_id, posisi)`. Gabungan `(semester_id, tanggal_piket, slot_id, santri_id)` dicocokkan oleh izin.
-
-## `izin.csv`
-
-| Kolom | Tipe | Arti dan nilai |
-|---|---|---|
-| `semester_id` | string | ID semester yang memiliki rekaman |
-| `izin_id` | string | Kunci unik berurutan `I001` dst. |
-| `skenario_id` | string | Kunci dalam `config.skenario_izin`, default ringan, sedang, atau berat |
-| `santri_id` | string | FK ke santri dan bagian kunci rujukan jadwal referensi |
-| `tanggal_piket` | tanggal | `YYYY-MM-DD`, tanggal tugas yang terdampak |
-| `slot_id` | string | FK ke slot referensi |
-| `shift` | string | Pagi atau Sore, sesuai slot |
-| `waktu_pengajuan` | waktu lokal | `YYYY-MM-DDTHH:MM`, maksimal 16.00 WIB H-1 |
-| `status_izin` | string | `disetujui` untuk skenario aktif yang sudah dikonfirmasi |
-
-## `keanggotaan_semester.csv`
-
-| Kolom | Tipe | Arti dan nilai |
-|---|---|---|
-| `semester_id` | string | Semester dari konfigurasi |
-| `santri_id` | string | FK ke master santri, termasuk peserta arsip |
-
-Kunci gabungan `(semester_id, santri_id)`. Kapasitas Roan dan riwayat setiap minggu diperiksa terhadap roster semester terkait.
-
-## `kondisi_awal.csv`
-
-| Kolom | Tipe | Arti dan nilai |
-|---|---|---|
-| `semester_id` | string | Semester aktif |
-| `santri_id` | string | FK ke roster aktif |
-| `frekuensi_reguler_historis` | integer | Jumlah penugasan reguler dari riwayat terpilih, default 0 |
-| `akumulasi_beban_historis` | integer | Total bobot reguler dan Roan dari riwayat terpilih, default 0 |
-| `tugas_roan_terakhir` | string atau null | FK pekerjaan Roan terakhir pada riwayat yang dipakai |
-| `kategori_roan_terakhir` | string atau null | Kategori dari pekerjaan terakhir |
-| `minggu_roan_terakhir` | integer atau null | Indeks minggu penugasan Roan terakhir, disimpan kosong bila null |
-
-Kunci gabungan `(semester_id, santri_id)`. Ketiga kolom terakhir null bila peserta belum memiliki Roan dalam riwayat terpilih.
-
-## `jadwal_roan_referensi.csv`
-
-| Kolom | Tipe | Arti dan nilai |
-|---|---|---|
-| `semester_id` | string | Semester aktif |
-| `minggu` | integer | Minggu optimasi yang sama dengan jadwal reguler |
-| `tanggal_piket` | tanggal | Hari Minggu pada minggu terkait, `YYYY-MM-DD` |
-| `tugas_id` | string | FK ke katalog Roan |
-| `posisi` | integer | Mulai 1 hingga kapasitas tugas |
-| `santri_id` | string | FK ke roster aktif |
-
-Kunci gabungan `(semester_id, minggu, tugas_id, posisi)`. Setiap santri dijadwalkan tepat satu kali per minggu.
-
-## `perubahan_ketersediaan.csv`
-
-| Kolom | Tipe | Arti dan nilai |
-|---|---|---|
-| `semester_id` | string | Semester aktif |
-| `santri_id` | string | FK ke roster aktif |
-| `tanggal_piket` | tanggal | Tanggal reguler dalam periode optimasi |
-| `shift` | string | Pagi atau Sore |
-| `tersedia` | integer | 0 mencabut ketersediaan, 1 membuka ketersediaan |
-
-Kunci gabungan `(semester_id, santri_id, tanggal_piket, shift)`. Perubahan berlaku untuk tanggal dan shift tersebut pada seluruh lokasi. Paket A dan B hanya berisi header. Nilai dasar tetap tersimpan pada `ketersediaan.csv`.
-
-## `config.json`
-
-| Properti | Tipe | Arti dan nilai |
-|---|---|---|
-| `random_seed` | integer | Seed nonnegatif |
-| `jumlah_santri` | integer | Ukuran roster semester aktif dan arsip contoh, serta total kapasitas Roan per minggu |
-| `distribusi_kompleks` | objek | Lima nama kompleks ke integer nonnegatif |
-| `periode_optimasi_minggu` | integer | Jumlah minggu mendatang, positif |
-| `periode_riwayat_minggu` | integer | 0 untuk A atau 4 untuk B/C |
-| `tanggal_mulai_optimasi` | tanggal | Senin pertama optimasi |
-| `maksimum_piket_reguler_per_minggu` | integer | Batas positif penugasan reguler per santri |
-| `aturan_kelompok_piket` | objek | `per_kompleks` dan `per_lokasi_reguler` memetakan ke satu kelompok. `per_lokasi_roan` memetakan lokasi ke daftar kelompok. Lokasi lain terbuka bagi AB dan DS |
-| `aturan_kapasitas` | objek | `reguler_per_slot` 2, `roan_min_per_tugas` 1, `roan_maks_per_tugas` 4 |
-| `aturan_rotasi` | objek | `atribut` kategori_pekerjaan, `jendela_minggu` integer positif, `hard_constraint` false |
-| `batas_waktu_izin` | objek | `hari_sebelum` 1, `jam` 16:00, `zona_waktu` Asia/Jakarta |
-| `konfigurasi_ketersediaan` | objek | `probabilitas` hari ke shift ke desimal 0–1, `simpangan_individu_per_shift` 0–1, `maksimum_percobaan` integer positif |
-| `skenario_izin` | objek | Nama skenario ke jumlah petugas berbeda per skenario (1–48, dibatasi kelayakan) |
-| `skenario_dataset` | string | cold_start, with_history atau dynamic_rescheduling. Ditulis ke konfigurasi keluaran per paket |
-| `semester_aktif` dan `semester_arsip` | string | Label semester untuk optimasi dan riwayat |
-| `gunakan_riwayat_lintas_semester` | boolean | true menyertakan arsip dalam kondisi awal, false membatasi ke riwayat semester aktif |
-| `jumlah_santri_baru` | integer | Jumlah anggota aktif baru yang menggantikan anggota arsip pada B dan C |
-| `selisih_probabilitas_semester_arsip` | objek | Offset peluang menurut shift, masing-masing dari −1 sampai 1 |
-| `jumlah_perubahan_ketersediaan` | integer | Jumlah entri perubahan tanggal dan shift untuk skenario C, 0–6 |
+| Nama | Arti |
+|---|---|
+| `versi_skema`, `random_seed`, `paket` | Skema 1.1, seed integer, dan ID eksperimen. Paket disimpan oleh generator. |
+| `jumlah_santri_aktif`, `distribusi_kompleks` | Ukuran roster aktif dan jumlah per kompleks. |
+| `semester_aktif`, `semester_arsip`, `semester` | ID semester dan rentang tanggal masing-masing. |
+| `kapasitas_komitmen`, `kebutuhan_reguler_default`, `peserta_komitmen_opsional` | Kapasitas 5, kebutuhan awal per slot, dan ID yang tidak mengajukan. |
+| `batas_izin_reguler` | H-1, pukul 16:00, Asia/Jakarta. |
+| `preferensi_kompleks` | Biaya sendiri, bersama, pasangan, lainnya. Default 0, 0, 1, 3. |
+| `ketersediaan` | Peluang per shift dan slot komitmen, offset arsip, batas percobaan. |
+| `bobot_reguler`, `bobot_roan_override` | Bobot default reguler dan pemetaan bobot per template, 1–5. |
+| `reset_fairness_semester` | Selalu true sesuai aturan studi kasus. |
+| `aturan_libur` | Aktivasi mode, jumlah hadir, kebutuhan tiap slot, izin luar komitmen, ID keputusan, dan katalog Roan. |
+| `penyesuaian_roan_disetujui` | Keputusan sintetis untuk jumlah absen, paket gabungan, tugas nonaktif, dan kapasitas yang diganti. |
+| `skenario` | Jumlah minggu dan riwayat, arsip, izin, perubahan kebutuhan akhir, mode libur, serta harapan kelayakan. |

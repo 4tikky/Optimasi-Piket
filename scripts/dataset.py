@@ -1,199 +1,279 @@
-"""Skema, konfigurasi, dan pencocokan yang dipakai bersama pada Phase 1."""
+"""Kontrak CSV dan utilitas Phase 1.1."""
 
+import csv
 import json
 from collections import Counter, deque
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
 from pathlib import Path
-import re
 
-import pandas as pd
-
-SCENARIOS = ("cold_start", "with_history", "dynamic_rescheduling")
 ROOT = Path(__file__).resolve().parents[1]
 DAYS = ("Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu")
+LOCATIONS = {"Ndalem Ibu": "AB", "Ndalem Umi": "DS"}
 SHIFTS = {"Pagi": "07:00", "Sore": "16:00"}
-LOCATIONS = ("Ndalem Ibu", "Ndalem Umi")
-COMPLEXES = ("AB Atas", "AB Bawah", "NI", "DS Atas", "DS Bawah")
-ROAN_LOCATIONS = (*LOCATIONS, *COMPLEXES, "DN")
-GROUPS = ("AB", "DS")
+COMPLEX_GROUP = {"AB Atas": "AB", "AB Bawah": "AB", "NI": "AB", "DS Atas": "DS", "DS Bawah": "DS"}
+SHARED = {"DN", *LOCATIONS}
 REGULAR_CATEGORY = "Piket ndalem"
-REGULAR_WEIGHT = 3
-CATEGORIES = (
-    "Menyapu", "Mengepel", "Membersihkan kamar mandi", "Membersihkan tempat wudhu",
-    "Membuang sampah", "Menata barang", "Piket ndalem", "Pekerjaan gabungan",
-)
+WORKED = {"SELESAI", "DIGANTIKAN"}
+OUTCOMES = WORKED | {"IZIN", "TIDAK_HADIR_TANPA_IZIN", "MENUNGGU_KONFIRMASI"}
+WEEK = "semester_id minggu tanggal"
+SCHEDULE = "santri_id status_jadwal versi_jadwal posisi assignment_id"
+APPROVAL = "persetujuan_pengurus"
 SCHEMA = {
-    "santri": "santri_id nama_dummy kompleks kelompok_piket peserta_reguler status_aktif",
-    "slot_reguler": "slot_id hari lokasi kelompok_piket shift jam kapasitas",
-    "ketersediaan": "semester_id santri_id hari shift tersedia",
-    "keanggotaan_semester": "semester_id santri_id",
-    "pekerjaan_roan": (
-        "tugas_id lokasi jenis_pekerjaan kategori_pekerjaan shift kapasitas estimasi_durasi_menit "
-        "tingkat_kesulitan bobot_beban kelompok_diizinkan sumber_data"
+    "santri": "santri_id kompleks kelompok_piket status_aktif",
+    "semester": "semester_id tanggal_mulai tanggal_selesai status",
+    "keanggotaan_semester": "semester_id santri_id status_keanggotaan",
+    "slot_reguler": "slot_id hari lokasi kelompok_piket shift jam kapasitas_komitmen",
+    "komitmen": "komitmen_id semester_id santri_id slot_id status_komitmen waktu_pengajuan revisi_dari persetujuan_pengurus berlaku_mulai",
+    "kebutuhan_reguler_mingguan": f"{WEEK} slot_id kebutuhan_petugas status_slot mode_penjadwalan {APPROVAL}",
+    "ketersediaan_mingguan": f"{WEEK} santri_id slot_id tersedia hadir",
+    "pekerjaan_roan": "tugas_id lokasi kategori_pekerjaan jenis_pekerjaan estimasi_durasi tingkat_kesulitan bobot_beban prioritas_pekerjaan kapasitas_default",
+    "peserta_roan": f"{WEEK} santri_id status_ketersediaan",
+    "kebutuhan_roan_mingguan": f"{WEEK} tugas_id kapasitas_aktual status_tugas kategori_pekerjaan bobot_beban_aktual {APPROVAL} lokasi",
+    "penggabungan_tugas_roan": f"{WEEK} paket_id tugas_asal_id {APPROVAL}",
+    "jadwal_reguler": f"{WEEK} slot_id {SCHEDULE}",
+    "jadwal_roan": f"{WEEK} tugas_id {SCHEDULE}",
+    "riwayat_pelaksanaan": (
+        f"pelaksanaan_id {WEEK} jenis_piket assignment_id slot_id tugas_id santri_terjadwal santri_pelaksana "
+        "status_pelaksanaan bobot_beban_aktual kategori_pekerjaan status_konfirmasi_pengurus"
     ),
-    "riwayat_piket": "semester_id minggu santri_id jenis_piket slot_id tugas_id kategori_pekerjaan lokasi shift bobot_beban",
-    "izin": "semester_id izin_id skenario_id santri_id tanggal_piket slot_id shift waktu_pengajuan status_izin",
-    "jadwal_referensi": "semester_id minggu tanggal_piket slot_id posisi santri_id",
-    "jadwal_roan_referensi": "semester_id minggu tanggal_piket tugas_id posisi santri_id",
-    "perubahan_ketersediaan": "semester_id santri_id tanggal_piket shift tersedia",
+    "izin": (
+        "izin_id semester_id minggu santri_id jenis_piket assignment_id tanggal_piket waktu_pengajuan "
+        "status_izin status_penanganan santri_pengganti"
+    ),
+    "persetujuan_pengganti": "persetujuan_id izin_id assignment_id semester_id santri_pengganti status_persetujuan",
     "kondisi_awal": (
-        "semester_id santri_id frekuensi_reguler_historis akumulasi_beban_historis "
-        "tugas_roan_terakhir kategori_roan_terakhir minggu_roan_terakhir"
+        f"{WEEK} santri_id frekuensi_reguler_historis beban_historis kategori_roan_terakhir "
+        "beban_menjelang_roan prioritas_ndalem_roan"
     ),
 }
-INTEGER_COLUMNS = {
-    "peserta_reguler", "status_aktif", "kapasitas", "tersedia", "estimasi_durasi_menit",
-    "tingkat_kesulitan", "bobot_beban", "minggu", "posisi",
-    "frekuensi_reguler_historis", "akumulasi_beban_historis",
-}
+INTS = set(
+    "minggu status_aktif kapasitas_komitmen kebutuhan_petugas tersedia hadir estimasi_durasi tingkat_kesulitan "
+    "bobot_beban kapasitas_default kapasitas_aktual bobot_beban_aktual versi_jadwal posisi "
+    "frekuensi_reguler_historis beban_historis beban_menjelang_roan prioritas_ndalem_roan".split()
+)
+
+
+def fields(name):
+    return SCHEMA[name].split()
+
+
+def record(name, *values):
+    return dict(zip(fields(name), values, strict=True))
+
+
+def read_csv(path, name):
+    with path.open(encoding="utf-8", newline="") as stream:
+        reader = csv.DictReader(stream)
+        if reader.fieldnames != fields(name):
+            raise ValueError(f"Kolom {path.name} tidak cocok dengan skema 1.1.")
+        result = []
+        for row in reader:
+            if None in row or None in row.values():
+                raise ValueError(f"Jumlah kolom {path.name} salah pada baris {reader.line_num}.")
+            result.append({key: int(value) if key in INTS else value for key, value in row.items()})
+        return result
+
+
+def read_tables(directory):
+    return {name: read_csv(directory / f"{name}.csv", name) for name in SCHEMA}
+
+
+def write_tables(directory, tables):
+    directory.mkdir(parents=True, exist_ok=True)
+    for name in SCHEMA:
+        with (directory / f"{name}.csv").open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.DictWriter(stream, fields(name), lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(tables[name])
 
 
 def load_config(path):
     config = json.loads(path.read_text(encoding="utf-8"))
-    counts = config["distribusi_kompleks"]
-    groups = config["aturan_kelompok_piket"]
-    start = date.fromisoformat(config["tanggal_mulai_optimasi"])
-    availability = config["konfigurasi_ketersediaan"]
-    scenarios = config["skenario_izin"]
-    positive_int = ("jumlah_santri", "periode_optimasi_minggu",
-                    "maksimum_piket_reguler_per_minggu")
-    if any(type(config[key]) is not int or config[key] < 1 for key in positive_int):
-        raise ValueError("Jumlah santri, periode dan batas reguler harus berupa integer positif.")
-    if type(config["random_seed"]) is not int or config["random_seed"] < 0:
-        raise ValueError("random_seed harus berupa integer nonnegatif.")
-    if (set(counts) != set(COMPLEXES) or any(type(n) is not int or n < 0 for n in counts.values())
-            or sum(counts.values()) != config["jumlah_santri"]):
-        raise ValueError("Distribusi harus memuat lima kompleks dan berjumlah sama dengan jumlah_santri.")
-    if (set(groups["per_kompleks"]) != set(COMPLEXES)
-            or set(groups["per_lokasi_reguler"]) != set(LOCATIONS)
-            or not set(groups["per_kompleks"].values()) <= set(GROUPS)
-            or not set(groups["per_lokasi_reguler"].values()) <= set(GROUPS)):
-        raise ValueError("Pemetaan kelompok per kompleks dan lokasi reguler harus memakai AB atau DS.")
-    for location, allowed in groups["per_lokasi_roan"].items():
-        if (location not in ROAN_LOCATIONS or not isinstance(allowed, list) or not allowed
-                or len(allowed) != len(set(allowed)) or not set(allowed) <= set(GROUPS)):
-            raise ValueError(f"Daftar kelompok Roan tidak valid untuk {location}.")
-    if config["aturan_kapasitas"] != {
-        "reguler_per_slot": 2, "roan_min_per_tugas": 1, "roan_maks_per_tugas": 4,
-    }:
-        raise ValueError("Kapasitas harus mengikuti struktur kasus studi.")
-    if config["batas_waktu_izin"] != {"hari_sebelum": 1, "jam": "16:00", "zona_waktu": "Asia/Jakarta"}:
-        raise ValueError("Batas pengajuan harus pukul 16.00 WIB pada H-1.")
-    rotation = config["aturan_rotasi"]
-    if (rotation["atribut"] != "kategori_pekerjaan" or rotation["hard_constraint"] is not False
-            or type(rotation["jendela_minggu"]) is not int or rotation["jendela_minggu"] < 1):
-        raise ValueError("Rotasi harus berupa penalti kategori dengan jendela minggu positif.")
-    if start.weekday() != 0:
-        raise ValueError("tanggal_mulai_optimasi harus jatuh pada hari Senin.")
-    probabilities = availability["probabilitas"]
-    if (set(probabilities) != set(DAYS)
-            or any(set(values) != set(SHIFTS) for values in probabilities.values())
-            or any(not 0 <= p <= 1 for values in probabilities.values() for p in values.values())
-            or not 0 <= availability["simpangan_individu_per_shift"] <= 1
-            or type(availability["maksimum_percobaan"]) is not int
-            or availability["maksimum_percobaan"] < 1):
-        raise ValueError("Konfigurasi probabilitas ketersediaan tidak valid.")
-    if not scenarios or any(type(n) is not int or not 1 <= n <= 48 for n in scenarios.values()):
-        raise ValueError("Setiap skenario izin harus meminta 1 hingga 48 petugas.")
-    scenario = config.get("skenario_dataset")
-    if scenario not in (*SCENARIOS, None):
-        raise ValueError("skenario_dataset tidak dikenal.")
-    if config["periode_riwayat_minggu"] != (0 if scenario == "cold_start" else 4):
-        raise ValueError("Cold Start memerlukan 0 minggu riwayat, konfigurasi lain memerlukan 4.")
-    if scenario == "cold_start" and config["periode_optimasi_minggu"] != 4:
-        raise ValueError("Cold Start memerlukan empat minggu optimasi.")
-    semesters = (config["semester_aktif"], config["semester_arsip"])
-    if not all(re.fullmatch(r"[A-Za-z0-9_-]+", value) for value in semesters):
-        raise ValueError("ID semester hanya boleh memuat huruf, angka, garis bawah, dan tanda hubung.")
-    if type(config["gunakan_riwayat_lintas_semester"]) is not bool:
-        raise ValueError("gunakan_riwayat_lintas_semester harus berupa boolean.")
-    new = config["jumlah_santri_baru"]
-    if type(new) is not int or not 0 <= new <= config["jumlah_santri"] or (new and semesters[0] == semesters[1]):
-        raise ValueError("Santri baru harus berjumlah 0–jumlah_santri; pergantian roster memerlukan semester berbeda.")
-    offsets = config["selisih_probabilitas_semester_arsip"]
-    if set(offsets) != set(SHIFTS) or any(not -1 <= value <= 1 for value in offsets.values()):
-        raise ValueError("Selisih probabilitas arsip harus berada pada rentang -1 hingga 1 untuk tiap shift.")
-    changes = config["jumlah_perubahan_ketersediaan"]
-    if type(changes) is not int or not 0 <= changes <= 6:
-        raise ValueError("jumlah_perubahan_ketersediaan harus berupa integer 0–6.")
+    dist = config["distribusi_kompleks"]
+    if (config["versi_skema"] != "1.1" or set(dist) != set(COMPLEX_GROUP)
+            or any(type(n) is not int or n < 0 for n in dist.values())
+            or sum(dist.values()) != config["jumlah_santri_aktif"]):
+        raise ValueError("Periksa versi skema, distribusi, dan ukuran roster.")
+    if (config["kapasitas_komitmen"] != 5 or config["reset_fairness_semester"] is not True
+            or config["batas_izin_reguler"] != {"hari_sebelum": 1, "jam": "16:00", "zona": "Asia/Jakarta"}):
+        raise ValueError("Kapasitas komitmen 5, reset semester, dan tenggat H-1 pukul 16 WIB wajib dipenuhi.")
+    if type(config["kebutuhan_reguler_default"]) is not int or not 0 <= config["kebutuhan_reguler_default"] <= 5:
+        raise ValueError("Kebutuhan default simulasi harus berupa integer 0–5.")
+    if set(config["preferensi_kompleks"]) != {"sendiri", "bersama", "pasangan", "lainnya"} or any(
+        type(cost) is not int or cost < 0 for cost in config["preferensi_kompleks"].values()
+    ):
+        raise ValueError("Biaya preferensi Roan harus berupa integer nonnegatif.")
+    weights = [config["bobot_reguler"], *config["bobot_roan_override"].values()]
+    if any(type(weight) is not int or not 1 <= weight <= 5 for weight in weights):
+        raise ValueError("Bobot estimasi harus berupa integer 1–5.")
+    active, archive = config["semester_aktif"], config["semester_arsip"]
+    ranges = {}
+    for sid in (active, archive):
+        row = config["semester"][sid]
+        begin, end = date.fromisoformat(row["tanggal_mulai"]), date.fromisoformat(row["tanggal_selesai"])
+        if begin.weekday() or begin > end:
+            raise ValueError(f"Semester {sid} harus dimulai Senin dan selesai setelah tanggal mulai.")
+        ranges[sid] = begin, end
+    if ranges[archive][1] >= ranges[active][0]:
+        raise ValueError("Semester arsip harus selesai sebelum semester aktif.")
+    probs = config["ketersediaan"]
+    if (any(not 0 <= probs[key] <= 1 for key in ("komitmen", "pagi", "sore"))
+            or not -1 <= probs["arsip_offset"] <= 1 or probs["percobaan"] < 1):
+        raise ValueError("Konfigurasi ketersediaan di luar rentang.")
     return config
 
 
-def read_tables(data_dir):
-    tables = {}
-    for name, schema in SCHEMA.items():
-        table = pd.read_csv(data_dir / f"{name}.csv", dtype=str, keep_default_na=False)
-        if list(table.columns) != schema.split():
-            raise ValueError(f"Kolom {name}.csv tidak sesuai skema.")
-        for column in INTEGER_COLUMNS.intersection(table.columns):
-            if not table[column].str.fullmatch(r"[0-9]+").all():
-                raise ValueError(f"{name}.{column} harus berupa bilangan bulat nonnegatif.")
-            table[column] = table[column].astype("int64")
-        tables[name] = table
-    return tables
+def week_start(config, semester, week):
+    return date.fromisoformat(config["semester"][semester]["tanggal_mulai"]) + timedelta(weeks=week - 1)
 
 
-def make_table(name, rows):
-    return pd.DataFrame(rows, columns=SCHEMA[name].split())
+def slot_date(monday, slot):
+    return (monday + timedelta(days=DAYS.index(slot["hari"]))).isoformat()
 
 
-def assignment_date(config, week, day):
-    offset = 7 * (week - config["periode_riwayat_minggu"] - 1) + DAYS.index(day)
-    return date.fromisoformat(config["tanggal_mulai_optimasi"]) + timedelta(days=int(offset))
+def assignment_id(semester, day, kind, key, position):
+    return f"{semester}:{day}:{kind}:{key}:{position:02}"
 
 
-def allowed_groups(config, location):
-    return config["aturan_kelompok_piket"]["per_lokasi_roan"].get(location, list(GROUPS))
+def leave_deadline(day, config):
+    rules = config["batas_izin_reguler"]
+    due = date.fromisoformat(day) - timedelta(days=rules["hari_sebelum"])
+    return datetime.combine(due, time.fromisoformat(rules["jam"]))
 
 
-def weight(duration, difficulty, capacity):
-    score = (duration * difficulty / 30) / capacity ** 0.5
-    return int(max(1, min(5, score + 0.5)))
+def preference_kind(complex_name, location):
+    if location in SHARED:
+        category = "bersama"
+    elif complex_name == location:
+        category = "sendiri"
+    elif {complex_name, location} in ({"AB Atas", "AB Bawah"}, {"DS Atas", "DS Bawah"}):
+        category = "pasangan"
+    else:
+        category = "lainnya"
+    return category
 
 
-def semester_view(tables, semester):
-    ids = tables["keanggotaan_semester"].query("semester_id == @semester").santri_id
-    people = tables["santri"].loc[lambda frame: frame.santri_id.isin(ids)].copy()
-    people["status_aktif"] = 1
-    return tables | {
-        "santri": people,
-        "ketersediaan": tables["ketersediaan"].query("semester_id == @semester"),
+def preference_cost(complex_name, location, config):
+    return config["preferensi_kompleks"][preference_kind(complex_name, location)]
+
+
+def regular_demand_rule(config, spec, semester, week, holiday):
+    if holiday:
+        rules = config["aturan_libur"]
+        return rules["slot_disetujui"], 0, rules["keputusan_pengurus_id"]
+    overrides = spec.get("kebutuhan_reguler", {}).get(str(week), {}) if semester == config["semester_aktif"] else {}
+    return overrides.get("slot", {}), config["kebutuhan_reguler_default"], overrides.get("keputusan_pengurus_id", "")
+
+
+def commitment_at(records, day):
+    applicable = sorted(
+        (row for row in records if row["status_komitmen"] in {"DISETUJUI", "DIREVISI"} and row["berlaku_mulai"] <= day),
+        key=lambda row: (row["berlaku_mulai"], row["waktu_pengajuan"], row["komitmen_id"]),
+    )
+    return {row["santri_id"]: row["slot_id"] for row in applicable}
+
+
+def initial_state(semester, week, monday, people, history, config):
+    """Hitung kondisi awal dan kondisi menjelang Roan dari pekerjaan terkonfirmasi."""
+    sunday = monday + timedelta(days=6)
+    start, end = monday.isoformat(), sunday.isoformat()
+    frequency, burden, before_roan = Counter(), Counter(), Counter()
+    last_category, priority = {}, set()
+    history = sorted((row for row in history if row["semester_id"] == semester and row["tanggal"] < end),
+                     key=lambda row: (row["tanggal"], row["assignment_id"]))
+    for row in history:
+        if row["status_konfirmasi_pengurus"] != "DIKONFIRMASI":
+            continue
+        kind, status = row["jenis_piket"], row["status_pelaksanaan"]
+        if kind == "REGULER" and status == "TIDAK_HADIR_TANPA_IZIN" and row["tanggal"] >= start:
+            priority.add(row["santri_terjadwal"])
+        if status not in WORKED:
+            continue
+        person, weight = row["santri_pelaksana"], row["bobot_beban_aktual"]
+        before_roan[person] += weight
+        if row["tanggal"] < start:
+            burden[person] += weight
+            if kind == "REGULER":
+                frequency[person] += 1
+            else:
+                last_category[person] = row["kategori_pekerjaan"]
+    return [record("kondisi_awal", semester, week, start, person, frequency[person], burden[person],
+                   last_category.get(person, ""), before_roan[person], int(person in priority)) for person in people]
+
+
+def regular_candidates(demand, slots, available, commitments, people, config):
+    candidates = {}
+    for row in demand:
+        slot = row["slot_id"]
+        matching = row["mode_penjadwalan"] == "NORMAL" or not config["aturan_libur"]["izin_di_luar_komitmen"]
+        candidates[slot] = [
+            person for person, meta in people.items()
+            if meta["kelompok_piket"] == slots[slot]["kelompok_piket"] and (person, slot) in available
+            and (not matching or commitments.get(person) == slot)
+        ]
+    return candidates
+
+
+def schedule_week(demand, slots, candidates, people, order, frequencies):
+    positions = {}
+    times = {slot: (row["hari"], row["shift"]) for slot, row in slots.items()}
+    for row in demand:
+        slot = row["slot_id"]
+        ranked = sorted(candidates[slot], key=lambda person: (frequencies.get(person, 0), order[person]))
+        for position in range(1, row["kebutuhan_petugas"] + 1):
+            positions[slot, position] = ranked
+    assignment = maximum_matching(positions, dict.fromkeys(people, 1))
+    if len(assignment) < len(positions):
+        assignment = maximum_matching(positions, dict.fromkeys(people, len(times)), times)
+    return len(positions), assignment
+
+
+def completed_before(history, target, slots):
+    cutoff = (target["tanggal"], slots[target["slot_id"]]["jam"])
+    return Counter(
+        row["santri_pelaksana"] for row in history
+        if row["semester_id"] == target["semester_id"] and row["minggu"] == target["minggu"]
+        and row["jenis_piket"] == "REGULER" and row["status_pelaksanaan"] in WORKED
+        and row["status_konfirmasi_pengurus"] == "DIKONFIRMASI" and row["slot_id"] in slots
+        and (row["tanggal"], slots[row["slot_id"]]["jam"]) < cutoff
+    )
+
+
+def replacement_candidates(target, rows, slots, people, available, commitments, absent, permit=None, worked=None):
+    slot = target["slot_id"]
+    when = (target["tanggal"], slots[slot]["shift"])
+    concurrent = {
+        row["santri_id"] for row in rows if (row["tanggal"], slots[row["slot_id"]]["shift"]) == when
     }
+    loads = Counter(row["santri_id"] for row in rows)
+    eligible = [
+        person for person, meta in people.items()
+        if person not in concurrent and person not in absent and (person, slot) in available
+        and meta["kelompok_piket"] == slots[slot]["kelompok_piket"]
+        and (commitments.get(person) == slot or person == permit)
+    ]
+    worked = worked or {}
+    return sorted(eligible, key=lambda person: (commitments.get(person) != slot, worked.get(person, 0) > 0,
+                                                 loads[person], person))
 
 
-def selected_history(history, config):
-    active = config["semester_aktif"]
-    if config["gunakan_riwayat_lintas_semester"]:
-        return history
-    return history.query("semester_id == @active")
+def latest_rows(rows):
+    latest = {}
+    for row in rows:
+        key = row["assignment_id"]
+        if key not in latest or row["versi_jadwal"] > latest[key]["versi_jadwal"]:
+            latest[key] = row
+    return latest
 
 
-def initial_state(tables, config):
-    semester = config["semester_aktif"]
-    history = selected_history(tables["riwayat_piket"], config)
-    frequency = history.query("jenis_piket == 'Reguler'").santri_id.value_counts().to_dict()
-    burden = history.groupby("santri_id").bobot_beban.sum().to_dict()
-    last_roan = (history.query("jenis_piket == 'Roan Akbar'").sort_values("minggu")
-                 .drop_duplicates("santri_id", keep="last").set_index("santri_id").to_dict("index"))
-    rows = []
-    for person in semester_view(tables, semester)["santri"].santri_id:
-        last = last_roan.get(person)
-        tail = (last["tugas_id"], last["kategori_pekerjaan"], str(last["minggu"])) if last else ("", "", "")
-        rows.append((semester, person, frequency.get(person, 0), burden.get(person, 0), *tail))
-    return make_table("kondisi_awal", rows)
-
-
-def maximum_matching(candidates, limits, times=None, preferred=None):
+def maximum_matching(candidates, limits, times=None):
     """Cari aliran maksimum pada graf berkapasitas integer."""
     source, sink = ("awal",), ("akhir",)
     residual = {}
-    costs = {}
 
-    def add_edge(start, end, capacity, cost=0):
+    def add_edge(start, end, capacity):
         residual.setdefault(start, {})[end] = capacity
         residual.setdefault(end, {})[start] = 0
-        if preferred is not None:
-            costs[start, end], costs[end, start] = cost, -cost
 
     for person, limit in limits.items():
         if limit > 0:
@@ -205,40 +285,23 @@ def maximum_matching(candidates, limits, times=None, preferred=None):
         for person in candidates[position]:
             if limits.get(person, 0) < 1:
                 continue
-            cost = int(preferred is not None and (position[0], person) not in preferred)
             if times is None:
-                add_edge(node, ("santri", person), 1, cost)
+                add_edge(node, ("santri", person), 1)
             else:
                 person_time = ("waktu_santri", person, times[position[0]])
-                add_edge(node, person_time, 1, cost)
+                add_edge(node, person_time, 1)
                 if ("santri", person) not in residual[person_time]:
                     add_edge(person_time, ("santri", person), 1)
 
     while True:
         predecessor = {source: None}
         queue = deque([source])
-        if preferred is None:
-            while queue and sink not in predecessor:
-                start = queue.popleft()
-                for end, capacity in residual.get(start, {}).items():
-                    if capacity and end not in predecessor:
-                        predecessor[end] = start
-                        queue.append(end)
-        else:
-            # Ada sisi residual berbiaya negatif ketika penugasan lama dibatalkan.
-            distance = {source: 0}
-            queued = {source}
-            while queue:
-                start = queue.popleft()
-                queued.remove(start)
-                for end, capacity in residual.get(start, {}).items():
-                    new_cost = distance[start] + costs[start, end]
-                    if capacity and (end not in distance or new_cost < distance[end]):
-                        predecessor[end] = start
-                        distance[end] = new_cost
-                        if end not in queued:
-                            queue.append(end)
-                            queued.add(end)
+        while queue and sink not in predecessor:
+            start = queue.popleft()
+            for end, capacity in residual.get(start, {}).items():
+                if capacity and end not in predecessor:
+                    predecessor[end] = start
+                    queue.append(end)
         if sink not in predecessor:
             break
         end = sink
@@ -254,74 +317,3 @@ def maximum_matching(candidates, limits, times=None, preferred=None):
         for target, capacity in residual[node].items()
         if target != source and capacity == 0
     }
-
-
-def regular_times(tables, limit):
-    if limit == 1:
-        return None
-    return {row.slot_id: (row.hari, row.shift) for row in tables["slot_reguler"].itertuples(index=False)}
-
-
-def regular_candidates(tables, ordered_people=None, changes=()):
-    people = tables["santri"].set_index("santri_id")
-    available = tables["ketersediaan"].query("tersedia == 1")
-    available = set(zip(available.santri_id, available.hari, available["shift"]))
-    for row in changes:
-        key = (row.santri_id, DAYS[date.fromisoformat(row.tanggal_piket).weekday()], row.shift)
-        if row.tersedia == 1:
-            available.add(key)
-        else:
-            available.discard(key)
-    order = list(people.index) if ordered_people is None else ordered_people
-    return {
-        (slot.slot_id, position): [
-            person for person in order
-            if people.at[person, "status_aktif"] == 1 and people.at[person, "peserta_reguler"] == 1
-            and people.at[person, "kelompok_piket"] == slot.kelompok_piket
-            and (person, slot.hari, slot.shift) in available
-        ]
-        for slot in tables["slot_reguler"].itertuples(index=False)
-        for position in range(1, slot.kapasitas + 1)
-    }
-
-
-def roan_candidates(tables, ordered_people=None):
-    people = tables["santri"].query("status_aktif == 1").set_index("santri_id")
-    order = list(people.index) if ordered_people is None else ordered_people
-    return {
-        (task.tugas_id, position): [
-            person for person in order
-            if person in people.index and people.at[person, "kelompok_piket"] in task.kelompok_diizinkan.split("|")
-        ]
-        for task in tables["pekerjaan_roan"].itertuples(index=False)
-        for position in range(1, task.kapasitas + 1)
-    }
-
-
-def repair_week(baseline, absences, candidates, limit, times=None):
-    """Isi posisi kosong; jika perlu, cari jadwal ulang untuk seluruh minggu."""
-    absent = {(row.slot_id, row.santri_id) for row in absences}
-    fixed = {
-        key: person for key, person in baseline.items()
-        if (key[0], person) not in absent and person in candidates[key]
-    }
-    occupied_times = {(times[key[0]], person) for key, person in fixed.items()} if times else set()
-    vacancies = {
-        key: [
-            person for person in candidates[key]
-            if (key[0], person) not in absent and (not times or (times[key[0]], person) not in occupied_times)
-        ]
-        for key in baseline if key not in fixed
-    }
-    used = Counter(fixed.values())
-    limits = {person: limit - used[person] for people in vacancies.values() for person in people}
-    replacements = maximum_matching(vacancies, limits, times)
-    if len(replacements) == len(vacancies):
-        return "langsung", fixed | replacements
-    feasible_candidates = {
-        key: [person for person in people if (key[0], person) not in absent]
-        for key, people in candidates.items()
-    }
-    limits = {person: limit for people in feasible_candidates.values() for person in people}
-    preferred = {(slot, person) for (slot, _), person in baseline.items()}
-    return "jadwal_ulang_mingguan", maximum_matching(feasible_candidates, limits, times, preferred)

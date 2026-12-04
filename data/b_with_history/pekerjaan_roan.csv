@@ -1,0 +1,45 @@
+tugas_id,lokasi,kategori_pekerjaan,jenis_pekerjaan,estimasi_durasi,tingkat_kesulitan,bobot_beban,prioritas_pekerjaan,kapasitas_default
+T001,Ndalem Ibu,Piket ndalem,Piket ndalem pagi dan mengelap kaca,55,3,3,UTAMA,3
+T002,Ndalem Ibu,Piket ndalem,Piket ndalem sore,45,2,2,UTAMA,2
+T003,Ndalem Umi,Piket ndalem,Piket ndalem pagi,45,2,2,UTAMA,2
+T004,Ndalem Umi,Piket ndalem,Piket ndalem sore dan mengelap kaca,55,3,3,UTAMA,3
+T005,DS Atas,Menyapu,Menyapu lorong,25,1,1,BIASA,2
+T006,DS Atas,Membersihkan kamar mandi,Membersihkan kamar mandi 1,45,3,3,UTAMA,2
+T007,DS Atas,Membersihkan kamar mandi,Membersihkan kamar mandi 2,45,3,3,UTAMA,2
+T008,DS Atas,Pekerjaan gabungan,Menyikat area depan kamar mandi dan jemuran,65,3,3,BIASA,4
+T009,DS Atas,Membersihkan tempat wudhu,Membersihkan tempat wudhu,35,2,2,UTAMA,2
+T010,DS Bawah,Pekerjaan gabungan,Menyapu dan mengepel lorong,50,2,2,BIASA,3
+T011,DS Bawah,Membersihkan kamar mandi,Membersihkan kamar mandi 1,50,3,4,UTAMA,2
+T012,DS Bawah,Membersihkan kamar mandi,Membersihkan kamar mandi 2,50,3,4,UTAMA,2
+T013,DS Bawah,Membersihkan tempat wudhu,Membersihkan tempat wudhu dan menata ember,40,2,2,UTAMA,2
+T014,DS Bawah,Pekerjaan gabungan,Membersihkan lorong belakang Ndalem Umi,40,2,2,BIASA,2
+T015,DS Bawah,Pekerjaan gabungan,Menyikat jemuran NI dan menata ember,55,3,3,BIASA,3
+T016,DN,Menyapu,Menyapu halaman ndalem dan lorong,45,2,2,BIASA,3
+T017,DN,Pekerjaan gabungan,Menyapu dan mengepel aula DN,75,3,4,BIASA,4
+T018,AB Atas,Pekerjaan gabungan,Menyapu dan mengepel lorong,45,2,2,BIASA,2
+T019,AB Atas,Menata barang,Menurunkan galon,30,3,2,BIASA,2
+T020,AB Atas,Membersihkan kamar mandi,Membersihkan kamar mandi 1,45,3,3,UTAMA,2
+T021,AB Atas,Membersihkan kamar mandi,Membersihkan kamar mandi 2,45,3,3,UTAMA,2
+T022,AB Atas,Membersihkan kamar mandi,Membersihkan kamar mandi 3,45,3,3,UTAMA,2
+T023,AB Atas,Pekerjaan gabungan,Menyikat area depan kamar mandi,50,3,4,BIASA,2
+T024,AB Atas,Menata barang,Menata rak sandal,25,1,1,BIASA,1
+T025,AB Atas,Pekerjaan gabungan,Menyikat jemuran,55,3,3,BIASA,3
+T026,AB Bawah,Membuang sampah,Membuang sampah pagi dan mencuci tempat sampah,50,3,3,BIASA,3
+T027,AB Bawah,Membuang sampah,Membuang sampah sore,30,2,2,BIASA,1
+T028,AB Bawah,Pekerjaan gabungan,Menyapu dan mengepel lorong pagi,45,2,2,BIASA,2
+T029,AB Bawah,Mengepel,Mengepel lorong sore,35,2,2,BIASA,2
+T030,AB Bawah,Membersihkan kamar mandi,Membersihkan kamar mandi 1,50,3,4,UTAMA,2
+T031,AB Bawah,Membersihkan kamar mandi,Membersihkan kamar mandi 2,50,3,4,UTAMA,2
+T032,AB Bawah,Membersihkan kamar mandi,Membersihkan kamar mandi 3,50,3,4,UTAMA,2
+T033,AB Bawah,Membersihkan kamar mandi,Membersihkan kamar mandi 4,50,3,4,UTAMA,2
+T034,AB Bawah,Mengepel,Membersihkan lantai hitam,55,3,4,BIASA,2
+T035,AB Bawah,Pekerjaan gabungan,Menyikat area depan kamar mandi,55,3,4,BIASA,2
+T036,AB Bawah,Pekerjaan gabungan,Menyikat jemuran,55,3,4,BIASA,2
+T037,NI,Pekerjaan gabungan,Menyapu dan mengepel aula kecil dan besar,80,3,4,BIASA,4
+T038,NI,Pekerjaan gabungan,Menyapu dan mengepel lorong,45,2,2,BIASA,2
+T039,NI,Membuang sampah,Membuang sampah dan mencuci tempat sampah,45,3,3,BIASA,2
+T040,NI,Membersihkan tempat wudhu,Membersihkan tempat wudhu,35,2,2,UTAMA,2
+T041,NI,Menata barang,Menata sandal dan sepatu,30,1,1,BIASA,1
+T042,NI,Membersihkan kamar mandi,Membersihkan kamar mandi 6,50,3,4,UTAMA,2
+T043,NI,Membersihkan kamar mandi,Membersihkan kamar mandi 7,50,3,4,UTAMA,2
+T044,NI,Membersihkan kamar mandi,Membersihkan kamar mandi 8,50,3,4,UTAMA,2

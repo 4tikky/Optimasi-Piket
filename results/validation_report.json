@@ -1,469 +1,1310 @@
 {
-  "cold_start": {
-    "status": "lulus",
-    "jumlah_baris": {
-      "santri.csv": 98,
-      "slot_reguler.csv": 24,
-      "ketersediaan.csv": 1176,
-      "keanggotaan_semester.csv": 98,
-      "pekerjaan_roan.csv": 44,
-      "riwayat_piket.csv": 0,
-      "izin.csv": 0,
-      "jadwal_referensi.csv": 192,
-      "jadwal_roan_referensi.csv": 392,
-      "perubahan_ketersediaan.csv": 0,
-      "kondisi_awal.csv": 98,
-      "config.json": null
-    },
-    "kapasitas": {
-      "reguler_per_minggu": 48,
-      "roan_per_minggu": 98
-    },
+  "a_cold_start": {
+    "paket": "a_cold_start",
+    "harapan": "LAYAK",
     "pemeriksaan": {
-      "jumlah_dan_id_santri": true,
-      "keanggotaan_semester": true,
-      "profil_santri": true,
-      "distribusi_santri": true,
-      "kelompok_santri": true,
-      "struktur_slot": true,
-      "kapasitas_reguler": true,
-      "grid_ketersediaan": true,
-      "id_tugas": true,
-      "kapasitas_roan": true,
-      "metadata_roan": true,
-      "bobot_roan": true,
-      "kelompok_roan": true,
-      "kelayakan_reguler": true,
-      "kelayakan_roan": true,
-      "periode_riwayat": true,
-      "kondisi_awal": true,
-      "periode_referensi": true,
-      "referensi_m1": true,
-      "referensi_m2": true,
-      "referensi_m3": true,
-      "referensi_m4": true,
-      "periode_referensi_roan": true,
-      "referensi_roan_m1": true,
-      "referensi_roan_m2": true,
-      "referensi_roan_m3": true,
-      "referensi_roan_m4": true,
-      "perubahan_ketersediaan": true,
-      "id_dan_jumlah_izin": true
+      "santri": true,
+      "semester": true,
+      "roster": true,
+      "slot_reguler": true,
+      "template_roan": true,
+      "komitmen": true,
+      "cakupan_minggu": true,
+      "id_izin": true,
+      "id_persetujuan_pengganti": true,
+      "id_riwayat_pelaksanaan": true,
+      "rujukan_persetujuan": true,
+      "2026-GENAP/m1/kebutuhan_reguler": true,
+      "2026-GENAP/m1/ketersediaan": true,
+      "2026-GENAP/m1/versi_reguler": true,
+      "2026-GENAP/m1/jadwal_awal_reguler": true,
+      "2026-GENAP/m1/peserta_roan": true,
+      "2026-GENAP/m1/katalog_roan": true,
+      "2026-GENAP/m1/versi_roan": true,
+      "2026-GENAP/m1/jadwal_roan": true,
+      "2026-GENAP/m1/izin": true,
+      "2026-GENAP/m1/penggantian": true,
+      "2026-GENAP/m1/pelaksanaan": true,
+      "2026-GENAP/m1/reset_dan_beban_aktual": true,
+      "2026-GENAP/m2/kebutuhan_reguler": true,
+      "2026-GENAP/m2/ketersediaan": true,
+      "2026-GENAP/m2/versi_reguler": true,
+      "2026-GENAP/m2/jadwal_awal_reguler": true,
+      "2026-GENAP/m2/peserta_roan": true,
+      "2026-GENAP/m2/katalog_roan": true,
+      "2026-GENAP/m2/versi_roan": true,
+      "2026-GENAP/m2/jadwal_roan": true,
+      "2026-GENAP/m2/izin": true,
+      "2026-GENAP/m2/penggantian": true,
+      "2026-GENAP/m2/pelaksanaan": true,
+      "2026-GENAP/m2/reset_dan_beban_aktual": true
     },
     "error": [],
-    "kelayakan": {
-      "reguler": {
-        "feasible": true,
-        "posisi_terisi": 48,
-        "posisi_dibutuhkan": 48,
-        "posisi_tidak_terisi": [],
-        "posisi_tanpa_kandidat": []
-      },
-      "roan": {
-        "feasible": true,
-        "posisi_terisi": 98,
-        "posisi_dibutuhkan": 98,
-        "posisi_tidak_terisi": [],
-        "posisi_tanpa_kandidat": []
-      },
-      "izin": {}
-    },
-    "skenario_dataset": "cold_start",
-    "semester_aktif": "2026-GENAP",
-    "semester_riwayat": null,
-    "gunakan_riwayat_lintas_semester": true,
-    "distribusi": {
-      "kompleks": {
-        "AB Atas": 21,
-        "DS Bawah": 20,
-        "AB Bawah": 20,
-        "DS Atas": 21,
-        "NI": 16
-      },
-      "kelompok_piket": {
-        "AB": 57,
-        "DS": 41
-      }
-    }
-  },
-  "with_history": {
-    "status": "lulus",
-    "jumlah_baris": {
-      "santri.csv": 99,
-      "slot_reguler.csv": 24,
-      "ketersediaan.csv": 2352,
-      "keanggotaan_semester.csv": 196,
-      "pekerjaan_roan.csv": 44,
-      "riwayat_piket.csv": 584,
-      "izin.csv": 0,
-      "jadwal_referensi.csv": 192,
-      "jadwal_roan_referensi.csv": 392,
-      "perubahan_ketersediaan.csv": 0,
-      "kondisi_awal.csv": 98,
-      "config.json": null
-    },
-    "kapasitas": {
-      "reguler_per_minggu": 48,
-      "roan_per_minggu": 98
-    },
-    "pemeriksaan": {
-      "jumlah_dan_id_santri": true,
-      "keanggotaan_semester": true,
-      "profil_santri": true,
-      "distribusi_santri": true,
-      "kelompok_santri": true,
-      "struktur_slot": true,
-      "kapasitas_reguler": true,
-      "grid_ketersediaan": true,
-      "id_tugas": true,
-      "kapasitas_roan": true,
-      "metadata_roan": true,
-      "bobot_roan": true,
-      "kelompok_roan": true,
-      "kelayakan_reguler": true,
-      "kelayakan_roan": true,
-      "periode_riwayat": true,
-      "riwayat_reguler_m1": true,
-      "riwayat_roan_m1": true,
-      "riwayat_reguler_m2": true,
-      "riwayat_roan_m2": true,
-      "riwayat_reguler_m3": true,
-      "riwayat_roan_m3": true,
-      "riwayat_reguler_m4": true,
-      "riwayat_roan_m4": true,
-      "kelayakan_reguler_arsip": true,
-      "kondisi_awal": true,
-      "periode_referensi": true,
-      "referensi_m5": true,
-      "referensi_m6": true,
-      "referensi_m7": true,
-      "referensi_m8": true,
-      "periode_referensi_roan": true,
-      "referensi_roan_m5": true,
-      "referensi_roan_m6": true,
-      "referensi_roan_m7": true,
-      "referensi_roan_m8": true,
-      "perubahan_ketersediaan": true,
-      "id_dan_jumlah_izin": true
-    },
-    "error": [],
-    "kelayakan": {
-      "reguler": {
-        "feasible": true,
-        "posisi_terisi": 48,
-        "posisi_dibutuhkan": 48,
-        "posisi_tidak_terisi": [],
-        "posisi_tanpa_kandidat": []
-      },
-      "roan": {
-        "feasible": true,
-        "posisi_terisi": 98,
-        "posisi_dibutuhkan": 98,
-        "posisi_tidak_terisi": [],
-        "posisi_tanpa_kandidat": []
-      },
-      "izin": {},
-      "reguler_arsip": {
-        "feasible": true,
-        "posisi_terisi": 48,
-        "posisi_dibutuhkan": 48,
-        "posisi_tidak_terisi": [],
-        "posisi_tanpa_kandidat": []
-      }
-    },
-    "skenario_dataset": "with_history",
-    "semester_aktif": "2026-GENAP",
-    "semester_riwayat": "2025-GANJIL",
-    "gunakan_riwayat_lintas_semester": true,
-    "distribusi": {
-      "kompleks": {
-        "AB Atas": 21,
-        "DS Bawah": 20,
-        "AB Bawah": 20,
-        "DS Atas": 21,
-        "NI": 16
-      },
-      "kelompok_piket": {
-        "AB": 57,
-        "DS": 41
-      }
-    }
-  },
-  "dynamic_rescheduling": {
-    "status": "lulus",
-    "jumlah_baris": {
-      "santri.csv": 99,
-      "slot_reguler.csv": 24,
-      "ketersediaan.csv": 2352,
-      "keanggotaan_semester.csv": 196,
-      "pekerjaan_roan.csv": 44,
-      "riwayat_piket.csv": 584,
-      "izin.csv": 10,
-      "jadwal_referensi.csv": 192,
-      "jadwal_roan_referensi.csv": 392,
-      "perubahan_ketersediaan.csv": 1,
-      "kondisi_awal.csv": 98,
-      "config.json": null
-    },
-    "kapasitas": {
-      "reguler_per_minggu": 48,
-      "roan_per_minggu": 98
-    },
-    "pemeriksaan": {
-      "jumlah_dan_id_santri": true,
-      "keanggotaan_semester": true,
-      "profil_santri": true,
-      "distribusi_santri": true,
-      "kelompok_santri": true,
-      "struktur_slot": true,
-      "kapasitas_reguler": true,
-      "grid_ketersediaan": true,
-      "id_tugas": true,
-      "kapasitas_roan": true,
-      "metadata_roan": true,
-      "bobot_roan": true,
-      "kelompok_roan": true,
-      "kelayakan_reguler": true,
-      "kelayakan_roan": true,
-      "periode_riwayat": true,
-      "riwayat_reguler_m1": true,
-      "riwayat_roan_m1": true,
-      "riwayat_reguler_m2": true,
-      "riwayat_roan_m2": true,
-      "riwayat_reguler_m3": true,
-      "riwayat_roan_m3": true,
-      "riwayat_reguler_m4": true,
-      "riwayat_roan_m4": true,
-      "kelayakan_reguler_arsip": true,
-      "kondisi_awal": true,
-      "periode_referensi": true,
-      "referensi_m5": true,
-      "referensi_m6": true,
-      "referensi_m7": true,
-      "referensi_m8": true,
-      "periode_referensi_roan": true,
-      "referensi_roan_m5": true,
-      "referensi_roan_m6": true,
-      "referensi_roan_m7": true,
-      "referensi_roan_m8": true,
-      "perubahan_ketersediaan": true,
-      "id_dan_jumlah_izin": true,
-      "izin_ringan": true,
-      "kelayakan_izin_ringan": true,
-      "izin_sedang": true,
-      "kelayakan_izin_sedang": true,
-      "izin_berat": true,
-      "kelayakan_izin_berat": true
-    },
-    "error": [],
-    "kelayakan": {
-      "reguler": {
-        "feasible": true,
-        "posisi_terisi": 48,
-        "posisi_dibutuhkan": 48,
-        "posisi_tidak_terisi": [],
-        "posisi_tanpa_kandidat": []
-      },
-      "roan": {
-        "feasible": true,
-        "posisi_terisi": 98,
-        "posisi_dibutuhkan": 98,
-        "posisi_tidak_terisi": [],
-        "posisi_tanpa_kandidat": []
-      },
-      "izin": {
-        "ringan": {
-          "jumlah_izin": 1,
-          "feasible": true,
-          "minggu": [
-            {
-              "minggu": 5,
-              "metode": "langsung",
-              "feasible": true,
-              "posisi_terisi": 48,
-              "posisi_dibutuhkan": 48,
-              "posisi_izin": 1,
-              "perubahan_ketersediaan": 1,
-              "D": 2,
-              "petugas_dilepas": [
-                [
-                  "R002",
-                  "S016"
-                ],
-                [
-                  "R017",
-                  "S039"
-                ]
-              ],
-              "petugas_ditambahkan": [
-                [
-                  "R002",
-                  "S002"
-                ],
-                [
-                  "R017",
-                  "S006"
-                ]
-              ],
-              "posisi_tidak_terisi": []
-            }
-          ]
+    "minggu": [
+      {
+        "semester_id": "2026-GENAP",
+        "minggu": 1,
+        "mode": "NORMAL",
+        "layak": true,
+        "reguler": {
+          "kebutuhan": 48,
+          "matching_baseline": 48,
+          "terisi_setelah_izin": 48,
+          "penggantian": [],
+          "butuh_pengurus": [],
+          "kandidat_unik": 96,
+          "kandidat_per_slot": {
+            "R001": 4,
+            "R002": 5,
+            "R003": 2,
+            "R004": 3,
+            "R005": 5,
+            "R006": 5,
+            "R007": 5,
+            "R008": 4,
+            "R009": 4,
+            "R010": 5,
+            "R011": 2,
+            "R012": 3,
+            "R013": 5,
+            "R014": 5,
+            "R015": 3,
+            "R016": 5,
+            "R017": 5,
+            "R018": 4,
+            "R019": 3,
+            "R020": 2,
+            "R021": 5,
+            "R022": 5,
+            "R023": 5,
+            "R024": 2
+          }
         },
-        "sedang": {
-          "jumlah_izin": 3,
-          "feasible": true,
-          "minggu": [
-            {
-              "minggu": 5,
-              "metode": "langsung",
-              "feasible": true,
-              "posisi_terisi": 48,
-              "posisi_dibutuhkan": 48,
-              "posisi_izin": 3,
-              "perubahan_ketersediaan": 1,
-              "D": 4,
-              "petugas_dilepas": [
-                [
-                  "R002",
-                  "S016"
-                ],
-                [
-                  "R002",
-                  "S044"
-                ],
-                [
-                  "R011",
-                  "S008"
-                ],
-                [
-                  "R020",
-                  "S061"
-                ]
-              ],
-              "petugas_ditambahkan": [
-                [
-                  "R002",
-                  "S002"
-                ],
-                [
-                  "R002",
-                  "S007"
-                ],
-                [
-                  "R011",
-                  "S009"
-                ],
-                [
-                  "R020",
-                  "S008"
-                ]
-              ],
-              "posisi_tidak_terisi": []
-            }
-          ]
-        },
-        "berat": {
-          "jumlah_izin": 6,
-          "feasible": true,
-          "minggu": [
-            {
-              "minggu": 5,
-              "metode": "langsung",
-              "feasible": true,
-              "posisi_terisi": 48,
-              "posisi_dibutuhkan": 48,
-              "posisi_izin": 6,
-              "perubahan_ketersediaan": 1,
-              "D": 7,
-              "petugas_dilepas": [
-                [
-                  "R002",
-                  "S016"
-                ],
-                [
-                  "R006",
-                  "S051"
-                ],
-                [
-                  "R008",
-                  "S075"
-                ],
-                [
-                  "R012",
-                  "S037"
-                ],
-                [
-                  "R013",
-                  "S057"
-                ],
-                [
-                  "R016",
-                  "S019"
-                ],
-                [
-                  "R017",
-                  "S039"
-                ]
-              ],
-              "petugas_ditambahkan": [
-                [
-                  "R002",
-                  "S007"
-                ],
-                [
-                  "R006",
-                  "S002"
-                ],
-                [
-                  "R008",
-                  "S019"
-                ],
-                [
-                  "R012",
-                  "S015"
-                ],
-                [
-                  "R013",
-                  "S011"
-                ],
-                [
-                  "R016",
-                  "S009"
-                ],
-                [
-                  "R017",
-                  "S006"
-                ]
-              ],
-              "posisi_tidak_terisi": []
-            }
-          ]
+        "roan": {
+          "peserta": 98,
+          "kapasitas": 98,
+          "matching": 98,
+          "paket_aktif": 0
         }
       },
-      "reguler_arsip": {
-        "feasible": true,
-        "posisi_terisi": 48,
-        "posisi_dibutuhkan": 48,
-        "posisi_tidak_terisi": [],
-        "posisi_tanpa_kandidat": []
+      {
+        "semester_id": "2026-GENAP",
+        "minggu": 2,
+        "mode": "NORMAL",
+        "layak": true,
+        "reguler": {
+          "kebutuhan": 48,
+          "matching_baseline": 48,
+          "terisi_setelah_izin": 48,
+          "penggantian": [],
+          "butuh_pengurus": [],
+          "kandidat_unik": 98,
+          "kandidat_per_slot": {
+            "R001": 4,
+            "R002": 5,
+            "R003": 2,
+            "R004": 3,
+            "R005": 5,
+            "R006": 5,
+            "R007": 5,
+            "R008": 5,
+            "R009": 5,
+            "R010": 5,
+            "R011": 2,
+            "R012": 3,
+            "R013": 5,
+            "R014": 5,
+            "R015": 3,
+            "R016": 5,
+            "R017": 5,
+            "R018": 4,
+            "R019": 3,
+            "R020": 2,
+            "R021": 5,
+            "R022": 5,
+            "R023": 5,
+            "R024": 2
+          }
+        },
+        "roan": {
+          "peserta": 98,
+          "kapasitas": 98,
+          "matching": 98,
+          "paket_aktif": 0
+        }
       }
+    ],
+    "jumlah_baris": {
+      "santri.csv": 98,
+      "semester.csv": 1,
+      "keanggotaan_semester.csv": 98,
+      "slot_reguler.csv": 24,
+      "komitmen.csv": 109,
+      "kebutuhan_reguler_mingguan.csv": 48,
+      "ketersediaan_mingguan.csv": 4704,
+      "pekerjaan_roan.csv": 44,
+      "peserta_roan.csv": 196,
+      "kebutuhan_roan_mingguan.csv": 88,
+      "penggabungan_tugas_roan.csv": 0,
+      "jadwal_reguler.csv": 96,
+      "jadwal_roan.csv": 196,
+      "riwayat_pelaksanaan.csv": 0,
+      "izin.csv": 0,
+      "persetujuan_pengganti.csv": 0,
+      "kondisi_awal.csv": 196
     },
-    "skenario_dataset": "dynamic_rescheduling",
-    "semester_aktif": "2026-GENAP",
-    "semester_riwayat": "2025-GANJIL",
-    "gunakan_riwayat_lintas_semester": true,
-    "distribusi": {
-      "kompleks": {
-        "AB Atas": 21,
-        "DS Bawah": 20,
-        "AB Bawah": 20,
-        "DS Atas": 21,
-        "NI": 16
+    "status": "LAYAK",
+    "sesuai_harapan": true
+  },
+  "b_with_history": {
+    "paket": "b_with_history",
+    "harapan": "LAYAK",
+    "pemeriksaan": {
+      "santri": true,
+      "semester": true,
+      "roster": true,
+      "slot_reguler": true,
+      "template_roan": true,
+      "komitmen": true,
+      "cakupan_minggu": true,
+      "id_izin": true,
+      "id_persetujuan_pengganti": true,
+      "id_riwayat_pelaksanaan": true,
+      "rujukan_persetujuan": true,
+      "2026-GENAP/m1/kebutuhan_reguler": true,
+      "2026-GENAP/m1/ketersediaan": true,
+      "2026-GENAP/m1/versi_reguler": true,
+      "2026-GENAP/m1/jadwal_awal_reguler": true,
+      "2026-GENAP/m1/peserta_roan": true,
+      "2026-GENAP/m1/katalog_roan": true,
+      "2026-GENAP/m1/versi_roan": true,
+      "2026-GENAP/m1/jadwal_roan": true,
+      "2026-GENAP/m1/izin": true,
+      "2026-GENAP/m1/penggantian": true,
+      "2026-GENAP/m1/pelaksanaan": true,
+      "2026-GENAP/m1/reset_dan_beban_aktual": true,
+      "2026-GENAP/m2/kebutuhan_reguler": true,
+      "2026-GENAP/m2/ketersediaan": true,
+      "2026-GENAP/m2/versi_reguler": true,
+      "2026-GENAP/m2/jadwal_awal_reguler": true,
+      "2026-GENAP/m2/peserta_roan": true,
+      "2026-GENAP/m2/katalog_roan": true,
+      "2026-GENAP/m2/versi_roan": true,
+      "2026-GENAP/m2/jadwal_roan": true,
+      "2026-GENAP/m2/izin": true,
+      "2026-GENAP/m2/penggantian": true,
+      "2026-GENAP/m2/pelaksanaan": true,
+      "2026-GENAP/m2/reset_dan_beban_aktual": true,
+      "2026-GENAP/m3/kebutuhan_reguler": true,
+      "2026-GENAP/m3/ketersediaan": true,
+      "2026-GENAP/m3/versi_reguler": true,
+      "2026-GENAP/m3/jadwal_awal_reguler": true,
+      "2026-GENAP/m3/peserta_roan": true,
+      "2026-GENAP/m3/katalog_roan": true,
+      "2026-GENAP/m3/versi_roan": true,
+      "2026-GENAP/m3/jadwal_roan": true,
+      "2026-GENAP/m3/izin": true,
+      "2026-GENAP/m3/penggantian": true,
+      "2026-GENAP/m3/pelaksanaan": true,
+      "2026-GENAP/m3/reset_dan_beban_aktual": true,
+      "2026-GENAP/m4/kebutuhan_reguler": true,
+      "2026-GENAP/m4/ketersediaan": true,
+      "2026-GENAP/m4/versi_reguler": true,
+      "2026-GENAP/m4/jadwal_awal_reguler": true,
+      "2026-GENAP/m4/peserta_roan": true,
+      "2026-GENAP/m4/katalog_roan": true,
+      "2026-GENAP/m4/versi_roan": true,
+      "2026-GENAP/m4/jadwal_roan": true,
+      "2026-GENAP/m4/izin": true,
+      "2026-GENAP/m4/penggantian": true,
+      "2026-GENAP/m4/pelaksanaan": true,
+      "2026-GENAP/m4/reset_dan_beban_aktual": true,
+      "2026-GENAP/m5/kebutuhan_reguler": true,
+      "2026-GENAP/m5/ketersediaan": true,
+      "2026-GENAP/m5/versi_reguler": true,
+      "2026-GENAP/m5/jadwal_awal_reguler": true,
+      "2026-GENAP/m5/peserta_roan": true,
+      "2026-GENAP/m5/katalog_roan": true,
+      "2026-GENAP/m5/versi_roan": true,
+      "2026-GENAP/m5/jadwal_roan": true,
+      "2026-GENAP/m5/izin": true,
+      "2026-GENAP/m5/penggantian": true,
+      "2026-GENAP/m5/pelaksanaan": true,
+      "2026-GENAP/m5/reset_dan_beban_aktual": true
+    },
+    "error": [],
+    "minggu": [
+      {
+        "semester_id": "2026-GENAP",
+        "minggu": 1,
+        "mode": "NORMAL",
+        "layak": true,
+        "reguler": {
+          "kebutuhan": 48,
+          "matching_baseline": 48,
+          "terisi_setelah_izin": 48,
+          "penggantian": [
+            {
+              "assignment_id": "2026-GENAP:2026-01-07:R:R009:02",
+              "santri_asal": "S048",
+              "pengganti": "S057",
+              "lintas_slot": false
+            }
+          ],
+          "butuh_pengurus": [],
+          "kandidat_unik": 96,
+          "kandidat_per_slot": {
+            "R001": 4,
+            "R002": 5,
+            "R003": 2,
+            "R004": 3,
+            "R005": 5,
+            "R006": 5,
+            "R007": 5,
+            "R008": 4,
+            "R009": 4,
+            "R010": 5,
+            "R011": 2,
+            "R012": 3,
+            "R013": 5,
+            "R014": 5,
+            "R015": 3,
+            "R016": 5,
+            "R017": 5,
+            "R018": 4,
+            "R019": 3,
+            "R020": 2,
+            "R021": 5,
+            "R022": 5,
+            "R023": 5,
+            "R024": 2
+          }
+        },
+        "roan": {
+          "peserta": 98,
+          "kapasitas": 98,
+          "matching": 98,
+          "paket_aktif": 0
+        }
       },
-      "kelompok_piket": {
-        "AB": 57,
-        "DS": 41
+      {
+        "semester_id": "2026-GENAP",
+        "minggu": 2,
+        "mode": "NORMAL",
+        "layak": true,
+        "reguler": {
+          "kebutuhan": 48,
+          "matching_baseline": 48,
+          "terisi_setelah_izin": 48,
+          "penggantian": [],
+          "butuh_pengurus": [],
+          "kandidat_unik": 98,
+          "kandidat_per_slot": {
+            "R001": 4,
+            "R002": 5,
+            "R003": 2,
+            "R004": 3,
+            "R005": 5,
+            "R006": 5,
+            "R007": 5,
+            "R008": 5,
+            "R009": 5,
+            "R010": 5,
+            "R011": 2,
+            "R012": 3,
+            "R013": 5,
+            "R014": 5,
+            "R015": 3,
+            "R016": 5,
+            "R017": 5,
+            "R018": 4,
+            "R019": 3,
+            "R020": 2,
+            "R021": 5,
+            "R022": 5,
+            "R023": 5,
+            "R024": 2
+          }
+        },
+        "roan": {
+          "peserta": 98,
+          "kapasitas": 98,
+          "matching": 98,
+          "paket_aktif": 0
+        }
+      },
+      {
+        "semester_id": "2026-GENAP",
+        "minggu": 3,
+        "mode": "NORMAL",
+        "layak": true,
+        "reguler": {
+          "kebutuhan": 48,
+          "matching_baseline": 48,
+          "terisi_setelah_izin": 48,
+          "penggantian": [],
+          "butuh_pengurus": [],
+          "kandidat_unik": 95,
+          "kandidat_per_slot": {
+            "R001": 4,
+            "R002": 5,
+            "R003": 2,
+            "R004": 3,
+            "R005": 5,
+            "R006": 5,
+            "R007": 4,
+            "R008": 5,
+            "R009": 5,
+            "R010": 5,
+            "R011": 2,
+            "R012": 3,
+            "R013": 5,
+            "R014": 4,
+            "R015": 3,
+            "R016": 4,
+            "R017": 5,
+            "R018": 4,
+            "R019": 3,
+            "R020": 2,
+            "R021": 5,
+            "R022": 5,
+            "R023": 5,
+            "R024": 2
+          }
+        },
+        "roan": {
+          "peserta": 98,
+          "kapasitas": 98,
+          "matching": 98,
+          "paket_aktif": 0
+        }
+      },
+      {
+        "semester_id": "2026-GENAP",
+        "minggu": 4,
+        "mode": "NORMAL",
+        "layak": true,
+        "reguler": {
+          "kebutuhan": 48,
+          "matching_baseline": 48,
+          "terisi_setelah_izin": 48,
+          "penggantian": [],
+          "butuh_pengurus": [],
+          "kandidat_unik": 97,
+          "kandidat_per_slot": {
+            "R001": 4,
+            "R002": 5,
+            "R003": 2,
+            "R004": 3,
+            "R005": 5,
+            "R006": 5,
+            "R007": 5,
+            "R008": 5,
+            "R009": 5,
+            "R010": 5,
+            "R011": 2,
+            "R012": 2,
+            "R013": 5,
+            "R014": 5,
+            "R015": 3,
+            "R016": 5,
+            "R017": 5,
+            "R018": 4,
+            "R019": 3,
+            "R020": 2,
+            "R021": 5,
+            "R022": 5,
+            "R023": 5,
+            "R024": 2
+          }
+        },
+        "roan": {
+          "peserta": 98,
+          "kapasitas": 98,
+          "matching": 98,
+          "paket_aktif": 0
+        }
+      },
+      {
+        "semester_id": "2026-GENAP",
+        "minggu": 5,
+        "mode": "NORMAL",
+        "layak": true,
+        "reguler": {
+          "kebutuhan": 46,
+          "matching_baseline": 46,
+          "terisi_setelah_izin": 46,
+          "penggantian": [],
+          "butuh_pengurus": [],
+          "kandidat_unik": 94,
+          "kandidat_per_slot": {
+            "R001": 4,
+            "R002": 5,
+            "R003": 2,
+            "R004": 3,
+            "R005": 4,
+            "R006": 5,
+            "R007": 5,
+            "R008": 4,
+            "R009": 5,
+            "R010": 5,
+            "R011": 2,
+            "R012": 3,
+            "R013": 5,
+            "R014": 5,
+            "R015": 3,
+            "R016": 5,
+            "R017": 5,
+            "R018": 4,
+            "R019": 3,
+            "R020": 2,
+            "R021": 5,
+            "R022": 5,
+            "R023": 5,
+            "R024": 2
+          }
+        },
+        "roan": {
+          "peserta": 98,
+          "kapasitas": 98,
+          "matching": 98,
+          "paket_aktif": 0
+        }
       }
-    }
+    ],
+    "jumlah_baris": {
+      "santri.csv": 98,
+      "semester.csv": 1,
+      "keanggotaan_semester.csv": 98,
+      "slot_reguler.csv": 24,
+      "komitmen.csv": 109,
+      "kebutuhan_reguler_mingguan.csv": 120,
+      "ketersediaan_mingguan.csv": 11760,
+      "pekerjaan_roan.csv": 44,
+      "peserta_roan.csv": 490,
+      "kebutuhan_roan_mingguan.csv": 220,
+      "penggabungan_tugas_roan.csv": 0,
+      "jadwal_reguler.csv": 239,
+      "jadwal_roan.csv": 490,
+      "riwayat_pelaksanaan.csv": 584,
+      "izin.csv": 2,
+      "persetujuan_pengganti.csv": 0,
+      "kondisi_awal.csv": 490
+    },
+    "status": "LAYAK",
+    "sesuai_harapan": true
+  },
+  "c_reguler_ringan": {
+    "paket": "c_reguler_ringan",
+    "harapan": "LAYAK",
+    "pemeriksaan": {
+      "santri": true,
+      "semester": true,
+      "roster": true,
+      "slot_reguler": true,
+      "template_roan": true,
+      "komitmen": true,
+      "cakupan_minggu": true,
+      "id_izin": true,
+      "id_persetujuan_pengganti": true,
+      "id_riwayat_pelaksanaan": true,
+      "rujukan_persetujuan": true,
+      "2026-GENAP/m1/kebutuhan_reguler": true,
+      "2026-GENAP/m1/ketersediaan": true,
+      "2026-GENAP/m1/versi_reguler": true,
+      "2026-GENAP/m1/jadwal_awal_reguler": true,
+      "2026-GENAP/m1/peserta_roan": true,
+      "2026-GENAP/m1/katalog_roan": true,
+      "2026-GENAP/m1/versi_roan": true,
+      "2026-GENAP/m1/jadwal_roan": true,
+      "2026-GENAP/m1/izin": true,
+      "2026-GENAP/m1/penggantian": true,
+      "2026-GENAP/m1/pelaksanaan": true,
+      "2026-GENAP/m1/reset_dan_beban_aktual": true
+    },
+    "error": [],
+    "minggu": [
+      {
+        "semester_id": "2026-GENAP",
+        "minggu": 1,
+        "mode": "NORMAL",
+        "layak": true,
+        "reguler": {
+          "kebutuhan": 48,
+          "matching_baseline": 48,
+          "terisi_setelah_izin": 48,
+          "penggantian": [
+            {
+              "assignment_id": "2026-GENAP:2026-01-07:R:R009:02",
+              "santri_asal": "S048",
+              "pengganti": "S057",
+              "lintas_slot": false
+            }
+          ],
+          "butuh_pengurus": [],
+          "kandidat_unik": 96,
+          "kandidat_per_slot": {
+            "R001": 4,
+            "R002": 5,
+            "R003": 2,
+            "R004": 3,
+            "R005": 5,
+            "R006": 5,
+            "R007": 5,
+            "R008": 4,
+            "R009": 4,
+            "R010": 5,
+            "R011": 2,
+            "R012": 3,
+            "R013": 5,
+            "R014": 5,
+            "R015": 3,
+            "R016": 5,
+            "R017": 5,
+            "R018": 4,
+            "R019": 3,
+            "R020": 2,
+            "R021": 5,
+            "R022": 5,
+            "R023": 5,
+            "R024": 2
+          }
+        },
+        "roan": {
+          "peserta": 98,
+          "kapasitas": 98,
+          "matching": 98,
+          "paket_aktif": 0
+        }
+      }
+    ],
+    "jumlah_baris": {
+      "santri.csv": 98,
+      "semester.csv": 1,
+      "keanggotaan_semester.csv": 98,
+      "slot_reguler.csv": 24,
+      "komitmen.csv": 109,
+      "kebutuhan_reguler_mingguan.csv": 24,
+      "ketersediaan_mingguan.csv": 2352,
+      "pekerjaan_roan.csv": 44,
+      "peserta_roan.csv": 98,
+      "kebutuhan_roan_mingguan.csv": 44,
+      "penggabungan_tugas_roan.csv": 0,
+      "jadwal_reguler.csv": 49,
+      "jadwal_roan.csv": 98,
+      "riwayat_pelaksanaan.csv": 2,
+      "izin.csv": 1,
+      "persetujuan_pengganti.csv": 0,
+      "kondisi_awal.csv": 98
+    },
+    "status": "LAYAK",
+    "sesuai_harapan": true
+  },
+  "c_reguler_buntu": {
+    "paket": "c_reguler_buntu",
+    "harapan": "TIDAK_LAYAK",
+    "pemeriksaan": {
+      "santri": true,
+      "semester": true,
+      "roster": true,
+      "slot_reguler": true,
+      "template_roan": true,
+      "komitmen": true,
+      "cakupan_minggu": true,
+      "id_izin": true,
+      "id_persetujuan_pengganti": true,
+      "id_riwayat_pelaksanaan": true,
+      "rujukan_persetujuan": true,
+      "2026-GENAP/m1/kebutuhan_reguler": true,
+      "2026-GENAP/m1/ketersediaan": true,
+      "2026-GENAP/m1/versi_reguler": true,
+      "2026-GENAP/m1/jadwal_awal_reguler": true,
+      "2026-GENAP/m1/peserta_roan": true,
+      "2026-GENAP/m1/katalog_roan": true,
+      "2026-GENAP/m1/versi_roan": true,
+      "2026-GENAP/m1/jadwal_roan": true,
+      "2026-GENAP/m1/izin": true,
+      "2026-GENAP/m1/penggantian": true,
+      "2026-GENAP/m1/pelaksanaan": true,
+      "2026-GENAP/m1/reset_dan_beban_aktual": true
+    },
+    "error": [],
+    "minggu": [
+      {
+        "semester_id": "2026-GENAP",
+        "minggu": 1,
+        "mode": "NORMAL",
+        "layak": false,
+        "reguler": {
+          "kebutuhan": 48,
+          "matching_baseline": 48,
+          "terisi_setelah_izin": 47,
+          "penggantian": [
+            {
+              "assignment_id": "2026-GENAP:2026-01-07:R:R009:02",
+              "santri_asal": "S048",
+              "pengganti": "S057",
+              "lintas_slot": false
+            },
+            {
+              "assignment_id": "2026-GENAP:2026-01-07:R:R010:02",
+              "santri_asal": "S073",
+              "pengganti": "S029",
+              "lintas_slot": false
+            }
+          ],
+          "butuh_pengurus": [
+            {
+              "assignment_id": "2026-GENAP:2026-01-07:R:R012:02",
+              "slot_id": "R012",
+              "alasan": "BUTUH_PENGURUS"
+            }
+          ],
+          "kandidat_unik": 95,
+          "kandidat_per_slot": {
+            "R001": 4,
+            "R002": 5,
+            "R003": 2,
+            "R004": 3,
+            "R005": 5,
+            "R006": 5,
+            "R007": 5,
+            "R008": 4,
+            "R009": 4,
+            "R010": 5,
+            "R011": 2,
+            "R012": 2,
+            "R013": 5,
+            "R014": 5,
+            "R015": 3,
+            "R016": 5,
+            "R017": 5,
+            "R018": 4,
+            "R019": 3,
+            "R020": 2,
+            "R021": 5,
+            "R022": 5,
+            "R023": 5,
+            "R024": 2
+          }
+        },
+        "roan": {
+          "peserta": 98,
+          "kapasitas": 98,
+          "matching": 98,
+          "paket_aktif": 0
+        }
+      }
+    ],
+    "jumlah_baris": {
+      "santri.csv": 98,
+      "semester.csv": 1,
+      "keanggotaan_semester.csv": 98,
+      "slot_reguler.csv": 24,
+      "komitmen.csv": 109,
+      "kebutuhan_reguler_mingguan.csv": 24,
+      "ketersediaan_mingguan.csv": 2352,
+      "pekerjaan_roan.csv": 44,
+      "peserta_roan.csv": 98,
+      "kebutuhan_roan_mingguan.csv": 44,
+      "penggabungan_tugas_roan.csv": 0,
+      "jadwal_reguler.csv": 50,
+      "jadwal_roan.csv": 98,
+      "riwayat_pelaksanaan.csv": 4,
+      "izin.csv": 3,
+      "persetujuan_pengganti.csv": 0,
+      "kondisi_awal.csv": 98
+    },
+    "status": "TIDAK_LAYAK",
+    "sesuai_harapan": true
+  },
+  "c_reguler_disetujui": {
+    "paket": "c_reguler_disetujui",
+    "harapan": "LAYAK",
+    "pemeriksaan": {
+      "santri": true,
+      "semester": true,
+      "roster": true,
+      "slot_reguler": true,
+      "template_roan": true,
+      "komitmen": true,
+      "cakupan_minggu": true,
+      "id_izin": true,
+      "id_persetujuan_pengganti": true,
+      "id_riwayat_pelaksanaan": true,
+      "rujukan_persetujuan": true,
+      "2026-GENAP/m1/kebutuhan_reguler": true,
+      "2026-GENAP/m1/ketersediaan": true,
+      "2026-GENAP/m1/versi_reguler": true,
+      "2026-GENAP/m1/jadwal_awal_reguler": true,
+      "2026-GENAP/m1/peserta_roan": true,
+      "2026-GENAP/m1/katalog_roan": true,
+      "2026-GENAP/m1/versi_roan": true,
+      "2026-GENAP/m1/jadwal_roan": true,
+      "2026-GENAP/m1/izin": true,
+      "2026-GENAP/m1/penggantian": true,
+      "2026-GENAP/m1/pelaksanaan": true,
+      "2026-GENAP/m1/reset_dan_beban_aktual": true
+    },
+    "error": [],
+    "minggu": [
+      {
+        "semester_id": "2026-GENAP",
+        "minggu": 1,
+        "mode": "NORMAL",
+        "layak": true,
+        "reguler": {
+          "kebutuhan": 48,
+          "matching_baseline": 48,
+          "terisi_setelah_izin": 48,
+          "penggantian": [
+            {
+              "assignment_id": "2026-GENAP:2026-01-07:R:R009:02",
+              "santri_asal": "S048",
+              "pengganti": "S057",
+              "lintas_slot": false
+            },
+            {
+              "assignment_id": "2026-GENAP:2026-01-07:R:R010:02",
+              "santri_asal": "S073",
+              "pengganti": "S029",
+              "lintas_slot": false
+            },
+            {
+              "assignment_id": "2026-GENAP:2026-01-07:R:R012:02",
+              "santri_asal": "S079",
+              "pengganti": "S003",
+              "lintas_slot": true
+            }
+          ],
+          "butuh_pengurus": [],
+          "kandidat_unik": 95,
+          "kandidat_per_slot": {
+            "R001": 4,
+            "R002": 5,
+            "R003": 2,
+            "R004": 3,
+            "R005": 5,
+            "R006": 5,
+            "R007": 5,
+            "R008": 4,
+            "R009": 4,
+            "R010": 5,
+            "R011": 2,
+            "R012": 2,
+            "R013": 5,
+            "R014": 5,
+            "R015": 3,
+            "R016": 5,
+            "R017": 5,
+            "R018": 4,
+            "R019": 3,
+            "R020": 2,
+            "R021": 5,
+            "R022": 5,
+            "R023": 5,
+            "R024": 2
+          }
+        },
+        "roan": {
+          "peserta": 98,
+          "kapasitas": 98,
+          "matching": 98,
+          "paket_aktif": 0
+        }
+      }
+    ],
+    "jumlah_baris": {
+      "santri.csv": 98,
+      "semester.csv": 1,
+      "keanggotaan_semester.csv": 98,
+      "slot_reguler.csv": 24,
+      "komitmen.csv": 109,
+      "kebutuhan_reguler_mingguan.csv": 24,
+      "ketersediaan_mingguan.csv": 2352,
+      "pekerjaan_roan.csv": 44,
+      "peserta_roan.csv": 98,
+      "kebutuhan_roan_mingguan.csv": 44,
+      "penggabungan_tugas_roan.csv": 0,
+      "jadwal_reguler.csv": 51,
+      "jadwal_roan.csv": 98,
+      "riwayat_pelaksanaan.csv": 4,
+      "izin.csv": 3,
+      "persetujuan_pengganti.csv": 1,
+      "kondisi_awal.csv": 98
+    },
+    "status": "LAYAK",
+    "sesuai_harapan": true
+  },
+  "c_roan_3": {
+    "paket": "c_roan_3",
+    "harapan": "LAYAK",
+    "pemeriksaan": {
+      "santri": true,
+      "semester": true,
+      "roster": true,
+      "slot_reguler": true,
+      "template_roan": true,
+      "komitmen": true,
+      "cakupan_minggu": true,
+      "id_izin": true,
+      "id_persetujuan_pengganti": true,
+      "id_riwayat_pelaksanaan": true,
+      "rujukan_persetujuan": true,
+      "2026-GENAP/m1/kebutuhan_reguler": true,
+      "2026-GENAP/m1/ketersediaan": true,
+      "2026-GENAP/m1/versi_reguler": true,
+      "2026-GENAP/m1/jadwal_awal_reguler": true,
+      "2026-GENAP/m1/peserta_roan": true,
+      "2026-GENAP/m1/katalog_roan": true,
+      "2026-GENAP/m1/versi_roan": true,
+      "2026-GENAP/m1/jadwal_roan": true,
+      "2026-GENAP/m1/izin": true,
+      "2026-GENAP/m1/penggantian": true,
+      "2026-GENAP/m1/pelaksanaan": true,
+      "2026-GENAP/m1/reset_dan_beban_aktual": true
+    },
+    "error": [],
+    "minggu": [
+      {
+        "semester_id": "2026-GENAP",
+        "minggu": 1,
+        "mode": "NORMAL",
+        "layak": true,
+        "reguler": {
+          "kebutuhan": 48,
+          "matching_baseline": 48,
+          "terisi_setelah_izin": 48,
+          "penggantian": [],
+          "butuh_pengurus": [],
+          "kandidat_unik": 96,
+          "kandidat_per_slot": {
+            "R001": 4,
+            "R002": 5,
+            "R003": 2,
+            "R004": 3,
+            "R005": 5,
+            "R006": 5,
+            "R007": 5,
+            "R008": 4,
+            "R009": 4,
+            "R010": 5,
+            "R011": 2,
+            "R012": 3,
+            "R013": 5,
+            "R014": 5,
+            "R015": 3,
+            "R016": 5,
+            "R017": 5,
+            "R018": 4,
+            "R019": 3,
+            "R020": 2,
+            "R021": 5,
+            "R022": 5,
+            "R023": 5,
+            "R024": 2
+          }
+        },
+        "roan": {
+          "peserta": 95,
+          "kapasitas": 95,
+          "matching": 95,
+          "paket_aktif": 1
+        }
+      }
+    ],
+    "jumlah_baris": {
+      "santri.csv": 98,
+      "semester.csv": 1,
+      "keanggotaan_semester.csv": 98,
+      "slot_reguler.csv": 24,
+      "komitmen.csv": 109,
+      "kebutuhan_reguler_mingguan.csv": 24,
+      "ketersediaan_mingguan.csv": 2352,
+      "pekerjaan_roan.csv": 44,
+      "peserta_roan.csv": 98,
+      "kebutuhan_roan_mingguan.csv": 45,
+      "penggabungan_tugas_roan.csv": 2,
+      "jadwal_reguler.csv": 48,
+      "jadwal_roan.csv": 95,
+      "riwayat_pelaksanaan.csv": 0,
+      "izin.csv": 3,
+      "persetujuan_pengganti.csv": 0,
+      "kondisi_awal.csv": 98
+    },
+    "status": "LAYAK",
+    "sesuai_harapan": true
+  },
+  "c_roan_10": {
+    "paket": "c_roan_10",
+    "harapan": "LAYAK",
+    "pemeriksaan": {
+      "santri": true,
+      "semester": true,
+      "roster": true,
+      "slot_reguler": true,
+      "template_roan": true,
+      "komitmen": true,
+      "cakupan_minggu": true,
+      "id_izin": true,
+      "id_persetujuan_pengganti": true,
+      "id_riwayat_pelaksanaan": true,
+      "rujukan_persetujuan": true,
+      "2026-GENAP/m1/kebutuhan_reguler": true,
+      "2026-GENAP/m1/ketersediaan": true,
+      "2026-GENAP/m1/versi_reguler": true,
+      "2026-GENAP/m1/jadwal_awal_reguler": true,
+      "2026-GENAP/m1/peserta_roan": true,
+      "2026-GENAP/m1/katalog_roan": true,
+      "2026-GENAP/m1/versi_roan": true,
+      "2026-GENAP/m1/jadwal_roan": true,
+      "2026-GENAP/m1/izin": true,
+      "2026-GENAP/m1/penggantian": true,
+      "2026-GENAP/m1/pelaksanaan": true,
+      "2026-GENAP/m1/reset_dan_beban_aktual": true
+    },
+    "error": [],
+    "minggu": [
+      {
+        "semester_id": "2026-GENAP",
+        "minggu": 1,
+        "mode": "NORMAL",
+        "layak": true,
+        "reguler": {
+          "kebutuhan": 48,
+          "matching_baseline": 48,
+          "terisi_setelah_izin": 48,
+          "penggantian": [],
+          "butuh_pengurus": [],
+          "kandidat_unik": 96,
+          "kandidat_per_slot": {
+            "R001": 4,
+            "R002": 5,
+            "R003": 2,
+            "R004": 3,
+            "R005": 5,
+            "R006": 5,
+            "R007": 5,
+            "R008": 4,
+            "R009": 4,
+            "R010": 5,
+            "R011": 2,
+            "R012": 3,
+            "R013": 5,
+            "R014": 5,
+            "R015": 3,
+            "R016": 5,
+            "R017": 5,
+            "R018": 4,
+            "R019": 3,
+            "R020": 2,
+            "R021": 5,
+            "R022": 5,
+            "R023": 5,
+            "R024": 2
+          }
+        },
+        "roan": {
+          "peserta": 88,
+          "kapasitas": 88,
+          "matching": 88,
+          "paket_aktif": 1
+        }
+      }
+    ],
+    "jumlah_baris": {
+      "santri.csv": 98,
+      "semester.csv": 1,
+      "keanggotaan_semester.csv": 98,
+      "slot_reguler.csv": 24,
+      "komitmen.csv": 109,
+      "kebutuhan_reguler_mingguan.csv": 24,
+      "ketersediaan_mingguan.csv": 2352,
+      "pekerjaan_roan.csv": 44,
+      "peserta_roan.csv": 98,
+      "kebutuhan_roan_mingguan.csv": 45,
+      "penggabungan_tugas_roan.csv": 2,
+      "jadwal_reguler.csv": 48,
+      "jadwal_roan.csv": 88,
+      "riwayat_pelaksanaan.csv": 0,
+      "izin.csv": 10,
+      "persetujuan_pengganti.csv": 0,
+      "kondisi_awal.csv": 98
+    },
+    "status": "LAYAK",
+    "sesuai_harapan": true
+  },
+  "d_transisi_libur": {
+    "paket": "d_transisi_libur",
+    "harapan": "LAYAK",
+    "pemeriksaan": {
+      "santri": true,
+      "semester": true,
+      "roster": true,
+      "slot_reguler": true,
+      "template_roan": true,
+      "komitmen": true,
+      "cakupan_minggu": true,
+      "id_izin": true,
+      "id_persetujuan_pengganti": true,
+      "id_riwayat_pelaksanaan": true,
+      "rujukan_persetujuan": true,
+      "2025-GANJIL/m1/kebutuhan_reguler": true,
+      "2025-GANJIL/m1/ketersediaan": true,
+      "2025-GANJIL/m1/versi_reguler": true,
+      "2025-GANJIL/m1/jadwal_awal_reguler": true,
+      "2025-GANJIL/m1/peserta_roan": true,
+      "2025-GANJIL/m1/katalog_roan": true,
+      "2025-GANJIL/m1/versi_roan": true,
+      "2025-GANJIL/m1/jadwal_roan": true,
+      "2025-GANJIL/m1/izin": true,
+      "2025-GANJIL/m1/penggantian": true,
+      "2025-GANJIL/m1/pelaksanaan": true,
+      "2025-GANJIL/m1/reset_dan_beban_aktual": true,
+      "2025-GANJIL/m2/kebutuhan_reguler": true,
+      "2025-GANJIL/m2/ketersediaan": true,
+      "2025-GANJIL/m2/versi_reguler": true,
+      "2025-GANJIL/m2/jadwal_awal_reguler": true,
+      "2025-GANJIL/m2/peserta_roan": true,
+      "2025-GANJIL/m2/katalog_roan": true,
+      "2025-GANJIL/m2/versi_roan": true,
+      "2025-GANJIL/m2/jadwal_roan": true,
+      "2025-GANJIL/m2/izin": true,
+      "2025-GANJIL/m2/penggantian": true,
+      "2025-GANJIL/m2/pelaksanaan": true,
+      "2025-GANJIL/m2/reset_dan_beban_aktual": true,
+      "2026-GENAP/m1/kebutuhan_reguler": true,
+      "2026-GENAP/m1/ketersediaan": true,
+      "2026-GENAP/m1/versi_reguler": true,
+      "2026-GENAP/m1/jadwal_awal_reguler": true,
+      "2026-GENAP/m1/peserta_roan": true,
+      "2026-GENAP/m1/katalog_roan": true,
+      "2026-GENAP/m1/versi_roan": true,
+      "2026-GENAP/m1/jadwal_roan": true,
+      "2026-GENAP/m1/izin": true,
+      "2026-GENAP/m1/penggantian": true,
+      "2026-GENAP/m1/pelaksanaan": true,
+      "2026-GENAP/m1/reset_dan_beban_aktual": true,
+      "2026-GENAP/m2/kebutuhan_reguler": true,
+      "2026-GENAP/m2/ketersediaan": true,
+      "2026-GENAP/m2/versi_reguler": true,
+      "2026-GENAP/m2/jadwal_awal_reguler": true,
+      "2026-GENAP/m2/peserta_roan": true,
+      "2026-GENAP/m2/katalog_roan": true,
+      "2026-GENAP/m2/versi_roan": true,
+      "2026-GENAP/m2/jadwal_roan": true,
+      "2026-GENAP/m2/izin": true,
+      "2026-GENAP/m2/penggantian": true,
+      "2026-GENAP/m2/pelaksanaan": true,
+      "2026-GENAP/m2/reset_dan_beban_aktual": true
+    },
+    "error": [],
+    "minggu": [
+      {
+        "semester_id": "2025-GANJIL",
+        "minggu": 1,
+        "mode": "NORMAL",
+        "layak": true,
+        "reguler": {
+          "kebutuhan": 48,
+          "matching_baseline": 48,
+          "terisi_setelah_izin": 48,
+          "penggantian": [],
+          "butuh_pengurus": [],
+          "kandidat_unik": 81,
+          "kandidat_per_slot": {
+            "R001": 4,
+            "R002": 4,
+            "R003": 2,
+            "R004": 3,
+            "R005": 3,
+            "R006": 3,
+            "R007": 5,
+            "R008": 3,
+            "R009": 4,
+            "R010": 5,
+            "R011": 2,
+            "R012": 3,
+            "R013": 3,
+            "R014": 5,
+            "R015": 3,
+            "R016": 3,
+            "R017": 3,
+            "R018": 4,
+            "R019": 3,
+            "R020": 2,
+            "R021": 3,
+            "R022": 5,
+            "R023": 4,
+            "R024": 2
+          }
+        },
+        "roan": {
+          "peserta": 98,
+          "kapasitas": 98,
+          "matching": 98,
+          "paket_aktif": 0
+        }
+      },
+      {
+        "semester_id": "2025-GANJIL",
+        "minggu": 2,
+        "mode": "NORMAL",
+        "layak": true,
+        "reguler": {
+          "kebutuhan": 48,
+          "matching_baseline": 48,
+          "terisi_setelah_izin": 48,
+          "penggantian": [],
+          "butuh_pengurus": [],
+          "kandidat_unik": 86,
+          "kandidat_per_slot": {
+            "R001": 3,
+            "R002": 5,
+            "R003": 2,
+            "R004": 2,
+            "R005": 5,
+            "R006": 3,
+            "R007": 4,
+            "R008": 5,
+            "R009": 2,
+            "R010": 4,
+            "R011": 2,
+            "R012": 3,
+            "R013": 5,
+            "R014": 3,
+            "R015": 3,
+            "R016": 5,
+            "R017": 5,
+            "R018": 4,
+            "R019": 2,
+            "R020": 2,
+            "R021": 5,
+            "R022": 5,
+            "R023": 5,
+            "R024": 2
+          }
+        },
+        "roan": {
+          "peserta": 98,
+          "kapasitas": 98,
+          "matching": 98,
+          "paket_aktif": 0
+        }
+      },
+      {
+        "semester_id": "2026-GENAP",
+        "minggu": 1,
+        "mode": "NORMAL",
+        "layak": true,
+        "reguler": {
+          "kebutuhan": 48,
+          "matching_baseline": 48,
+          "terisi_setelah_izin": 48,
+          "penggantian": [],
+          "butuh_pengurus": [],
+          "kandidat_unik": 94,
+          "kandidat_per_slot": {
+            "R001": 5,
+            "R002": 4,
+            "R003": 4,
+            "R004": 3,
+            "R005": 5,
+            "R006": 4,
+            "R007": 5,
+            "R008": 4,
+            "R009": 4,
+            "R010": 5,
+            "R011": 3,
+            "R012": 2,
+            "R013": 4,
+            "R014": 5,
+            "R015": 2,
+            "R016": 2,
+            "R017": 5,
+            "R018": 5,
+            "R019": 2,
+            "R020": 2,
+            "R021": 5,
+            "R022": 5,
+            "R023": 4,
+            "R024": 5
+          }
+        },
+        "roan": {
+          "peserta": 98,
+          "kapasitas": 98,
+          "matching": 98,
+          "paket_aktif": 0
+        }
+      },
+      {
+        "semester_id": "2026-GENAP",
+        "minggu": 2,
+        "mode": "LIBUR",
+        "layak": true,
+        "reguler": {
+          "kebutuhan": 8,
+          "matching_baseline": 8,
+          "terisi_setelah_izin": 8,
+          "penggantian": [],
+          "butuh_pengurus": [],
+          "kandidat_unik": 87,
+          "kandidat_per_slot": {
+            "R001": 42,
+            "R002": 34,
+            "R003": 26,
+            "R004": 23,
+            "R005": 40,
+            "R006": 34,
+            "R007": 30,
+            "R008": 26,
+            "R009": 45,
+            "R010": 34,
+            "R011": 29,
+            "R012": 19,
+            "R013": 35,
+            "R014": 30,
+            "R015": 28,
+            "R016": 22,
+            "R017": 35,
+            "R018": 32,
+            "R019": 26,
+            "R020": 21,
+            "R021": 37,
+            "R022": 30,
+            "R023": 27,
+            "R024": 25
+          }
+        },
+        "roan": {
+          "peserta": 88,
+          "kapasitas": 88,
+          "matching": 88,
+          "paket_aktif": 1
+        }
+      }
+    ],
+    "jumlah_baris": {
+      "santri.csv": 99,
+      "semester.csv": 2,
+      "keanggotaan_semester.csv": 196,
+      "slot_reguler.csv": 24,
+      "komitmen.csv": 224,
+      "kebutuhan_reguler_mingguan.csv": 96,
+      "ketersediaan_mingguan.csv": 9408,
+      "pekerjaan_roan.csv": 44,
+      "peserta_roan.csv": 392,
+      "kebutuhan_roan_mingguan.csv": 177,
+      "penggabungan_tugas_roan.csv": 2,
+      "jadwal_reguler.csv": 152,
+      "jadwal_roan.csv": 382,
+      "riwayat_pelaksanaan.csv": 292,
+      "izin.csv": 0,
+      "persetujuan_pengganti.csv": 0,
+      "kondisi_awal.csv": 392
+    },
+    "status": "LAYAK",
+    "sesuai_harapan": true
   }
 }

@@ -1,0 +1,25 @@
+slot_id,hari,lokasi,kelompok_piket,shift,jam,kapasitas_komitmen
+R001,Senin,Ndalem Ibu,AB,Pagi,07:00,5
+R002,Senin,Ndalem Ibu,AB,Sore,16:00,5
+R003,Senin,Ndalem Umi,DS,Pagi,07:00,5
+R004,Senin,Ndalem Umi,DS,Sore,16:00,5
+R005,Selasa,Ndalem Ibu,AB,Pagi,07:00,5
+R006,Selasa,Ndalem Ibu,AB,Sore,16:00,5
+R007,Selasa,Ndalem Umi,DS,Pagi,07:00,5
+R008,Selasa,Ndalem Umi,DS,Sore,16:00,5
+R009,Rabu,Ndalem Ibu,AB,Pagi,07:00,5
+R010,Rabu,Ndalem Ibu,AB,Sore,16:00,5
+R011,Rabu,Ndalem Umi,DS,Pagi,07:00,5
+R012,Rabu,Ndalem Umi,DS,Sore,16:00,5
+R013,Kamis,Ndalem Ibu,AB,Pagi,07:00,5
+R014,Kamis,Ndalem Ibu,AB,Sore,16:00,5
+R015,Kamis,Ndalem Umi,DS,Pagi,07:00,5
+R016,Kamis,Ndalem Umi,DS,Sore,16:00,5
+R017,Jumat,Ndalem Ibu,AB,Pagi,07:00,5
+R018,Jumat,Ndalem Ibu,AB,Sore,16:00,5
+R019,Jumat,Ndalem Umi,DS,Pagi,07:00,5
+R020,Jumat,Ndalem Umi,DS,Sore,16:00,5
+R021,Sabtu,Ndalem Ibu,AB,Pagi,07:00,5
+R022,Sabtu,Ndalem Ibu,AB,Sore,16:00,5
+R023,Sabtu,Ndalem Umi,DS,Pagi,07:00,5
+R024,Sabtu,Ndalem Umi,DS,Sore,16:00,5

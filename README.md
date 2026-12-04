@@ -1,28 +1,28 @@
-# PiketOpt · Dataset semester
+# PiketOpt · Phase 1.1
 
 **Optimasi Penjadwalan Piket Santri di Pondok Pesantren Mahasiswa Nurul Hikmah Tembalang Menggunakan Genetic Algorithm**
 
-PiketOpt menyediakan dataset sintetis untuk jadwal reguler, Roan Akbar, dan penggantian petugas akibat izin. Jadwal reguler disusun kembali dari ketersediaan semester aktif. Riwayat, roster, dan ketersediaan semester sebelumnya dapat disimpan di paket eksperimen sebagai arsip.
+Phase 1.1 menyusun ulang dataset berdasarkan wawancara lanjutan. Komitmen semester, kebutuhan mingguan, jadwal terbit, dan pekerjaan yang benar-benar selesai disimpan secara terpisah. Identitas, tanggal, izin, dan keputusan pengurus dalam paket adalah sintetis. Aturan yang dikonfirmasi dan keputusan eksperimental dicatat di [aturan bisnis](docs/confirmed_business_rules.md) dan [asumsi](docs/assumptions.md).
 
-## Studi kasus
+Versi Phase 1 tetap tersedia di commit `f7cb3b486609a6eafabf1208458c3ce2381d2bd4`. Skema Phase 1.1 memakai direktori paket baru dan konfigurasi `versi_skema: "1.1"`. Gunakan generator dan validator sesuai versi datanya.
 
-- Reguler berlangsung Senin–Sabtu di Ndalem Ibu dan Ndalem Umi pada pukul 07.00 dan 16.00. Kapasitasnya dua petugas per slot, 24 slot dan 48 posisi per minggu. Pengajuan izin diterima maksimal pukul 16.00 WIB pada H-1.
-- Roan Akbar berlangsung setiap Minggu. Seluruh 98 santri aktif pada semester terkait mendapat tepat satu pekerjaan dengan kapasitas 1–4 petugas per pekerjaan.
-- Simulasi default membatasi reguler satu kali per santri per minggu. Pemerataan dievaluasi lintas empat minggu.
+## Eksperimen
 
-## Paket eksperimen
+| Paket dalam `data/` | Cakupan |
+|---|---|
+| `a_cold_start` | Dua minggu referensi, komitmen disetujui, dan kondisi historis nol. |
+| `b_with_history` | Empat minggu aktual, lalu satu minggu referensi dengan 46 posisi reguler sesuai keputusan sintetis. |
+| `c_reguler_ringan` | Satu izin reguler dengan pengganti dari slot yang sama. |
+| `c_reguler_buntu` | Tiga izin reguler. Dua posisi diganti, satu tetap kosong dan membutuhkan pengurus. **Sengaja tidak layak.** |
+| `c_reguler_disetujui` | Kasus pembanding dengan satu pengganti lintas slot yang disetujui pengurus. |
+| `c_roan_3`, `c_roan_10` | Izin pra-penugasan Roan. Katalog yang disetujui menampung masing-masing 95 dan 88 peserta. |
+| `d_transisi_libur` | Dua minggu arsip, kemudian semester baru dan minggu libur dengan 88 santri hadir dan 8 posisi reguler. |
 
-| Paket | Riwayat dan kondisi awal | Referensi empat minggu |
-|---|---|---|
-| `data/cold_start/` | Riwayat kosong dengan header. Seluruh frekuensi dan beban awal nol, pekerjaan Roan terakhir null. | Minggu 1–4, dengan rotasi mulai dievaluasi pada minggu kedua. |
-| `data/with_history/` | Empat minggu arsip. Frekuensi, beban, dan kategori sebelumnya memengaruhi penyusunan referensi bila kebijakan riwayat mengizinkan. Santri baru mulai dari nol dan null. | Minggu 5–8, dibangun dari ketersediaan semester aktif. |
-| `data/dynamic_rescheduling/` | Empat minggu arsip seperti paket B. Baseline reguler diperlakukan sebagai jadwal yang telah diterbitkan. | Minggu 5–8. Izin ringan, sedang, dan berat diuji secara terpisah terhadap baseline yang sama dengan perubahan ketersediaan bertanggal. |
+Kebutuhan normal default adalah dua petugas per slot, terpisah dari kapasitas lima komitmen. Reguler memilih dari komitmen efektif dan ketersediaan mingguan. Roan mempertimbangkan kategori sebelumnya, beban aktual, kompleks, serta preferensi Ndalem untuk santri dengan ketidakhadiran reguler tanpa izin. Jadwal referensi dibentuk dengan pencocokan dan urutan preferensi. Nilai optimal untuk tujuan Phase 2 belum dievaluasi.
 
-Tiap paket memiliki konfigurasi sendiri dan dapat dijalankan secara independen. `jadwal_referensi.csv` menyimpan baseline reguler. `jadwal_roan_referensi.csv` menyediakan penugasan Roan pembanding untuk menilai pemerataan beban dan rotasi dalam periode optimasi. `kondisi_awal.csv` menyimpan kondisi yang dipakai saat membangun kedua baseline. `keanggotaan_semester.csv` menetapkan populasi tiap semester. `perubahan_ketersediaan.csv` menimpa nilai pola mingguan pada satu tanggal dan shift untuk pengujian tiap skenario izin.
+## Menjalankan
 
-## Instalasi dan eksekusi
-
-Gunakan Python 3.11–3.13, jalankan dari akar proyek.
+Gunakan Python 3.11–3.13.
 
 ```bash
 python -m venv .venv
@@ -34,39 +34,22 @@ python -m unittest discover -s tests -v
 python scripts/analyze_dataset.py
 ```
 
-Di Windows PowerShell, aktifkan lingkungan virtual dengan `.venv\Scripts\Activate.ps1`.
+Generator membaca `data/config.json` dan `data/katalog_roan_template.csv` serta menyimpan konfigurasi lengkap di tiap paket. Gunakan `--scenario NAMA`, `--config PATH`, `--catalog PATH`, dan `--data-dir PATH` untuk eksperimen baru. Keputusan pengurus sintetis tercatat dalam konfigurasi atau tabel persetujuan.
 
-Ubah template `data/config.json` untuk eksperimen baru. Properti `gunakan_riwayat_lintas_semester` dapat diatur ke `false` agar kondisi awal memakai riwayat semester aktif saja. Arsip tetap tersedia dan divalidasi. Untuk percobaan yang menggunakan empat minggu riwayat pada semester yang sama, gunakan ID semester yang sama dan atur `jumlah_santri_baru` menjadi 0. Untuk semester baru, tetapkan ID aktif, ID arsip, tanggal awal periode, dan distribusi yang sesuai. Generator saat ini membentuk satu jendela arsip empat minggu dan satu periode optimasi per eksperimen. Simpan eksperimen lama di folder keluaran tersendiri ketika berganti semester.
+Validator menerima direktori induk maupun satu paket. Jalankan `python scripts/validate_dataset.py --data-dir data/c_reguler_buntu` untuk meninjau kasus buntu. Eksekusi satu paket mengembalikan 0 bila layak, 2 bila tidak layak, atau 1 bila data rusak. Eksekusi semua paket berhasil jika hasil aktual cocok dengan harapan setiap paket. Penganalisis juga menerima `--data-dir` dan `--results-dir`.
 
-Generator menerima `--config PATH`, `--data-dir PATH` sebagai folder induk untuk subfolder skenario, dan `--scenario` dengan nama subfolder. Validator dan penganalisis menerima folder induk maupun satu folder skenario. Contoh eksperimen terpisah berikut membuat paket ulang dan menghasilkan laporan serta grafik di lokasi tersendiri.
+[Ringkasan hasil dan jumlah baris](results/dataset_summary.md) · [Laporan gabungan](results/validation_report.json) · [Kamus data](docs/data_dictionary.md)
 
-```bash
-python scripts/generate_dataset.py --scenario with_history --config config-eksperimen.json --data-dir eksperimen/data
-python scripts/validate_dataset.py --data-dir eksperimen/data/with_history --report eksperimen/results/validation_report.json
-python scripts/analyze_dataset.py --data-dir eksperimen/data/with_history --results-dir eksperimen/results
-```
+## Kontrak Phase 2
 
-Validator menggunakan matching untuk menguji kapasitas, ketersediaan, kelayakan kelompok, dan batas petugas. Dalam paket C, perubahan ketersediaan dan izin diterapkan pada minggu terkait. Jika penggantian langsung dapat memenuhi semua posisi kosong, perubahan mencapai batas minimum. Jika perlu menyusun ulang minggu tersebut, aliran berbiaya minimum mencari jadwal penuh yang mempertahankan pasangan petugas dan slot terbanyak. Laporan menyimpan pasangan yang dilepas dan ditambahkan sehingga jadwal perbaikan dapat direkonstruksi dari baseline.
-
-## Kontrak untuk Phase 2
-
-Pemetaan integer menggunakan bagian angka pada ID, misalnya `S001 → 1` dan `T001 → 1`. Gunakan roster semester aktif untuk himpunan nilai kandidat dan posisi santri. ID arsip tetap dapat dipetakan dan dirujuk dalam data historis.
-
-- **Kromosom A**. Posisi gen diurutkan menurut minggu, slot `R001`–`R024`, lalu posisi 1–2. Nilai gen adalah kode santri. Panjang default 192 gen.
-- **Kromosom B**. Posisi gen diurutkan menurut minggu lalu ID santri aktif. Nilai gen adalah kode pekerjaan. Panjang default 392 gen.
-- **F** mengukur ketimpangan frekuensi reguler. Tambahkan frekuensi penugasan pada periode optimasi ke frekuensi awal per santri, termasuk frekuensi nol.
-- **B** mengukur ketimpangan akumulasi beban. Jumlahkan bobot awal dan kedua jenis piket pada periode optimasi. Bobot reguler 3, sedangkan bobot Roan berasal dari katalog.
-- **R** mengukur pengulangan kategori Roan dalam jendela yang dikonfigurasi. Jendela dapat melihat minggu sebelumnya dalam periode optimasi dan dari riwayat yang dipilih. Pada Cold Start, tidak ada kategori sebelumnya pada minggu pertama.
-- **D** menghitung banyaknya pasangan `(semester_id, minggu, slot_id, santri_id)` yang hilang dari jadwal yang sudah diterbitkan. Pertukaran urutan posisi dalam slot yang sama tidak dihitung. Pada A dan B, D bernilai nol karena belum ada jadwal terbit yang diubah.
+- **GA A, reguler mingguan.** Urutkan slot aktif berdasarkan `slot_id`, lalu posisi 1 hingga kebutuhan aktual. Nilai gen adalah bilangan dari ID santri, misalnya `S001 → 1`. Panjang **L_A** adalah total kebutuhan minggu terpilih, seperti 48, 46, atau 8 gen. Panjang tetap selama satu run.
+- **GA B, Roan mingguan.** Urutkan peserta berstatus `TERSEDIA` berdasarkan `santri_id`. Beri kode integer 1 dan seterusnya pada ID tugas aktif minggu itu yang diurutkan secara leksikografis, termasuk paket gabungan. Simpan mapping bersama identitas semester dan minggu. Panjang **L_B** mengikuti jumlah peserta, seperti 98, 95, atau 88 gen. Beban reguler terkonfirmasi sebelum Roan masuk ke kondisi awal GA B.
 
 ```text
-P = w1F + w2B + w3R + w4D
-Fitness = P
+P_A = w1F + w2G + w3D
+P_B = w1B + w2R + w3C + w4K
+Fitness_A = P_A
+Fitness_B = P_B
 ```
 
-Fitness diminimalkan secara langsung dengan hard constraints sebagai syarat kelayakan. Bobot objektif dan ukuran ketimpangan akhir ditetapkan pada Phase 2.
-
-## Luaran
-
-- [Perbandingan tiga skenario](results/dataset_summary.md) dan [laporan validasi gabungan](results/validation_report.json).
-- [Kamus data](docs/data_dictionary.md) dan [asumsi simulasi](docs/assumptions.md).
+Kedua fitness menggunakan minimasi langsung. F membandingkan frekuensi dalam kelompok komitmen yang setara, G memberi penalti untuk tugas berulang atau berlebih, dan D menghitung posisi terbit yang berubah berdasarkan `assignment_id`. B mengukur ketimpangan beban aktual, R pengulangan kategori Roan, C biaya lintas kompleks, dan K preferensi Ndalem yang tidak terpenuhi untuk santri dengan ketidakhadiran tanpa izin. Definisi matematis lengkap dan bobot objektif merupakan pekerjaan Phase 2.

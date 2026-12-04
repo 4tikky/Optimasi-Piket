@@ -1,0 +1,4 @@
+izin_id,semester_id,minggu,santri_id,jenis_piket,assignment_id,tanggal_piket,waktu_pengajuan,status_izin,status_penanganan,santri_pengganti
+I0001,2026-GENAP,1,S026,ROAN,,2026-01-11,2026-01-10T15:30,DISETUJUI,PRAJADWAL,
+I0002,2026-GENAP,1,S043,ROAN,,2026-01-11,2026-01-10T15:30,DISETUJUI,PRAJADWAL,
+I0003,2026-GENAP,1,S054,ROAN,,2026-01-11,2026-01-10T15:30,DISETUJUI,PRAJADWAL,
