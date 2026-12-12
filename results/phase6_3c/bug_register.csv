@@ -1,0 +1,4 @@
+id,severity,scope,reproduction,root_cause,fix_status,verification
+C1-001,P2,Lokal,Buka dasbor Pengurus pada fixture minggu 5 dan periksa GET awal,Nomor minggu default dari respons pertama mengubah kunci TanStack Query dan memicu GET kedua,PERBAIKAN LOKAL,read-only.spec.ts dan route_test_matrix.csv
+C1-002,P2,Lokal,Buka /pengurus/riset pada lebar 390 px,Ukuran minimum intrinsik anak grid berisi tabel Markdown melebarkan dokumen,PERBAIKAN LOKAL,read-only.spec.ts dan tangkapan layar local-riset-390 sebelum dan sesudah
+C1-003,P1,Hosted,Tinjau status memuat pada tangkapan layar Pengurus yang diberikan pengguna,Akar penyebab dan persistensi status memuat belum terkonfirmasi tanpa sesi hosted,BLOCKED,Checklist authentication_authorization_report.md

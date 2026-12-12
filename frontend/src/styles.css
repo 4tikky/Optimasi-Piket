@@ -1026,6 +1026,7 @@ dialog .actions {
   font-size: 11px;
 }
 .research-text {
+  min-width: 0;
   white-space: normal;
 }
 .research-text h1 {

@@ -81,7 +81,11 @@ const studentLinks = [
     ],
   },
 ] as const
-const context = createContext({ semester: '', week: 0 })
+const context = createContext<{ semester: string; week: number; selectedWeek: number | null }>({
+  semester: '',
+  week: 0,
+  selectedWeek: null,
+})
 export const usePeriod = () => useContext(context)
 function Brand() {
   return (
@@ -295,7 +299,7 @@ function Shell({ role }: { role: 'ADMIN' | 'STUDENT' }) {
             </Button>
           </div>
         </header>
-        <context.Provider value={{ semester, week: target }}>
+        <context.Provider value={{ semester, week: target, selectedWeek: week }}>
           <main className="shell-main">
             <Outlet />
           </main>
