@@ -1,5 +1,7 @@
 # Runbook Supabase hosted Phase 6.1.1
 
+Phase 6.1.1 ditutup dengan **CONDITIONAL GO** untuk frontend lokal. Migrasi PostgreSQL hosted, provisioning akun hosted, dan verifikasi autentikasi hosted nyata dijadwalkan untuk Phase 6.3. Pertahankan konfigurasi Session Pooler. [Diagnosis dan batas kompatibilitas Transaction Pooler](../results/phase6_1_1/network_diagnostics.md)
+
 Target yang disetujui untuk pemeriksaan adalah proyek `lfgwrosendlnlqpznypr`. `https://lfgwrosendlnlqpznypr.supabase.co` adalah origin Supabase Auth. Operasi migrasi, impor sintetis, pembuatan akun, dan perubahan jadwal memerlukan persetujuan sesuai cakupan operasi masing-masing. [Dashboard proyek](https://supabase.com/dashboard/project/lfgwrosendlnlqpznypr)
 
 ## Preflight database
