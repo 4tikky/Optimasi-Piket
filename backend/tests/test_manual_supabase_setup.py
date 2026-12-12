@@ -1,5 +1,6 @@
 """Exercise the Dashboard SQL against disposable PostgreSQL, never a configured DSN."""
 
+import json
 import os
 import subprocess
 from pathlib import Path
@@ -19,6 +20,8 @@ ADMIN = str(UUID(int=1))
 STUDENT = str(UUID(int=2))
 OTHER = str(UUID(int=3))
 EMPTY_UUID = str(UUID(int=0))
+DIAGNOSTIC_SOURCE = PACKAGE / "00b_schema_diagnostics.sql"
+DIAGNOSTIC_MESSAGE = "PIKETOPT_DIAGNOSTIC_COMPLETE "
 
 
 @pytest.fixture(scope="module")
@@ -49,7 +52,8 @@ def fresh(server, request):
 
 def run(dsn, prefix, *, replace=None, failure=None):
     path = next(PACKAGE.glob(f"{prefix}_*.sql"))
-    command = [str(PSQL), "-X", "-A", "-t", "-v", "ON_ERROR_STOP=1", "--dbname", dsn, "-f", "-"]
+    command = [str(PSQL), "-X", "-A", "-t", "-v", "ON_ERROR_STOP=1", "-v", "VERBOSITY=verbose",
+               "--dbname", dsn, "-f", "-"]
     clean_env = {key: val for key, val in os.environ.items()
                  if not key.startswith("PG") and key not in {"DATABASE_URL", "PIKETOPT_TEST_DSN"}}
     source = path.read_text()
@@ -58,9 +62,29 @@ def run(dsn, prefix, *, replace=None, failure=None):
     result = subprocess.run(command, input=source, capture_output=True, text=True, env=clean_env, check=False)
     if failure:
         assert result.returncode != 0 and failure in result.stderr, result
-    else:
-        assert result.returncode == 0, result.stderr
+        return result.stderr
+    assert result.returncode == 0, result.stderr
     return result.stdout
+
+
+def psql_diagnostics(dsn, *, replace=None):
+    error = run(dsn, "00b", replace=replace, failure=f"P6302: {DIAGNOSTIC_MESSAGE}")
+    primary = next(line for line in error.splitlines() if DIAGNOSTIC_MESSAGE in line)
+    return json.loads(primary.split(DIAGNOSTIC_MESSAGE, 1)[1])
+
+
+def driver_diagnostics(connection, source):
+    with pytest.raises(psycopg.Error) as error:
+        with connection.cursor() as cursor:
+            # Psycopg otherwise uses simple protocol for parameterless SQL.
+            cursor.execute(source, prepare=False, binary=not isinstance(cursor, psycopg.ClientCursor))
+    assert error.value.sqlstate == "P6302", error.value
+    assert error.value.diag.message_primary.startswith(DIAGNOSTIC_MESSAGE)
+    return json.loads(error.value.diag.message_primary.removeprefix(DIAGNOSTIC_MESSAGE))
+
+
+def diagnostic_checks(report, **fields):
+    return [row for row in report["rows"] if all(row[key] == value for key, value in fields.items())]
 
 
 def query(dsn, statement):
@@ -190,11 +214,14 @@ def test_legacy_catalog_quoting_and_rollback_only_diagnostic(fresh):
     def enable_quoting(source):
         return "SET quote_all_identifiers=on;\n" + source
 
-    diagnostic = run(fresh, "00b", replace=enable_quoting)
-    assert "v1|STOP|catalog_column" in diagnostic
-    assert "v1_detail|STOP|index|" in diagnostic
-    assert "v2|STOP|" not in diagnostic and "v2_detail|STOP|" not in diagnostic
-    assert "v2|PASS|application_tables||23|23" in diagnostic
+    report = psql_diagnostics(fresh, replace=enable_quoting)
+    assert diagnostic_checks(report, stage="v1", status="STOP", check_name="catalog_column")
+    index_diffs = diagnostic_checks(report, stage="v1_detail", status="STOP", check_name="index")
+    assert index_diffs and all(row["expected"] != row["actual"] for row in index_diffs)
+    assert report["v2_passed"] and not diagnostic_checks(report, stage="v2_detail")
+    assert diagnostic_checks(report, stage="v2", status="PASS", check_name="application_tables",
+                             expected="23", actual="23")
+    assert report["rollback_verified"]
     assert query(fresh, "SELECT to_regnamespace('piketopt'),to_regnamespace('piketopt_meta')") == [(None, None)]
     run(fresh, "01", replace=enable_quoting)
     assert_checks_pass(run(fresh, "02", replace=enable_quoting))
@@ -206,12 +233,14 @@ def test_inherited_default_grants_repaired_only_on_private_objects(fresh):
         ALTER DEFAULT PRIVILEGES GRANT EXECUTE ON FUNCTIONS TO service_role;
         CREATE SCHEMA unrelated;
         CREATE TABLE unrelated.keep_grant (id int)""")
-    diagnostic = run(fresh, "00b")
-    assert "v1|STOP|private_grant_violations|" in diagnostic
-    assert "v1_detail|STOP|legacy_relation_acl|piketopt.students|" in diagnostic
-    assert "authenticated SELECT via " in diagnostic and "piketopt_test_reader" in diagnostic
-    assert "service_role EXECUTE" in diagnostic
-    assert "v2|STOP|" not in diagnostic
+    report = psql_diagnostics(fresh)
+    assert diagnostic_checks(report, stage="v1", status="STOP", check_name="private_grant_violations")
+    assert diagnostic_checks(report, stage="v1_detail", status="STOP", check_name="legacy_relation_acl",
+                             object_name="piketopt.students")
+    assert any("authenticated SELECT via piketopt_test_reader" in row["actual"]
+               for row in diagnostic_checks(report, stage="before_acl"))
+    assert any("service_role EXECUTE" in row["actual"] for row in diagnostic_checks(report, stage="before_acl"))
+    assert report["v2_passed"]
     run(fresh, "01")
     assert_checks_pass(run(fresh, "02"))
     assert query(fresh, """SELECT has_table_privilege('authenticated','unrelated.keep_grant','SELECT'),
@@ -228,9 +257,12 @@ def test_inherited_default_grants_repaired_only_on_private_objects(fresh):
 def test_unfixable_role_privileges_stop_and_roll_back(fresh):
     query(fresh, "GRANT pg_read_all_data TO anon")
     try:
-        output = run(fresh, "00b")
-        assert "v1|STOP|private_grant_violations|" in output
-        assert "v2_detail|STOP|client_privilege|SCHEMA piketopt|none|anon USAGE" in output
+        report = psql_diagnostics(fresh)
+        assert diagnostic_checks(report, stage="v1", status="STOP", check_name="private_grant_violations")
+        leftover = diagnostic_checks(report, stage="v2_detail", status="STOP", check_name="client_privilege",
+                                     object_name="SCHEMA piketopt", expected="none")
+        assert any(row["actual"].startswith("anon USAGE") for row in leftover)
+        assert not report["v2_passed"] and report["rollback_verified"]
         run(fresh, "01", failure="schema or private grants differ from the canonical migration")
         assert query(fresh, "SELECT to_regnamespace('piketopt'),to_regnamespace('piketopt_meta')") == [(None, None)]
     finally:
@@ -257,12 +289,78 @@ def test_rehearsal_and_install_with_non_superuser_owner(fresh):
     def as_installer(source):
         return "SET ROLE piketopt_test_installer;\n" + source
 
-    output = run(fresh, "00b", replace=as_installer)
-    assert "v2|PASS|private_grant_violations||0|0" in output
-    assert "v2_detail|STOP|" not in output
+    report = psql_diagnostics(fresh, replace=as_installer)
+    assert diagnostic_checks(report, stage="v2", status="PASS", check_name="private_grant_violations",
+                             expected="0", actual="0")
+    assert report["v2_passed"] and not diagnostic_checks(report, stage="v2_detail")
     run(fresh, "01", replace=as_installer)
     assert_checks_pass(run(fresh, "02", replace=as_installer))
     assert query(fresh, """SELECT pg_get_userbyid(nspowner) FROM pg_namespace
         WHERE nspname IN ('piketopt','piketopt_meta') ORDER BY nspname""") == [
         ("piketopt_test_installer",), ("piketopt_test_installer",),
     ]
+
+
+
+def test_legacy_temp_relation_is_dropped_at_a_commit_boundary(fresh):
+    with psycopg.connect(fresh, autocommit=True) as conn:
+        conn.execute("BEGIN")
+        conn.execute("CREATE TEMP TABLE piketopt_schema_diagnostics(stage text) ON COMMIT DROP")
+        assert conn.execute(
+            "SELECT to_regclass('pg_temp.piketopt_schema_diagnostics') IS NOT NULL"
+        ).fetchone() == (True,)
+        conn.execute("COMMIT")
+        with pytest.raises(psycopg.errors.UndefinedTable) as error:
+            conn.execute("INSERT INTO pg_temp.piketopt_schema_diagnostics VALUES ('context')")
+        assert error.value.sqlstate == "42P01"
+
+
+@pytest.mark.parametrize("factory", [psycopg.ClientCursor, psycopg.Cursor], ids=["simple", "extended"])
+def test_diagnostic_full_payload_through_driver_rolls_back(fresh, factory):
+    source = DIAGNOSTIC_SOURCE.read_text()
+    clean = """SELECT to_regnamespace('piketopt'),to_regnamespace('piketopt_meta'),
+        to_regclass('pg_temp.piketopt_schema_diagnostics'),
+        to_regclass('piketopt_meta.migrations')"""
+    query(fresh, """CREATE SCHEMA unrelated;
+        CREATE TABLE unrelated.keep_grant (id int);
+        GRANT SELECT ON unrelated.keep_grant TO authenticated""")
+    with psycopg.connect(fresh, autocommit=True, cursor_factory=factory) as conn:
+        conn.execute("SET search_path=public,auth")
+        conn.execute("SET quote_all_identifiers=on")
+        report = driver_diagnostics(conn, source)
+        assert report["version"] == "2.0.1" and report["v2_passed"] and report["rollback_verified"]
+        assert report["returned_rows"] == report["matching_rows"] == len(report["rows"])
+        assert diagnostic_checks(report, stage="v1_detail", status="STOP", check_name="index")
+        assert diagnostic_checks(report, stage="before_acl", check_name="non_owner_acl")
+        assert diagnostic_checks(report, stage="v2", check_name="application_tables", expected="23", actual="23")
+        assert conn.execute(clean).fetchone() == (None, None, None, None)
+        assert conn.execute("SHOW search_path").fetchone() == ("public, auth",)
+        assert conn.execute("SHOW quote_all_identifiers").fetchone() == ("on",)
+    assert query(fresh, clean) == [(None, None, None, None)]
+    assert query(fresh, """SELECT has_table_privilege('authenticated','unrelated.keep_grant','SELECT'),
+        pg_try_advisory_xact_lock(60510001)""") == [(True, True)]
+
+
+def test_diagnostics_pages_preserve_check_status_and_expected_actual(fresh):
+    source = DIAGNOSTIC_SOURCE.read_text()
+    page_source = source.replace("report_stage text := NULL;", "report_stage text := 'v1_detail';", 1)
+    page_source = page_source.replace("page_size integer := NULL;", "page_size integer := 3;", 1)
+    query(fresh, "GRANT pg_read_all_data TO anon")
+    try:
+        with psycopg.connect(fresh, autocommit=True) as conn:
+            conn.execute("SET quote_all_identifiers=on")
+            complete = driver_diagnostics(conn, source)
+            expected = diagnostic_checks(complete, stage="v1_detail")
+            assert len(expected) > 3
+            assert not complete["v2_passed"]
+            assert diagnostic_checks(complete, stage="v2_detail", status="STOP")
+            for offset in (0, 3):
+                paged = driver_diagnostics(conn, page_source.replace("page_offset integer := 0;",
+                                                                     f"page_offset integer := {offset};", 1))
+                assert paged["page_offset"] == offset and paged["returned_rows"] == 3
+                assert paged["matching_rows"] == len(expected)
+                assert not paged["v2_passed"] and paged["rollback_verified"]
+                assert paged["rows"] == expected[offset:offset + 3]
+                assert all(row["expected"] != row["actual"] for row in paged["rows"])
+    finally:
+        query(fresh, "REVOKE pg_read_all_data FROM anon")

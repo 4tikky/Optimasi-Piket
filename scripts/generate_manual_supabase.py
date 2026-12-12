@@ -267,65 +267,117 @@ INSERT INTO piketopt_meta.migrations (name) VALUES ('{FILE}');
 SELECT 'schema_installed' AS result, '{FILE}' AS application_migration;
 COMMIT;
 """)
-    write("00b_schema_diagnostics.sql", f"""-- Phase 6.3A v2.0.0. Execute the whole file; it never commits.
--- Replays the v1 assertion, then rehearses v2 in the same rollback-only transaction.
-BEGIN;
-{guard}
-CREATE TEMP TABLE piketopt_schema_diagnostics (
-    stage text, status text, check_name text, object_name text, expected text, actual text
-) ON COMMIT DROP;
-INSERT INTO pg_temp.piketopt_schema_diagnostics
-SELECT 'context','INFO',key,'','informational',value FROM (VALUES
-    ('server_version',current_setting('server_version')),
-    ('role',current_user::text),
-    ('quote_all_identifiers',current_setting('quote_all_identifiers')),
-    ('standard_conforming_strings',current_setting('standard_conforming_strings')),
-    ('default_table_access_method',current_setting('default_table_access_method'))
-) AS context(key,value);
-
-DO $legacy_replay$
-DECLARE report jsonb;
-BEGIN
-    BEGIN
-EXECUTE $canonical$
-{canonical_block}
-$canonical$;
-PERFORM set_config('search_path','pg_catalog',true);
-INSERT INTO pg_temp.piketopt_schema_diagnostics
-{legacy_context}
+    legacy_rehearsal = f"""{legacy_context}
 SELECT 'v1',CASE WHEN actual=expected THEN 'PASS' ELSE 'STOP' END,check_name,'',expected,actual
 FROM ({CATALOG_SUMMARY}) summary
 UNION ALL
 SELECT 'v1_detail','STOP',kind,name,expected,actual FROM ({CATALOG_DETAILS}) details
 UNION ALL
 SELECT 'v1_detail','STOP','legacy_' || kind || '_acl',name,'no PUBLIC or client grant',
-       'legacy ACL predicate matched; see before_acl' FROM security_issues;
-INSERT INTO pg_temp.piketopt_schema_diagnostics
-SELECT 'before_acl','INFO',kind,name,expected,actual FROM ({SECURITY_DETAILS}) details;
-INSERT INTO pg_temp.piketopt_schema_diagnostics
-SELECT 'context','INFO',kind,name,expected,actual FROM ({DEFAULT_ACL_INFO}) details;
+       'legacy ACL predicate matched; see before_acl' FROM security_issues
+UNION ALL
+SELECT 'before_acl','INFO',kind,name,expected,actual FROM ({SECURITY_DETAILS}) details
+UNION ALL
+SELECT 'context','INFO',kind,name,expected,actual FROM ({DEFAULT_ACL_INFO}) details"""
+    write("00b_schema_diagnostics.sql", f"""-- Phase 6.3A diagnostic v2.0.1. Execute this complete single DO statement.
+-- Expected output transport: ERROR P6302: PIKETOPT_DIAGNOSTIC_COMPLETE <JSON>.
+-- Read the JSON v2_passed flag; P6302 confirms delivery, not that checks passed.
+DO $piketopt_diagnostics$
+DECLARE
+    -- Change these only if the SQL Editor truncates the JSON response.
+    report_stage text := NULL;
+    page_offset integer := 0;
+    page_size integer := NULL;
+    original_context jsonb;
+    legacy_report jsonb;
+    corrected_report jsonb;
+    complete_report jsonb;
+    page jsonb;
+    matching_rows bigint;
+    v2_passed boolean;
+    payload jsonb;
+BEGIN
+    IF page_offset IS NULL OR page_offset < 0 OR page_size <= 0 OR (
+        report_stage IS NOT NULL AND report_stage NOT IN ('context','v1','v1_detail','before_acl','v2','v2_detail')
+    ) THEN
+        RAISE EXCEPTION 'STOP: invalid diagnostic page settings';
+    END IF;
+    EXECUTE $fresh_install_guard$
+{guard}
+$fresh_install_guard$;
+    SELECT jsonb_agg(to_jsonb(item)) INTO original_context FROM (
+        SELECT 'context','INFO',key,'','informational',value FROM (VALUES
+            ('server_version',current_setting('server_version')),
+            ('role',current_user::text),
+            ('quote_all_identifiers',current_setting('quote_all_identifiers')),
+            ('standard_conforming_strings',current_setting('standard_conforming_strings')),
+            ('default_table_access_method',current_setting('default_table_access_method'))
+        ) AS context(key,value)
+    ) AS item(stage,status,check_name,object_name,expected,actual);
 
-    SELECT jsonb_agg(to_jsonb(row)) INTO report
-        FROM pg_temp.piketopt_schema_diagnostics row WHERE stage<>'context' OR check_name NOT IN
-            ('server_version','role','quote_all_identifiers','standard_conforming_strings','default_table_access_method');
-    RAISE SQLSTATE 'P6301';
+    BEGIN
+        EXECUTE $legacy_migration$
+{canonical_block}
+$legacy_migration$;
+        PERFORM pg_catalog.set_config('search_path','pg_catalog',true);
+        SELECT jsonb_agg(to_jsonb(item)) INTO legacy_report FROM (
+{legacy_rehearsal}
+        ) AS item(stage,status,check_name,object_name,expected,actual);
+        RAISE SQLSTATE 'P6301' USING MESSAGE='PIKETOPT_REHEARSAL_ROLLBACK';
     EXCEPTION WHEN SQLSTATE 'P6301' THEN
-        -- PL/pgSQL variables survive rollback of the inner DDL and temporary inserts.
-        INSERT INTO pg_temp.piketopt_schema_diagnostics
-        SELECT * FROM jsonb_populate_recordset(NULL::pg_temp.piketopt_schema_diagnostics,report);
+        -- The exception rolls back the nested DDL. PL/pgSQL variables retain the report.
+        IF SQLERRM <> 'PIKETOPT_REHEARSAL_ROLLBACK' OR legacy_report IS NULL THEN
+            RAISE;
+        END IF;
     END;
-END $legacy_replay$;
 
+    BEGIN
+        EXECUTE $corrected_migration$
 {create}
 {canonical_block}
 {create}
 {metadata_ddl}
 {SCOPED_REVOKE}
-INSERT INTO pg_temp.piketopt_schema_diagnostics
-{v2_rehearsal};
-SELECT * FROM pg_temp.piketopt_schema_diagnostics
-ORDER BY stage,status,check_name,object_name,actual;
-ROLLBACK;
+$corrected_migration$;
+        SELECT jsonb_agg(to_jsonb(item)) INTO corrected_report FROM (
+{v2_rehearsal}
+        ) AS item(stage,status,check_name,object_name,expected,actual);
+        RAISE SQLSTATE 'P6301' USING MESSAGE='PIKETOPT_REHEARSAL_ROLLBACK';
+    EXCEPTION WHEN SQLSTATE 'P6301' THEN
+        IF SQLERRM <> 'PIKETOPT_REHEARSAL_ROLLBACK' OR corrected_report IS NULL THEN
+            RAISE;
+        END IF;
+    END;
+
+    IF pg_catalog.to_regnamespace('piketopt') IS NOT NULL OR pg_catalog.to_regnamespace('piketopt_meta') IS NOT NULL THEN
+        RAISE EXCEPTION 'STOP: rehearsal rollback did not restore the fresh schema state';
+    END IF;
+    complete_report := original_context || legacy_report || corrected_report;
+    v2_passed := EXISTS (
+        SELECT 1 FROM jsonb_array_elements(corrected_report) item WHERE item->>'stage'='v2'
+    ) AND NOT EXISTS (
+        SELECT 1 FROM jsonb_array_elements(corrected_report) item WHERE item->>'status'<>'PASS'
+    );
+
+    SELECT count(*) INTO matching_rows
+    FROM jsonb_array_elements(complete_report) item
+    WHERE report_stage IS NULL OR item->>'stage'=report_stage;
+    SELECT coalesce(jsonb_agg(item ORDER BY item->>'stage',item->>'status',item->>'check_name',
+                                     item->>'object_name',item->>'actual',item->>'expected'),'[]'::jsonb)
+    INTO page FROM (
+        SELECT item FROM jsonb_array_elements(complete_report) item
+        WHERE report_stage IS NULL OR item->>'stage'=report_stage
+        ORDER BY item->>'stage',item->>'status',item->>'check_name',item->>'object_name',item->>'actual',item->>'expected'
+        LIMIT page_size OFFSET page_offset
+    ) items;
+    payload := jsonb_build_object('version','2.0.1','rollback_verified',true,'v2_passed',v2_passed,
+        'report_stage',report_stage,'page_offset',page_offset,'matching_rows',matching_rows,
+        'returned_rows',jsonb_array_length(page),'rows',page);
+
+    -- Return via the Dashboard error message; it does not need to surface NOTICE or a result grid.
+    -- This final uncaught diagnostic signal also aborts the enclosing statement.
+    RAISE SQLSTATE 'P6302' USING MESSAGE='PIKETOPT_DIAGNOSTIC_COMPLETE ' || payload::text;
+END $piketopt_diagnostics$;
 """)
     return f"""({check})
 UNION ALL SELECT 'application_ledger',{LEDGER_STATUS},'ok'
