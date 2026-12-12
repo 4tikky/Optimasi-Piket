@@ -37,5 +37,6 @@ Audit
   Berkas env privat tetap diabaikan Git. ZIP memakai daftar berkas terbatas.
 
 Hosted
-  Koneksi hosted, login nyata, verifikasi TLS hosted, dan pengaturan Data API
-  tidak diuji pada fase ini. Proyek hosted tidak dihubungi atau diubah.
+  Pengujian lokal pada laporan awal ini tidak menghubungi proyek hosted.
+  Lihat sql_package_validation.md untuk hasil pemasangan manual hosted
+  yang dilaporkan pengguna dan pemeriksaan yang masih tertunda.
