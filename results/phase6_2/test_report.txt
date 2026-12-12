@@ -1,0 +1,25 @@
+PiketOpt Phase 6.2 — laporan verifikasi
+
+Backend/domain
+  pytest -q tests backend/tests
+  95 passed, 1 warning in 39.41s
+  PostgreSQL lokal sementara dan dataset sintetis. DSN hosted dikeluarkan dari proses.
+  Warning Starlette mengenai TestClient/httpx.
+
+Frontend
+  npm run typecheck — lulus, TypeScript strict
+  npm test — 3 berkas, 9 tes lulus
+  Tes Vitest memakai unit fixture dan mock yang ditandai.
+  npm run build — lulus dengan konfigurasi publik Auth lokal, selesai 8.77s.
+  Build memisahkan chunk React, SDK Auth, grafik dan Markdown.
+  Rollup memberi warning mengenai komentar anotasi pada paket Zod.
+  npm audit --omit=dev — 0 kerentanan dilaporkan.
+
+Browser
+  npm run e2e — 1 passed (57.5s)
+  Chromium, FastAPI nyata, PostgreSQL lokal sementara, dan token fixture RS256.
+  Pemeriksaan gateway port 3000 — login kedua role, HTTP /me, reload, logout lulus.
+  14 screenshot nyata tersedia. Tidak ada sesi Supabase hosted yang diuji.
+
+API
+  /health 200; /ready 200; /openapi.json 200 (57 path); /api/v1/me tanpa token 401.
