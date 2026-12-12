@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: piketopt-api
+    runtime: docker
+    plan: free
+    branch: phase-6.3b
+    autoDeployTrigger: "off"
+    dockerContext: .
+    dockerfilePath: ./backend/Dockerfile.render
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        value: https://lfgwrosendlnlqpznypr.supabase.co
+      - key: SUPABASE_AUDIENCE
+        value: authenticated
+      - key: CORS_ORIGINS
+        sync: false
+      - key: OPTIMIZATION_TIMEOUT_SECONDS
+        value: "90"
+      - key: API_HOST
+        value: 0.0.0.0

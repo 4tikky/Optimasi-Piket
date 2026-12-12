@@ -1,0 +1,37 @@
+FROM python:3.12-slim
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 OPENBLAS_NUM_THREADS=1 \
+    API_HOST=0.0.0.0 PYTHONPATH=/app/src:/app
+COPY backend/requirements.txt /tmp/piketopt-requirements.txt
+RUN --mount=type=secret,id=pip_cert --mount=type=cache,target=/root/.cache/pip <<'SH'
+set -eu
+if [ -r /run/secrets/pip_cert ]; then export PIP_CERT=/run/secrets/pip_cert; fi
+pip install -r /tmp/piketopt-requirements.txt
+SH
+RUN --mount=type=bind,source=.,target=/repo,ro <<'SH'
+set -eu
+mkdir -p backend scripts configs data/b_with_history supabase/migrations
+cp -r /repo/src src
+cp -r /repo/backend/app backend/
+cp /repo/scripts/dataset.py /repo/scripts/run_backend.py \
+    /repo/scripts/inspect_hosted_supabase.py /repo/scripts/verify_hosted_auth.py scripts/
+cp /repo/configs/selected_regular.json /repo/configs/selected_roan.json configs/
+cp /repo/data/b_with_history/config.json data/b_with_history/
+cp /repo/supabase/migrations/202612120001_backend.sql supabase/migrations/
+python - <<'PY'
+from pathlib import Path
+from shutil import copyfile
+
+from backend.app.analytics import RESEARCH
+
+for artifact in RESEARCH.values():
+    target = Path(artifact)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    copyfile(Path("/repo") / target, target)
+PY
+useradd --system --no-create-home piket
+chmod -R a+rX /app
+SH
+USER piket
+EXPOSE 8000
+CMD ["python", "-m", "scripts.run_backend"]

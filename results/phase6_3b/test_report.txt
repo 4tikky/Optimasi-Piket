@@ -1,0 +1,38 @@
+PiketOpt Phase 6.3B · Hasil verifikasi lokal
+
+Base dan lingkungan
+  Merge Phase 6.3A f18912d6fe880785b16e91252212540a81049225.
+  Branch lokal phase-6.3b.
+  Semua tes yang dapat menulis memakai database lokal sekali pakai.
+  DATABASE_URL dan PIKETOPT_TEST_DSN dilepas dari proses regresi.
+  Build production frontend menggunakan nilai publik uji dan origin API contoh.
+
+Regresi
+  python -m pytest -q tests backend/tests -p no:cacheprovider
+  117 lulus, termasuk 115 tes sebelumnya dan 2 tes deployment baru.
+  Selesai dalam 58,89 detik dengan peringatan TestClient/httpx dan alias Pydantic.
+  TypeScript npm run typecheck lulus.
+  Vitest 9 lulus.
+  Vite production build lulus, termasuk npm ci bersih dengan cache workspace.
+  Satu skenario Playwright lulus dengan FastAPI dan PostgreSQL lokal.
+
+Konfigurasi dan production smoke
+  render.yaml dan frontend/vercel.json lulus skema resmi platform masing-masing.
+  Dockerfile.render berhasil dibangun lokal dengan Python 3.12.
+  Build lokal menggunakan CA trust workspace melalui mount BuildKit privat.
+  PORT=10000 dipakai meski API_PORT memiliki nilai lain.
+  Pada container lokal 0,1 CPU / 512 MiB, /health 200, /ready 200,
+  OpenAPI 200, /api/v1/me tanpa atau dengan token invalid 401.
+  CORS OPTIONS origin disetujui 200, origin tidak disetujui 400.
+  GET pada origin disetujui membawa header CORS. Endpoint fixture memberi 404.
+  Build statis lulus pemeriksaan rute langsung dan refresh browser secara lokal
+  dengan aturan rewrite yang sama. Aset tetap dapat diambil dan path API tidak di-rewrite.
+  Bundle tidak memuat DSN, private key, service-role key, password fixture,
+  endpoint test clock, penerbit fixture, atau prefix preview Phase 6.2.
+
+Auth
+  Probe loopback memakai JWT bertanda tangan dari fixture dan akun sintetis.
+  Login kedua peran, refresh, /me, dashboard, dan akses sesuai peran lulus.
+  Kata sandi salah 400, penolakan dashboard ADMIN untuk STUDENT 403,
+  detail santri lain 404, dan permintaan mutasi admin dengan body kosong 403.
+  Tidak ada sesi Supabase hosted yang dibuat pada tahap persiapan ini.

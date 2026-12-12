@@ -26,11 +26,22 @@ class Settings:
 
     @classmethod
     def from_env(cls):
+        dsn = os.environ["DATABASE_URL"]
+        supabase_url = os.environ["SUPABASE_URL"]
+        environment = os.getenv("APP_ENV", "production")
+        if os.getenv("RENDER") == "true":
+            from scripts.inspect_hosted_supabase import ORIGIN, POOLER_HOST, PROJECT, connection_options, hosted_dsn
+
+            if environment != "production" or supabase_url.rstrip("/") != ORIGIN:
+                raise ValueError("Render requires production settings for the approved Supabase project")
+            dsn = hosted_dsn(dsn, PROJECT)
+            if not POOLER_HOST.fullmatch(connection_options(dsn)["host"]):
+                raise ValueError("Render requires the approved Supabase Session Pooler")
         return cls(
-            os.environ["DATABASE_URL"],
-            os.environ["SUPABASE_URL"],
+            dsn,
+            supabase_url,
             os.getenv("SUPABASE_AUDIENCE", "authenticated"),
-            os.getenv("APP_ENV", "production"),
+            environment,
             tuple(x.strip() for x in os.getenv("CORS_ORIGINS", "").split(",") if x.strip()),
             int(os.getenv("OPTIMIZATION_TIMEOUT_SECONDS", "90")),
         )

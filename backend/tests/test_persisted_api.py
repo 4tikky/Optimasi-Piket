@@ -169,6 +169,12 @@ def test_jwks_http_issuer_and_key_validation(demo):
                 assert ok(client.get(f"{BASE}/me", headers=correct))["role"] == "ADMIN"
                 assert ok(client.get(f"{BASE}/me", headers=correct))["role"] == "ADMIN"
                 assert client.get(f"{BASE}/me", headers=demo.headers()).status_code == 401
+                for claims in (
+                    {"aud": "unexpected"},
+                    {"exp": datetime.now(timezone.utc) - timedelta(minutes=1)},
+                ):
+                    invalid = demo.headers(iss=base + "/auth/v1", **claims)
+                    assert client.get(f"{BASE}/me", headers=invalid).status_code == 401
         finally:
             issuer.shutdown()
             thread.join()

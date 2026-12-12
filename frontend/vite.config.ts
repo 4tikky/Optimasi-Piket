@@ -2,8 +2,8 @@ import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import tailwind from '@tailwindcss/vite'
 
-export default defineConfig({
-  base: process.env.PIKETOPT_PREVIEW_BASE ?? '/',
+export default defineConfig(({ command }) => ({
+  base: command === 'build' ? '/' : process.env.PIKETOPT_PREVIEW_BASE ?? '/',
   plugins: [react(), tailwind()],
   build: {
     rollupOptions: {
@@ -33,4 +33,4 @@ export default defineConfig({
     },
   },
   test: { environment: 'jsdom', setupFiles: ['./tests/setup.ts'], include: ['tests/**/*.test.{ts,tsx}'] },
-})
+}))

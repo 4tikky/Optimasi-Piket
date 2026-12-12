@@ -1,10 +1,10 @@
-"""Check authorized synthetic Supabase logins and the local API without logging credentials."""
+"""Check authorized synthetic Supabase logins against an approved API without logging credentials."""
 
 import json
 import os
 from secrets import token_urlsafe
 from urllib.error import HTTPError
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from uuid import UUID
 
@@ -47,16 +47,17 @@ def required(name):
 
 def api_origin(value):
     parsed = urlsplit(value)
+    local = parsed.scheme in {"http", "https"} and parsed.hostname in {"127.0.0.1", "localhost", "::1"}
+    render = parsed.scheme == "https" and (parsed.hostname or "").endswith(".onrender.com")
     if (
-        parsed.scheme not in {"http", "https"}
-        or parsed.hostname not in {"127.0.0.1", "localhost", "::1"}
+        not (local or render)
         or parsed.username
         or parsed.password
         or parsed.path.strip("/")
         or parsed.query
         or parsed.fragment
     ):
-        raise VerificationError("PIKETOPT_API_URL harus berupa origin FastAPI loopback.")
+        raise VerificationError("PIKETOPT_API_URL harus berupa origin loopback atau HTTPS Render yang disetujui.")
     return value.rstrip("/")
 
 
@@ -101,6 +102,10 @@ def verify():
     student_id = required("PIKETOPT_HOSTED_STUDENT_ID")
     verifier = SupabaseJWT(ORIGIN, os.getenv("SUPABASE_AUDIENCE", "authenticated"))
 
+    expect("Health backend", request(f"{api}/health"), 200)
+    spec = expect("OpenAPI", request(f"{api}/openapi.json"), 200)
+    if not spec.get("openapi") or "/api/v1/me" not in spec.get("paths", {}):
+        raise VerificationError("OpenAPI backend tidak memuat kontrak PiketOpt.")
     expect("Readiness backend", request(f"{api}/ready"), 200)
     expect("Tanpa token", request(f"{api}/api/v1/me"), 401)
     expect("Token tidak valid", request(f"{api}/api/v1/me", {"Authorization": "Bearer invalid"}), 401)
@@ -110,6 +115,8 @@ def verify():
         request(password_endpoint, auth_headers, student | {"password": token_urlsafe(32)}),
         400,
     )
+    semester = "2026-GENAP"
+    other_student = None
     for role, credentials, linked_id, dashboard in (
         ("ADMIN", admin, None, "admin"),
         ("STUDENT", student, student_id, "student"),
@@ -117,8 +124,23 @@ def verify():
         session = expect(f"Login {role}", request(password_endpoint, auth_headers, credentials), 200)
         subject, header = verified_identity(verifier, session.get("access_token"), api, role, linked_id)
         expect(f"Dashboard {role}", request(f"{api}/api/v1/dashboard/{dashboard}", header), 200)
-        if role == "STUDENT":
+        if role == "ADMIN":
+            students = expect("Master data pengurus", request(f"{api}/api/v1/students?limit=2", header), 200)
+            other_student = next((row["id"] for row in students["items"] if row["id"] != student_id), None)
+            if other_student is None:
+                raise VerificationError("Diperlukan satu ID sintetis pembanding dari master data.")
+            expect("Input pekan 5", request(f"{api}/api/v1/semesters/{semester}/weeks/5", header), 200)
+        else:
+            for path in (
+                f"/semesters/{semester}/commitments/me",
+                "/students/me/history",
+                "/students/me/workload",
+            ):
+                expect("Data pribadi santri", request(f"{api}/api/v1{path}", header), 200)
             expect("Akses pengurus oleh santri", request(f"{api}/api/v1/dashboard/admin", header), 403)
+            expect("Detail santri lain", request(f"{api}/api/v1/students/{quote(other_student, safe='')}", header), 404)
+            # An empty body cannot satisfy the required StudentInput even if authorization regresses.
+            expect("Mutasi pengurus oleh santri", request(f"{api}/api/v1/students", header, {}), 403)
         refresh_token = session.get("refresh_token")
         if not isinstance(refresh_token, str):
             raise VerificationError(f"{role}: respons Auth tidak memuat refresh token.")
