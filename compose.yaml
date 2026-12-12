@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: piketopt
+      POSTGRES_PASSWORD: ${LOCAL_POSTGRES_PASSWORD:?Atur LOCAL_POSTGRES_PASSWORD pada .env lokal}
+      POSTGRES_DB: piketopt_demo
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - piketopt_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U piketopt -d piketopt_demo"]
+      interval: 3s
+      timeout: 5s
+      retries: 12
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      APP_ENV: local
+      DATABASE_URL: postgresql://piketopt:${LOCAL_POSTGRES_PASSWORD}@db:5432/piketopt_demo
+      SUPABASE_URL: ${SUPABASE_URL:?Atur SUPABASE_URL pada .env lokal}
+      SUPABASE_AUDIENCE: ${SUPABASE_AUDIENCE:-authenticated}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+      OPTIMIZATION_TIMEOUT_SECONDS: ${OPTIMIZATION_TIMEOUT_SECONDS:-90}
+    ports:
+      - "127.0.0.1:8000:8000"
+    profiles: ["api"]
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  piketopt_postgres:
