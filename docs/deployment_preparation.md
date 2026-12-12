@@ -31,3 +31,7 @@ Publishable key Supabase dapat berada di klien untuk login. Service-role key dan
 Gunakan kontrak di `/openapi.json` serta katalog endpoint. Simpan access token melalui klien resmi Supabase dan isi header pada setiap panggilan privat. Pakai `GET /api/v1/me` untuk menentukan menu berdasarkan peran, sedangkan keputusan otorisasi tetap pada server. Tangani respons 409 dari publish/apply dengan memuat ulang data dan meminta pratinjau baru. Selama optimasi sinkron, tampilkan status dan gunakan kunci idempotensi untuk retry. Proxy perlu memberi waktu lebih besar dari batas proses, membatasi ukuran permintaan sesuai kebutuhan grid mingguan, dan membatasi laju permintaan. Status run dan diagnosis juga dapat dilihat setelah permintaan selesai atau terputus.
 
 Pada Phase 6.1, proses anak GA tidak memerlukan Redis. Antrean terjadwal, pemulihan run otomatis, koreksi eksekusi terminal, dan distribusi notifikasi eksternal belum tersedia. Pengujian Auth dengan issuer Supabase nyata tetap perlu dilakukan pada proyek yang disetujui.
+
+## Proyek hosted Phase 6.1.1
+
+Proyek yang dipilih adalah `lfgwrosendlnlqpznypr`. Gunakan `.env.hosted.example` untuk memulai konfigurasi privat. Di workspace verifikasi, gunakan PostgreSQL Session Pooler port 5432 karena koneksi langsung IPv6 tidak terjangkau. Review skema, ledger migrasi, dan grants dengan preflight sebelum menyetujui perubahan. [Runbook hosted](hosted_supabase_runbook.md) · [Status verifikasi](../results/phase6_1/hosted_supabase_report.md)

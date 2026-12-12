@@ -16,3 +16,7 @@ Subjek terverifikasi dicocokkan dengan profil aktif di PostgreSQL. Pengurus mema
 Pemeriksaan horizontal berlaku sebelum detail objek dikembalikan. ID milik orang lain menghasilkan 404 pada rute santri terkait. Respons jadwal santri mengecualikan alasan izin dan detail pelaksanaan orang lain. Ekspor memakai representasi yang sama dengan API jadwal.
 
 Schema `piketopt` bersifat privat, RLS diaktifkan, dan peran standar klien Supabase tidak diberi akses schema atau tabel. Pengguna aplikasi mengakses API melalui FastAPI. Jika DSN server memakai pemilik schema atau peran yang dapat melewati RLS, pembatasan objek dan tindakan tetap diterapkan oleh API. Gunakan origin CORS eksplisit. API tidak memerlukan service-role key untuk memvalidasi tanda tangan JWT. Test clock dan key resolver hanya dapat diberikan lewat factory ketika `environment="test"`; konfigurasi produksi menolaknya.
+
+## Verifikasi hosted Phase 6.1.1
+
+Endpoint JWKS proyek terpilih memublikasikan satu kunci publik ES256 P-256 yang dapat dibaca verifier. `authenticated` tetap audience yang diminta backend. Pemeriksaan claim issuer, audience, `exp`, dan `sub` pada token hosted menunggu akun demo dan login nyata. Gunakan login email dan password dari Supabase JS, kirim access token lewat header `Authorization: Bearer <access_token>`, lalu ambil peran dan ID santri yang tepercaya di `GET /api/v1/me`. Profil dicocokkan dari database, sehingga metadata pengguna tidak menentukan peran. [Handoff frontend](../results/phase6_1_1/frontend_handoff.md)

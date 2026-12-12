@@ -9,6 +9,7 @@ from urllib.request import Request, urlopen
 from uuid import UUID
 
 from backend.app.db import Database
+from scripts.inspect_hosted_supabase import ORIGIN, hosted_dsn, is_supabase_database
 
 
 def parse_assignment(value):
@@ -83,8 +84,29 @@ def main():
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--link-existing", action="append", type=parse_assignment)
     group.add_argument("--create-local", nargs="+", metavar="ACCOUNT")
+    parser.add_argument(
+        "--hosted-project", help="Referensi proyek yang telah disetujui untuk penautan profil."
+    )
     options = parser.parse_args()
-    store = Database(os.environ["DATABASE_URL"])
+    dsn = os.getenv("DATABASE_URL")
+    if not dsn:
+        parser.error("Atur DATABASE_URL secara privat sebelum penautan.")
+    if options.hosted_project:
+        if not options.link_existing or os.getenv("SUPABASE_URL", "").rstrip("/") != ORIGIN:
+            parser.error(
+                "Mode hosted hanya menautkan UUID Auth yang sudah ada pada proyek yang dipilih."
+            )
+        try:
+            dsn = hosted_dsn(dsn, options.hosted_project)
+        except ValueError as exc:
+            parser.error(str(exc))
+    else:
+        try:
+            if is_supabase_database(dsn):
+                parser.error("Penautan Supabase hosted memerlukan --hosted-project.")
+        except ValueError as exc:
+            parser.error(str(exc))
+    store = Database(dsn)
     if options.create_local:
         with store.transaction() as db:
             for name in options.create_local:
@@ -98,6 +120,11 @@ def main():
     records = options.link_existing or list(create_local(options.create_local))
     with store.transaction() as db:
         for name, subject in records:
+            if (
+                options.hosted_project
+                and not db.execute("SELECT 1 FROM auth.users WHERE id=%s", (subject,)).fetchone()
+            ):
+                parser.error("UUID Auth tidak ada pada proyek hosted ini.")
             link(db, name, subject)
     print(f"{len(records)} profil sintetis terhubung.")
 

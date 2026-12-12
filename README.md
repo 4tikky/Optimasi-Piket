@@ -1,10 +1,22 @@
-# PiketOpt · Phase 5
+# PiketOpt
 
 **Optimasi Penjadwalan Piket Santri di Pondok Pesantren Mahasiswa Nurul Hikmah Tembalang Menggunakan Genetic Algorithm**
 
 Phase 1.1 menyusun ulang dataset berdasarkan wawancara lanjutan. Komitmen semester, kebutuhan mingguan, jadwal terbit, dan pekerjaan yang benar-benar selesai disimpan secara terpisah. Identitas, tanggal, izin, dan keputusan pengurus dalam paket adalah sintetis. Aturan yang dikonfirmasi dan keputusan eksperimental dicatat di [aturan bisnis](docs/confirmed_business_rules.md) dan [asumsi](docs/assumptions.md).
 
 Versi Phase 1 tetap tersedia di commit `f7cb3b486609a6eafabf1208458c3ce2381d2bd4`. Skema Phase 1.1 memakai direktori paket baru dan konfigurasi `versi_skema: "1.1"`. Gunakan generator dan validator sesuai versi datanya.
+
+## Roadmap
+
+| Fase | Status dan cakupan |
+|---|---|
+| Phase 1–5 | Selesai. Dataset sintetis, formulasi, engine GA, eksperimen, evaluasi, dan penjadwalan ulang tetap tersedia. |
+| Phase 6.1 | Selesai. FastAPI, persistensi PostgreSQL, serta autentikasi dan otorisasi backend tersedia untuk pengujian lokal. |
+| Phase 6.1.1 | **CONDITIONAL GO.** Preflight Auth/JWKS dan 95 tes lokal lulus. Shared Session Pooler 5432 dan Transaction Pooler 6543 mengembalikan `ECONNREFUSED` dari Codex Cloud. Konfigurasi Session Pooler dipertahankan. |
+| Phase 6.2 | Pengembangan frontend lokal memakai FastAPI, PostgreSQL lokal, dan fixture sintetis. |
+| Phase 6.3 | Verifikasi koneksi dan TLS PostgreSQL hosted, audit ledger dan migrasi setelah persetujuan, provisioning akun demo hosted, serta verifikasi login dan otorisasi dengan token hosted nyata. |
+
+[Diagnosis jaringan dan batas kompatibilitas pooler](results/phase6_1_1/network_diagnostics.md) · [Handoff frontend lokal](results/phase6_1_1/frontend_handoff.md) · [Laporan hosted](results/phase6_1/hosted_supabase_report.md)
 
 ## Eksperimen
 
