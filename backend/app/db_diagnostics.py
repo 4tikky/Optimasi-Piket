@@ -6,12 +6,15 @@ import re
 import psycopg
 
 from .db import READINESS_QUERY
+from .supabase_tls import SupabaseCAError
 
 LOGGER = logging.getLogger("uvicorn.error")
 SQLSTATE = re.compile(r"[0-9A-Z]{5}")
 
 
 def failure_details(exc):
+    if isinstance(exc, SupabaseCAError):
+        return exc.category, type(exc).__name__, "unavailable"
     state = getattr(exc, "sqlstate", None)
     state = state if isinstance(state, str) and SQLSTATE.fullmatch(state) else None
     # libpq connection failures often reach Psycopg without a SQLSTATE. Match known
@@ -41,10 +44,27 @@ def failure_details(exc):
     )):
         category = "dns_resolution_failure"
     elif any(text in message for text in (
-        "certificate verify failed", "certificate verification failed", "does not match host name",
-        "server certificate does not match", "root certificate file",
+        "does not match host name", "server certificate does not match", "hostname mismatch",
+        "no alternative certificate subject name matches",
     )):
+        category = "tls_hostname_verification_failure"
+    elif "certificate has expired" in message:
+        category = "tls_certificate_expired"
+    elif "certificate is not yet valid" in message:
+        category = "tls_certificate_not_yet_valid"
+    elif any(text in message for text in (
+        "unable to get local issuer certificate", "unable to verify the first certificate",
+        "self-signed certificate", "unable to get issuer certificate",
+    )):
+        category = "tls_trust_chain_failure"
+    elif "could not read root certificate file" in message or "pem routines" in message:
+        category = "tls_ca_parse_error"
+    elif "root certificate file" in message:
+        category = "tls_ca_file_error"
+    elif "certificate verify failed" in message or "certificate verification failed" in message:
         category = "tls_certificate_verification_failure"
+    elif any(text in message for text in ("ssl error", "ssl syscall error", "tls alert", "server does not support ssl")):
+        category = "tls_other_failure"
     elif "connection refused" in message:
         category = "tcp_connection_refused"
     elif any(text in message for text in ("connection timed out", "connect: operation timed out")):
@@ -56,10 +76,10 @@ def failure_details(exc):
     return category, type(exc).__name__, state or "unavailable"
 
 
-def log_failure(logger, exc, *, probe=False):
+def log_failure(logger, exc, *, probe=False, source="postgres_request"):
     logger.warning(
-        ("postgres_probe" if probe else "postgres_request") + " category=%s exception=%s sqlstate=%s",
-        *failure_details(exc),
+        "%s category=%s exception=%s sqlstate=%s",
+        "postgres_probe" if probe else source, *failure_details(exc),
     )
 
 

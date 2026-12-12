@@ -18,6 +18,7 @@ from .db import READINESS_QUERY, Database
 from .db_diagnostics import log_failure, run_probe
 from .errors import APIError
 from .schemas import ErrorResponse
+from .supabase_tls import SupabaseCAError
 
 LOGGER = logging.getLogger(__name__)
 
@@ -31,7 +32,11 @@ def error(status, code, message, details=None):
 
 
 def create_app(settings=None, *, test_clock=None, test_key_resolver=None):
-    settings = settings or Settings.from_env()
+    try:
+        settings = settings or Settings.from_env()
+    except SupabaseCAError as exc:
+        log_failure(LOGGER, exc, source="postgres_startup")
+        raise
     if (test_clock or test_key_resolver) and settings.environment != "test":
         raise ValueError("Overrides are restricted to test settings")
 

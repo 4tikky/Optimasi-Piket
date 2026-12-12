@@ -15,6 +15,14 @@ Log build pengguna menunjukkan validator Railway menolak `RUN --mount=type=secre
 5. Pada domain tersebut, periksa `/health` → 200, `/ready` → 200, `/openapi.json` → 200, dan `/api/v1/me` tanpa token → 401. `/ready` membaca PostgreSQL. Jika hasilnya berbeda, tinjau jaringan, TLS, autentikasi, dan izin database dari host Railway. Build dan startup tidak memasang ulang skema, mengimpor seed, atau membuat akun.
 6. Jika frontend Vercel memakai layanan Railway, arahkan `VITE_API_BASE_URL` ke domain Railway tersebut. Pertahankan `CORS_ORIGINS` pada origin Vercel yang disetujui. Verifikasi CORS dan login kedua akun demo setelah endpoint sehat. [Pemeriksaan Auth dan CORS](#vercel-vite)
 
+### Pasang CA resmi Supabase di Railway
+
+1. Di Dashboard proyek Supabase `lfgwrosendlnlqpznypr`, buka **Database → Settings → SSL Configuration** dan unduh server root certificate resmi untuk koneksi database. Gunakan file PEM dari Dashboard proyek. [Supabase SSL Enforcement](https://supabase.com/docs/guides/platform/ssl-enforcement) · [Supabase psql](https://supabase.com/docs/guides/database/psql)
+2. Di Railway, buka **layanan backend → Variables**, tambahkan `SUPABASE_DB_CA_CERT`, dan tempel seluruh teks PEM termasuk baris `-----BEGIN CERTIFICATE-----` dan `-----END CERTIFICATE-----`. Pertahankan baris baru asli. Jangan masukkan path file, teks literal `\n`, atau private key. [Variabel multiline Railway](https://docs.railway.com/variables#multiline-variables)
+3. Pertahankan `DATABASE_URL` privat dengan hostname regional Session Pooler yang ditampilkan oleh Dashboard, port 5432, dan `sslmode=verify-full`. `sslrootcert` efektif akan menunjuk file CA sementara di direktori privat di bawah `/tmp` yang dibuat oleh user non-root. Pengaturan yang sama dipakai FastAPI, probe, dan inspeksi read-only.
+4. Terapkan perubahan dan redeploy commit hotfix. Bila perlu, aktifkan `PIKETOPT_DB_STARTUP_PROBE=1` untuk mengambil satu hasil startup, lalu hapus flag tersebut. Pertahankan `SUPABASE_DB_CA_CERT` agar CA tetap dipakai pada startup berikutnya. Periksa **Deploy Logs** dan `/ready`. Koneksi hosted terverifikasi setelah `/ready` memberi HTTP 200.
+5. Jika CA tidak diatur, runtime memakai opsi `sslrootcert` yang sudah ditetapkan atau trust store sistem sebagai default. CA eksplisit yang kosong, rusak, kedaluwarsa, atau berisi private key ditolak saat konfigurasi. Pesan kesalahan tidak menampilkan isi PEM.
+
 ### Diagnostik PostgreSQL dari runtime Railway
 
 Saat `/health` memberi 200 tetapi `/ready` memberi `503 DATABASE_UNAVAILABLE`, pilih deployment terbaru branch `phase-6.3b` yang sudah memuat diagnostik. Pertahankan health check Railway di `/health` agar service dapat aktif dan mencatat kegagalan database. `/ready` tetap menjadi pemeriksaan kesiapan aplikasi melalui database.
@@ -27,7 +35,12 @@ Saat `/health` memberi 200 tetapi `/ready` memberi `503 DATABASE_UNAVAILABLE`, p
 |---|---|---|
 | `dns_resolution_failure` | Resolusi hostname gagal. | Cocokkan hostname regional dari URI Dashboard Supabase dan periksa DNS di runtime Railway. |
 | `tcp_connection_refused` / `tcp_timeout` | TCP ditolak atau driver melaporkan timeout TCP. | Periksa jalur keluar Railway, port Session Pooler 5432, dan aturan jaringan Supabase. |
-| `tls_certificate_verification_failure` | Rantai CA atau nama host tidak dapat diverifikasi. | Periksa CA sistem atau CA tepercaya yang diset, nama host, serta waktu sistem. Pertahankan `sslmode=verify-full`. |
+| `tls_ca_parse_error` / `tls_ca_not_ca` / `tls_ca_private_key_rejected` | Input CA rusak, bukan CA, atau memuat private key. | Ganti dengan isi PEM resmi dari Dashboard. |
+| `tls_trust_chain_failure` / `tls_certificate_verification_failure` | Driver melaporkan kegagalan rantai atau verifikasi TLS secara umum. | Periksa CA resmi, nama host, dan log dari Railway. Pertahankan `sslmode=verify-full`. |
+| `tls_hostname_verification_failure` | Nama di sertifikat server berbeda dari hostname koneksi. | Cocokkan secara persis hostname regional Session Pooler dari Dashboard. |
+| `tls_ca_expired` / `tls_certificate_expired` | CA yang ditempel atau sertifikat yang dilaporkan server kedaluwarsa. | Periksa waktu sistem dan unduh ulang CA resmi. |
+| `tls_ca_not_yet_valid` / `tls_certificate_not_yet_valid` | CA atau sertifikat belum berlaku. | Periksa waktu sistem dan sumber sertifikat. |
+| `tls_ca_runtime_file_error` / `tls_ca_file_error` / `tls_other_failure` | File CA tidak dapat dibuat/dibaca atau handshake TLS gagal. | Periksa akses runtime ke `/tmp` dan kategori log. |
 | `invalid_database_credentials` / `database_authentication_failure` | Kata sandi ditolak atau server menolak autentikasi. | Verifikasi username/prefix proyek dan percent-encoding kata sandi secara privat. |
 | `session_pooler_authentication_failure` | Driver melaporkan penolakan autentikasi yang dikenali dari pooler. | Cocokkan project reference dan identitas Session Pooler dengan Dashboard. |
 | `postgres_connection_timeout` | Anggaran waktu pembukaan koneksi habis. | Kumpulkan hasil beberapa percobaan yang berwenang dari Railway dan periksa tahapan koneksi sebelum menilai timeout. |

@@ -11,6 +11,8 @@ from psycopg import sql
 from psycopg.conninfo import conninfo_to_dict, make_conninfo
 from psycopg.rows import dict_row
 
+from backend.app.supabase_tls import SupabaseCAError, ssl_root_cert
+
 PROJECT = "lfgwrosendlnlqpznypr"
 ORIGIN = f"https://{PROJECT}.supabase.co"
 POOLER_HOST = re.compile(r"aws-\d+-[a-z0-9-]+\.pooler\.supabase\.com")
@@ -53,7 +55,7 @@ def hosted_dsn(dsn, project):
             "Gunakan Direct atau Session Pooler proyek yang dipilih, port 5432, dan sslmode=verify-full."
         )
     return make_conninfo(
-        dsn, host=host, port=5432, sslrootcert=config.get("sslrootcert", "system"), gssencmode="disable"
+        dsn, host=host, port=5432, sslrootcert=ssl_root_cert(config.get("sslrootcert", "system")), gssencmode="disable"
     )
 
 
@@ -161,6 +163,9 @@ def main():
         if os.getenv("SUPABASE_URL", "").rstrip("/") != ORIGIN:
             raise ValueError("Atur SUPABASE_URL ke origin proyek yang dipilih.")
         dsn = hosted_dsn(os.getenv("DATABASE_URL"), PROJECT)
+    except SupabaseCAError as exc:
+        log_failure(logging.getLogger(__name__), exc, probe=True)
+        raise SystemExit(1) from None
     except ValueError as exc:
         if args.probe:
             logging.error("postgres_probe category=configuration_invalid")
