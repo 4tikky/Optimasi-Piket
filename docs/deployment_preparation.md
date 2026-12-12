@@ -1,5 +1,7 @@
 # Persiapan deployment
 
+Setup manual proyek hosted PiketOpt berstatus GO. Database dan ledger aplikasi sudah tersedia. Mulai dari [handoff Phase 6.3B](phase6_3b_deployment_handoff.md) saat deployment staging disetujui. Langkah pemasangan CLI di bawah berlaku untuk lingkungan lain yang dikelola melalui ledger CLI.
+
 Phase 6.1 menyiapkan backend yang dapat dijalankan secara lokal. Validasi dengan Docker Compose atau PostgreSQL kosong dan proses FastAPI di host, mengikuti [panduan backend](../backend/README.md). Untuk Supabase lokal gunakan CLI dalam direktori pengembangan terpisah jika repositori belum diinisialisasi untuk CLI, dan terapkan SQL migration yang sama. Kaitkan akun demo ke UUID Auth. Smoke test tidak memerlukan instance Auth karena memverifikasi token sintetis bertanda tangan menggunakan key resolver uji.
 
 ## Integrasi Supabase

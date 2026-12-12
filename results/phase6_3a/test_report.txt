@@ -1,0 +1,42 @@
+PiketOpt Phase 6.3A · Hasil pengujian lokal
+
+Base Git
+  origin/main 4f8dcbc3cab7f2a9f5430ea931206f0491176d74
+  Phase 6.2 589e80826185a92a5ac1ffc519d36ebc4a8346b3
+  Branch lokal phase-6.3a
+
+PostgreSQL
+  PostgreSQL 16.2 dengan pgserver dan Unix socket lokal.
+  DATABASE_URL dan PIKETOPT_TEST_DSN dihapus dari proses pengujian.
+  Ketujuh SQL dijalankan memakai psql -X -v ON_ERROR_STOP=1.
+  4 tes paket SQL lulus.
+  Pemasangan, kesetaraan skema dan seed, Auth fixture, benturan,
+  rollback, idempotensi, ledger, RLS, dan grants diverifikasi.
+  Reproduksi paket lokal dengan python -m scripts.generate_manual_supabase.
+  Jalankan python -m pytest -q backend/tests/test_manual_supabase_setup.py.
+  Dependensi opsional untuk tes ini adalah pgserver==0.1.4.
+
+Backend dan riset
+  python -m pytest -q tests backend/tests -p no:cacheprovider
+  99 lulus dalam 83,50 detik, terdiri dari 95 regresi dan 4 tes SQL.
+  Satu peringatan deprecation Starlette TestClient/httpx.
+
+Frontend
+  npm run typecheck · lulus.
+  npm test · 9 lulus dari 3 file.
+  npm run build · lulus dengan VITE_* dummy untuk build lokal.
+  npm run e2e · 1 lulus dalam 59,9 detik.
+  Playwright memakai PostgreSQL/FastAPI lokal dan fixture token RS256.
+  Port Vite sementara 55173 dipakai karena 5173 telah terpakai.
+  Build menghasilkan peringatan anotasi Rollup dari dependensi Zod.
+
+Audit
+  Gitleaks pada perubahan yang disiapkan · 0 temuan.
+  Riwayat base menghasilkan 3 kecocokan generik yang ditinjau.
+  Dua kecocokan adalah public publishable key dan satu contoh idempotensi.
+  Berkas env privat tetap diabaikan Git. ZIP memakai daftar berkas terbatas.
+
+Hosted
+  Pengujian lokal pada laporan awal ini tidak menghubungi proyek hosted.
+  Lihat sql_package_validation.md untuk hasil pemasangan manual hosted
+  yang dilaporkan pengguna dan pemeriksaan yang masih tertunda.

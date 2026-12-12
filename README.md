@@ -13,10 +13,12 @@ Versi Phase 1 tetap tersedia di commit `f7cb3b486609a6eafabf1208458c3ce2381d2bd4
 | Phase 1–5 | Selesai. Dataset sintetis, formulasi, engine GA, eksperimen, evaluasi, dan penjadwalan ulang tetap tersedia. |
 | Phase 6.1 | Selesai. FastAPI, persistensi PostgreSQL, serta autentikasi dan otorisasi backend tersedia untuk pengujian lokal. |
 | Phase 6.1.1 | **CONDITIONAL GO.** Preflight Auth/JWKS dan 95 tes lokal lulus. Shared Session Pooler 5432 dan Transaction Pooler 6543 mengembalikan `ECONNREFUSED` dari Codex Cloud. Konfigurasi Session Pooler dipertahankan. |
-| Phase 6.2 | Pengembangan frontend lokal memakai FastAPI, PostgreSQL lokal, dan fixture sintetis. |
-| Phase 6.3 | Verifikasi koneksi dan TLS PostgreSQL hosted, audit ledger dan migrasi setelah persetujuan, provisioning akun demo hosted, serta verifikasi login dan otorisasi dengan token hosted nyata. |
+| Phase 6.2 | Selesai. Frontend terintegrasi dengan FastAPI dan PostgreSQL lokal menggunakan fixture sintetis. |
+| Phase 6.3A | **GO untuk setup database manual.** Skema, seed sintetis, dan dua profil demo terpasang di Supabase hosted. Validasi SQL yang dilaporkan pengguna lulus 72/72. |
+| Phase 6.3B | Menunggu deployment staging FastAPI yang disetujui, verifikasi koneksi PostgreSQL Session Pooler dengan TLS, dan smoke test login, refresh, serta otorisasi API. |
+| Phase 6.3C | Menunggu verifikasi integrasi frontend hosted, CORS, sesi browser, dan pembatasan akses per peran sebelum rilis. |
 
-[Diagnosis jaringan dan batas kompatibilitas pooler](results/phase6_1_1/network_diagnostics.md) · [Handoff frontend lokal](results/phase6_1_1/frontend_handoff.md) · [Laporan hosted](results/phase6_1/hosted_supabase_report.md)
+[Diagnosis jaringan dan batas kompatibilitas pooler](results/phase6_1_1/network_diagnostics.md) · [Handoff frontend lokal](results/phase6_1_1/frontend_handoff.md) · [Laporan final Phase 6.3A](results/phase6_3a/sql_package_validation.md) · [Handoff Phase 6.3B](docs/phase6_3b_deployment_handoff.md)
 
 ## Eksperimen
 
