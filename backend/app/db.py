@@ -8,6 +8,8 @@ from psycopg.types.json import Jsonb
 from pydantic import TypeAdapter
 
 ROOT = Path(__file__).resolve().parents[2]
+CONNECT_TIMEOUT_SECONDS = 5
+READINESS_QUERY = "SELECT 1 FROM profiles LIMIT 1"
 
 
 def document(value):
@@ -19,8 +21,10 @@ class Database:
         self.dsn = dsn
 
     @contextmanager
-    def transaction(self):
-        with psycopg.connect(self.dsn, row_factory=dict_row, connect_timeout=5) as conn:
+    def transaction(self, *, read_only=False):
+        with psycopg.connect(self.dsn, row_factory=dict_row, connect_timeout=CONNECT_TIMEOUT_SECONDS) as conn:
+            if read_only:
+                conn.execute("SET TRANSACTION READ ONLY")
             conn.execute("SET LOCAL search_path = piketopt, pg_catalog")
             conn.execute("SET LOCAL statement_timeout = '20s'")
             yield conn

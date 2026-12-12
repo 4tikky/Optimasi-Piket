@@ -15,6 +15,28 @@ Log build pengguna menunjukkan validator Railway menolak `RUN --mount=type=secre
 5. Pada domain tersebut, periksa `/health` → 200, `/ready` → 200, `/openapi.json` → 200, dan `/api/v1/me` tanpa token → 401. `/ready` membaca PostgreSQL. Jika hasilnya berbeda, tinjau jaringan, TLS, autentikasi, dan izin database dari host Railway. Build dan startup tidak memasang ulang skema, mengimpor seed, atau membuat akun.
 6. Jika frontend Vercel memakai layanan Railway, arahkan `VITE_API_BASE_URL` ke domain Railway tersebut. Pertahankan `CORS_ORIGINS` pada origin Vercel yang disetujui. Verifikasi CORS dan login kedua akun demo setelah endpoint sehat. [Pemeriksaan Auth dan CORS](#vercel-vite)
 
+### Diagnostik PostgreSQL dari runtime Railway
+
+Saat `/health` memberi 200 tetapi `/ready` memberi `503 DATABASE_UNAVAILABLE`, pilih deployment terbaru branch `phase-6.3b` yang sudah memuat diagnostik. Pertahankan health check Railway di `/health` agar service dapat aktif dan mencatat kegagalan database. `/ready` tetap menjadi pemeriksaan kesiapan aplikasi melalui database.
+
+- **Jika tersedia shell runtime**, jalankan `python -m scripts.inspect_hosted_supabase --probe` dari container Railway. Perintah ini memeriksa konfigurasi hosted dan menjalankan pembacaan singkat di transaksi read-only. Exit code `0` berarti probe lulus dan `1` berarti probe gagal. Menjalankan perintah melalui `railway run` di komputer lokal bukan pengujian dari host Railway.
+- **Jika shell tidak tersedia**, buka layanan di Railway → **Variables**, tambahkan variabel privat `PIKETOPT_DB_STARTUP_PROBE=1`, lalu terapkan perubahan dan deploy ulang commit diagnostik. Buka **Deployments → deployment terbaru → Deploy Logs**. Cari `postgres_probe category=`. Probe berjalan satu kali per proses FastAPI pada startup dan akan berjalan ulang bila proses restart selama flag masih aktif. Kegagalan probe tetap memungkinkan service menyalakan endpoint `/health`.
+- Kirim hanya baris `postgres_probe` atau `postgres_request` beserta kategori, kelas exception, dan SQLSTATE. Hapus `PIKETOPT_DB_STARTUP_PROBE` setelah mengambil hasil, terapkan perubahan, lalu verifikasi `/ready` kembali. Koneksi database hosted baru terverifikasi ketika `/ready` memberi HTTP 200. Tidak ada endpoint diagnostik publik.
+
+| Kategori | Arti | Pemeriksaan dari Railway |
+|---|---|---|
+| `dns_resolution_failure` | Resolusi hostname gagal. | Cocokkan hostname regional dari URI Dashboard Supabase dan periksa DNS di runtime Railway. |
+| `tcp_connection_refused` / `tcp_timeout` | TCP ditolak atau driver melaporkan timeout TCP. | Periksa jalur keluar Railway, port Session Pooler 5432, dan aturan jaringan Supabase. |
+| `tls_certificate_verification_failure` | Rantai CA atau nama host tidak dapat diverifikasi. | Periksa CA sistem atau CA tepercaya yang diset, nama host, serta waktu sistem. Pertahankan `sslmode=verify-full`. |
+| `invalid_database_credentials` / `database_authentication_failure` | Kata sandi ditolak atau server menolak autentikasi. | Verifikasi username/prefix proyek dan percent-encoding kata sandi secara privat. |
+| `session_pooler_authentication_failure` | Driver melaporkan penolakan autentikasi yang dikenali dari pooler. | Cocokkan project reference dan identitas Session Pooler dengan Dashboard. |
+| `postgres_connection_timeout` | Anggaran waktu pembukaan koneksi habis. | Kumpulkan hasil beberapa percobaan yang berwenang dari Railway dan periksa tahapan koneksi sebelum menilai timeout. |
+| `insufficient_privileges` / `schema_not_ready` | Role runtime kekurangan akses atau objek readiness tidak tersedia pada koneksi itu. | Periksa database dan peran yang benar, hak `USAGE` pada skema serta `SELECT` pada `profiles`. Jangan ulangi setup database. |
+| `query_timeout` / `query_canceled` | Pernyataan atau lock mencapai timeout, atau kueri dibatalkan. | Periksa lock dan beban PostgreSQL berdasarkan waktu kejadian. |
+| `operational_error` | Detail driver tidak cukup untuk klasifikasi. | Korelasikan waktu kegagalan dengan log Railway dan Supabase secara privat. |
+
+Batas koneksi tetap **5 detik** dan `statement_timeout` tetap **20 detik**. Keduanya mengukur tahap yang berbeda. Pesan driver yang berbeda versi atau bahasa dapat jatuh ke kategori umum. Jangan pindah ke Transaction Pooler untuk menguji hipotesis ini. [Log deployment Railway](https://docs.railway.com/observability/logs)
+
 ## Render Web Service
 
 1. Setelah publikasi dan branch disetujui, publikasikan branch tersebut ke GitHub melalui proses review. Di Render pilih **New → Web Service**, hubungkan GitHub, dan pilih `4tikky/Optimasi-Piket` serta branch `phase-6.3b`. Gunakan repositori root. Jika nama layanan usulan `piketopt-api` sudah dipakai, pilih nama yang disetujui dan pakai alamat yang benar-benar diterbitkan oleh dashboard.

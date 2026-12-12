@@ -12,6 +12,7 @@ class Settings:
     environment: str = "production"
     cors: tuple[str, ...] = ()
     timeout_seconds: int = 90
+    database_startup_probe: bool = False
 
     def __post_init__(self):
         if self.environment not in {"local", "test", "production"}:
@@ -46,4 +47,5 @@ class Settings:
             environment,
             tuple(x.strip() for x in os.getenv("CORS_ORIGINS", "").split(",") if x.strip()),
             int(os.getenv("OPTIMIZATION_TIMEOUT_SECONDS", "90")),
+            database_startup_probe=os.getenv("PIKETOPT_DB_STARTUP_PROBE") == "1",
         )

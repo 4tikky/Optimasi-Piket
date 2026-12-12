@@ -1,8 +1,10 @@
 import logging
+from contextlib import asynccontextmanager
 from datetime import datetime
 
 import psycopg
 from fastapi import FastAPI, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -12,7 +14,8 @@ from piketopt.rescheduling.models import WIB, DomainError
 from . import analytics, master, operational, weekly
 from .auth import SupabaseJWT
 from .config import Settings
-from .db import Database
+from .db import READINESS_QUERY, Database
+from .db_diagnostics import log_failure, run_probe
 from .errors import APIError
 from .schemas import ErrorResponse
 
@@ -31,7 +34,16 @@ def create_app(settings=None, *, test_clock=None, test_key_resolver=None):
     settings = settings or Settings.from_env()
     if (test_clock or test_key_resolver) and settings.environment != "test":
         raise ValueError("Overrides are restricted to test settings")
-    app = FastAPI(title="PiketOpt API", version="1.0.0", description="API operasional Phase 6.1")
+
+    @asynccontextmanager
+    async def lifespan(app):
+        if settings.database_startup_probe:
+            await run_in_threadpool(run_probe, app.state.db)
+        yield
+
+    app = FastAPI(
+        title="PiketOpt API", version="1.0.0", description="API operasional Phase 6.1", lifespan=lifespan
+    )
     app.state.settings = settings
     app.state.db = Database(settings.dsn)
     app.state.auth = SupabaseJWT(settings.supabase_url, settings.audience, test_key_resolver)
@@ -73,14 +85,15 @@ def create_app(settings=None, *, test_clock=None, test_key_resolver=None):
 
     @app.exception_handler(psycopg.Error)
     async def database_error(request: Request, exc: psycopg.Error):
-        if exc.sqlstate and exc.sqlstate.startswith("23"):
+        is_readiness = request.scope.get("endpoint") is ready
+        if not is_readiness and exc.sqlstate and exc.sqlstate.startswith("23"):
             status = 422 if exc.sqlstate in {"23502", "23503"} else 409
             return error(
                 status, "DATA_CONFLICT", "Rujukan, kapasitas, atau keunikan data tidak terpenuhi."
             )
-        if isinstance(exc, (psycopg.OperationalError, psycopg.errors.QueryCanceled)):
+        log_failure(LOGGER, exc)
+        if is_readiness or isinstance(exc, (psycopg.OperationalError, psycopg.errors.QueryCanceled)):
             return error(503, "DATABASE_UNAVAILABLE", "Database belum dapat menyelesaikan permintaan.")
-        LOGGER.error("Database request failed (SQLSTATE=%s)", exc.sqlstate)
         return error(500, "DATABASE_ERROR", "Terjadi kesalahan saat mengakses database.")
 
     @app.exception_handler(Exception)
@@ -94,8 +107,8 @@ def create_app(settings=None, *, test_clock=None, test_key_resolver=None):
 
     @app.get("/ready", tags=["Metadata"])
     def ready():
-        with app.state.db.transaction() as db:
-            db.execute("SELECT 1 FROM profiles LIMIT 1")
+        with app.state.db.transaction(read_only=True) as db:
+            db.execute(READINESS_QUERY)
         return {"status": "ready"}
 
     for router in (analytics.router, master.router, weekly.router, operational.router):
