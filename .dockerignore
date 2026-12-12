@@ -9,3 +9,8 @@
 .supabase/
 supabase/.temp/
 .auth-artifacts/
+frontend/
+notebooks/
+**/node_modules/
+**/.env
+**/.env.*

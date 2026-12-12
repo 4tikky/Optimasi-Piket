@@ -1,6 +1,8 @@
 """Inspect the selected hosted Supabase PostgreSQL database without writing data."""
 
+import argparse
 import json
+import logging
 import os
 import re
 
@@ -8,6 +10,8 @@ import psycopg
 from psycopg import sql
 from psycopg.conninfo import conninfo_to_dict, make_conninfo
 from psycopg.rows import dict_row
+
+from backend.app.supabase_tls import SupabaseCAError, ssl_root_cert
 
 PROJECT = "lfgwrosendlnlqpznypr"
 ORIGIN = f"https://{PROJECT}.supabase.co"
@@ -51,7 +55,7 @@ def hosted_dsn(dsn, project):
             "Gunakan Direct atau Session Pooler proyek yang dipilih, port 5432, dan sslmode=verify-full."
         )
     return make_conninfo(
-        dsn, host=host, port=5432, sslrootcert=config.get("sslrootcert", "system"), gssencmode="disable"
+        dsn, host=host, port=5432, sslrootcert=ssl_root_cert(config.get("sslrootcert", "system")), gssencmode="disable"
     )
 
 
@@ -148,11 +152,31 @@ def inspect(conn):
 
 
 def main():
+    from backend.app.db import CONNECT_TIMEOUT_SECONDS, Database
+    from backend.app.db_diagnostics import log_failure, run_probe
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--probe", action="store_true", help="Log only one sanitized readiness result.")
+    args = parser.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
     try:
         if os.getenv("SUPABASE_URL", "").rstrip("/") != ORIGIN:
             raise ValueError("Atur SUPABASE_URL ke origin proyek yang dipilih.")
         dsn = hosted_dsn(os.getenv("DATABASE_URL"), PROJECT)
-        with psycopg.connect(dsn, row_factory=dict_row, connect_timeout=5) as conn:
+    except SupabaseCAError as exc:
+        log_failure(logging.getLogger(__name__), exc, probe=True)
+        raise SystemExit(1) from None
+    except ValueError as exc:
+        if args.probe:
+            logging.error("postgres_probe category=configuration_invalid")
+            raise SystemExit(1) from None
+        raise SystemExit(str(exc)) from None
+
+    if args.probe:
+        raise SystemExit(0 if run_probe(Database(dsn)) else 1)
+
+    try:
+        with psycopg.connect(dsn, row_factory=dict_row, connect_timeout=CONNECT_TIMEOUT_SECONDS) as conn:
             result = inspect(conn)
             if not result["connection"]["tls"]:
                 raise ValueError("PostgreSQL tidak melaporkan TLS untuk sesi aktif.")
@@ -160,10 +184,8 @@ def main():
     except ValueError as exc:
         raise SystemExit(str(exc)) from None
     except psycopg.Error as exc:
-        raise SystemExit(
-            f"Preflight PostgreSQL gagal ({type(exc).__name__}, SQLSTATE {exc.sqlstate or 'tidak tersedia'}). "
-            "Periksa jangkauan Session Pooler, autentikasi, TLS, dan izin katalog."
-        ) from None
+        log_failure(logging.getLogger(__name__), exc, probe=True)
+        raise SystemExit(1) from None
 
 
 if __name__ == "__main__":

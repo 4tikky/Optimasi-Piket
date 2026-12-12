@@ -1,0 +1,38 @@
+FROM scratch AS runtime-files
+COPY backend/app/ /app/backend/app/
+COPY src/piketopt/ /app/src/piketopt/
+COPY scripts/dataset.py scripts/run_backend.py scripts/inspect_hosted_supabase.py scripts/verify_hosted_auth.py /app/scripts/
+COPY configs/selected_regular.json /app/configs/selected_regular.json
+COPY configs/selected_roan.json /app/configs/selected_roan.json
+COPY data/b_with_history/config.json /app/data/b_with_history/config.json
+COPY supabase/migrations/202612120001_backend.sql /app/supabase/migrations/202612120001_backend.sql
+COPY results/phase4/standard/phase4_summary.md /app/results/phase4/standard/phase4_summary.md
+COPY results/phase4/standard/statistical_analysis.csv /app/results/phase4/standard/statistical_analysis.csv
+COPY results/phase4/standard/selected_configurations.json /app/results/phase4/standard/selected_configurations.json
+COPY results/phase4/standard/baseline/baseline_summary.csv /app/results/phase4/standard/baseline/baseline_summary.csv
+COPY results/phase4/standard/final_evaluation/final_evaluation_summary.csv /app/results/phase4/standard/final_evaluation/final_evaluation_summary.csv
+COPY results/phase4/standard/operators/operator_summary.csv /app/results/phase4/standard/operators/operator_summary.csv
+COPY results/phase4/standard/tuning/tuning_summary.csv /app/results/phase4/standard/tuning/tuning_summary.csv
+COPY results/phase4/standard/ablation/integration_ablation_summary.csv /app/results/phase4/standard/ablation/integration_ablation_summary.csv
+COPY results/phase4/standard/multiweek/multiweek_comparison.csv /app/results/phase4/standard/multiweek/multiweek_comparison.csv
+COPY results/phase4/standard/test_report.txt /app/results/phase4/standard/test_report.txt
+COPY results/phase5/phase5_summary.md /app/results/phase5/phase5_summary.md
+COPY results/phase5/integration/integration_results.csv /app/results/phase5/integration/integration_results.csv
+COPY results/phase5/perubahan_jadwal.csv /app/results/phase5/perubahan_jadwal.csv
+COPY results/phase5/regular/regular_rescheduling_summary.csv /app/results/phase5/regular/regular_rescheduling_summary.csv
+COPY results/phase5/roan/roan_rescheduling_summary.csv /app/results/phase5/roan/roan_rescheduling_summary.csv
+COPY results/phase5/test_report.txt /app/results/phase5/test_report.txt
+
+FROM python:3.12-slim
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 OPENBLAS_NUM_THREADS=1 \
+    API_HOST=0.0.0.0 PYTHONPATH=/app/src:/app
+COPY backend/requirements.txt /tmp/piketopt-requirements.txt
+COPY --from=runtime-files /app/ /app/
+RUN pip install --no-cache-dir -r /tmp/piketopt-requirements.txt \
+    && useradd --system --no-create-home piket \
+    && chmod -R a+rX /app \
+    && python -c 'from pathlib import Path; from backend.app.analytics import RESEARCH; assert all(Path(path).is_file() for path in RESEARCH.values())'
+USER piket
+EXPOSE 8000
+CMD ["python", "-m", "scripts.run_backend"]
