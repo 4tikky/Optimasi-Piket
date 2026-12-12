@@ -11,7 +11,9 @@ import pytest
 from psycopg import sql
 
 from backend.app.db import ROOT, Database, migrate
+from scripts.generate_manual_supabase import CATALOG_DETAILS, catalog_manifest, verify_portable_function_bodies
 from scripts.import_demo_data import seed
+from scripts.manual_supabase_schema import CATALOG, CONFIGURE_CATALOG
 
 pgserver = pytest.importorskip("pgserver")
 PACKAGE = ROOT / "supabase/manual_setup"
@@ -59,12 +61,13 @@ def run(dsn, prefix, *, replace=None, failure=None):
     source = path.read_text()
     if replace:
         source = replace(source)
-    result = subprocess.run(command, input=source, capture_output=True, text=True, env=clean_env, check=False)
+    result = subprocess.run(command, input=source.encode("utf-8"), capture_output=True, env=clean_env, check=False)
+    stderr = result.stderr.decode("utf-8")
     if failure:
-        assert result.returncode != 0 and failure in result.stderr, result
-        return result.stderr
-    assert result.returncode == 0, result.stderr
-    return result.stdout
+        assert result.returncode != 0 and failure in stderr, stderr
+        return stderr
+    assert result.returncode == 0, stderr
+    return result.stdout.decode("utf-8")
 
 
 def psql_diagnostics(dsn, *, replace=None):
@@ -328,7 +331,7 @@ def test_diagnostic_full_payload_through_driver_rolls_back(fresh, factory):
         conn.execute("SET search_path=public,auth")
         conn.execute("SET quote_all_identifiers=on")
         report = driver_diagnostics(conn, source)
-        assert report["version"] == "2.0.1" and report["v2_passed"] and report["rollback_verified"]
+        assert report["version"] == "2.0.2" and report["v2_passed"] and report["rollback_verified"]
         assert report["returned_rows"] == report["matching_rows"] == len(report["rows"])
         assert diagnostic_checks(report, stage="v1_detail", status="STOP", check_name="index")
         assert diagnostic_checks(report, stage="before_acl", check_name="non_owner_acl")
@@ -364,3 +367,108 @@ def test_diagnostics_pages_preserve_check_status_and_expected_actual(fresh):
                 assert all(row["expected"] != row["actual"] for row in paged["rows"])
     finally:
         query(fresh, "REVOKE pg_read_all_data FROM anon")
+
+
+
+def windows_eol(source):
+    return source.replace("\n", "\r\n")
+
+
+@pytest.mark.parametrize("client", ["psql", "psycopg"])
+def test_full_windows_crlf_setup_and_diagnostic_rollback(fresh, client):
+    with psycopg.connect(fresh, autocommit=True, cursor_factory=psycopg.ClientCursor) as conn:
+        def execute(prefix, *, replace=windows_eol):
+            if client == "psql":
+                return run(fresh, prefix, replace=replace)
+            script = replace(next(PACKAGE.glob(f"{prefix}_*.sql")).read_text(encoding="utf-8"))
+            rows = []
+            with conn.cursor() as cursor:
+                cursor.execute(script, prepare=False)
+                while True:
+                    if cursor.description:
+                        rows.extend("|".join(str(value) for value in row) for row in cursor.fetchall())
+                    if not cursor.nextset():
+                        return "\n".join(rows)
+
+        assert "potential_conflict|CLEAR_FRESH_INSTALL" in execute("00")
+        if client == "psql":
+            report = psql_diagnostics(fresh, replace=windows_eol)
+        else:
+            report = driver_diagnostics(conn, windows_eol(DIAGNOSTIC_SOURCE.read_text(encoding="utf-8")))
+        assert report["version"] == "2.0.2" and report["v2_passed"] and report["rollback_verified"]
+        assert diagnostic_checks(report, stage="v1", check_name="catalog_function", status="PASS", actual="0")
+        assert diagnostic_checks(report, stage="v2", check_name="catalog_function", status="PASS", actual="0")
+        assert diagnostic_checks(report, stage="v2", check_name="private_grant_violations", status="PASS", actual="0")
+        assert diagnostic_checks(report, stage="v2", check_name="application_tables", status="PASS", actual="23")
+        assert diagnostic_checks(report, stage="v2", check_name="user_triggers", status="PASS", actual="5")
+        assert not diagnostic_checks(report, stage="v2_detail")
+        assert "potential_conflict|CLEAR_FRESH_INSTALL" in execute("00")
+        assert "schema_installed|202612120001_backend.sql" in execute("01")
+        raw_body = conn.execute("SELECT prosrc FROM pg_proc WHERE oid='piketopt.guard_commitment()'::regprocedure").fetchone()[0]
+        if client == "psycopg":
+            assert "\r\n" in raw_body  # CRLF survived the driver and reached pg_proc.prosrc.
+        assert_checks_pass(execute("02"))
+        assert "seed_verified|98|583" in execute("03")
+        assert_checks_pass(execute("04"))
+        assert "profiles_linked|1|1" in execute("05", replace=lambda script: windows_eol(link(script)))
+        assert_checks_pass(execute("06"))
+        assert conn.execute("TABLE piketopt_meta.migrations").fetchall() == [("202612120001_backend.sql",)]
+
+
+def test_function_manifest_compares_lf_crlf_and_mixed_in_both_directions(fresh):
+    run(fresh, "01")
+    with psycopg.connect(fresh) as conn:
+        conn.execute(CONFIGURE_CATALOG)
+        definitions = [row[0] for row in conn.execute("""SELECT pg_get_functiondef(oid) FROM pg_proc
+            WHERE pronamespace='piketopt'::regnamespace ORDER BY proname""")]
+        lf_expected = catalog_manifest(conn, CATALOG)
+        for definition in definitions:
+            conn.execute(windows_eol(definition))
+        assert conn.execute("""SELECT bool_and(strpos(prosrc,chr(13)||chr(10))>0)
+            FROM pg_proc WHERE pronamespace='piketopt'::regnamespace""").fetchone() == (True,)
+        assert conn.execute(f"{lf_expected}\n{CATALOG_DETAILS}").fetchall() == []
+        crlf_expected = catalog_manifest(conn, CATALOG)
+
+        for definition in definitions:
+            mixed = "".join(windows_eol(line) if number % 2 else line
+                            for number, line in enumerate(definition.splitlines(keepends=True)))
+            conn.execute(mixed)
+        assert conn.execute("""SELECT bool_and(strpos(prosrc,chr(13)||chr(10))>0 AND
+               strpos(replace(prosrc,chr(13)||chr(10),''),
+                      chr(10))>0) FROM pg_proc WHERE pronamespace='piketopt'::regnamespace""").fetchone() == (True,)
+        assert conn.execute(f"{crlf_expected}\n{CATALOG_DETAILS}").fetchall() == []
+        assert conn.execute(f"{lf_expected}\n{CATALOG_DETAILS}").fetchall() == []
+
+        for definition in definitions:
+            conn.execute(definition)
+        assert conn.execute(f"{crlf_expected}\n{CATALOG_DETAILS}").fetchall() == []
+
+
+@pytest.mark.parametrize("change", ["logic", "security", "literal_carriage_return"])
+def test_crlf_installer_still_rejects_function_drift_and_rolls_back(fresh, change):
+    def altered_payload(source):
+        if change == "logic":
+            source = source.replace("RAISE EXCEPTION 'immutable record'", "RAISE EXCEPTION 'changed logic'", 1)
+        elif change == "security":
+            source = source.replace("DO $validate$", """
+                ALTER FUNCTION piketopt.immutable_record() SECURITY DEFINER;
+                DO $validate$
+            """, 1)
+        else:
+            source = source.replace("RAISE EXCEPTION 'immutable record'", "RAISE EXCEPTION 'immutable\r record'", 1)
+        return windows_eol(source)
+
+    stderr = run(fresh, "01", failure="piketopt.immutable_record()", replace=altered_payload)
+    assert "catalog_function" in stderr
+    assert query(fresh, "SELECT to_regnamespace('piketopt'),to_regnamespace('piketopt_meta')") == [(None, None)]
+
+
+def test_generator_requires_review_if_a_canonical_function_has_multiline_literals(fresh):
+    run(fresh, "01")
+    with psycopg.connect(fresh) as conn:
+        definition = conn.execute(
+            "SELECT pg_get_functiondef('piketopt.immutable_record()'::regprocedure)"
+        ).fetchone()[0]
+        conn.execute(definition.replace("'immutable record'", "'immutable\nrecord'"))
+        with pytest.raises(ValueError, match="possible multiline literal"):
+            verify_portable_function_bodies(conn)

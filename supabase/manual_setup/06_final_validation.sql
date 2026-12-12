@@ -408,7 +408,8 @@ LEFT JOIN pg_constraint con ON con.oid=t.tgconstraint
 UNION ALL
 SELECT 'function',p.oid::regprocedure::text,
        jsonb_build_object('return_type',p.prorettype::regtype::text,'set_return',p.proretset,
-          'lang',l.lanname,'kind',p.prokind,'body',p.prosrc,'config',p.proconfig,'volatility',p.provolatile,
+          'lang',l.lanname,'kind',p.prokind,'body',CASE WHEN l.lanname='plpgsql' AND p.pronargs=0 AND p.proname IN ('guard_commitment', 'immutable_record')
+               THEN replace(p.prosrc,chr(13) || chr(10),chr(10)) ELSE p.prosrc END,'config',p.proconfig,'volatility',p.provolatile,
           'security_definer',p.prosecdef,'strict',p.proisstrict,'leakproof',p.proleakproof,
           'parallel',p.proparallel,'arg_names',p.proargnames,'arg_modes',p.proargmodes,
           'args',pg_get_function_arguments(p.oid),'sql_body',CASE WHEN p.prosqlbody IS NOT NULL

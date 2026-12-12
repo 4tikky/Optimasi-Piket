@@ -1,4 +1,4 @@
--- Phase 6.3A diagnostic v2.0.1. Execute this complete single DO statement.
+-- Phase 6.3A diagnostic v2.0.2. Execute this complete single DO statement.
 -- Expected output transport: ERROR P6302: PIKETOPT_DIAGNOSTIC_COMPLETE <JSON>.
 -- Read the JSON v2_passed flag; P6302 confirms delivery, not that checks passed.
 DO $piketopt_diagnostics$
@@ -513,35 +513,8 @@ WITH expected(kind,name,definition) AS (VALUES
     ('constraint', 'weeks.weeks_number_check', 'CHECK (((number >= 1) AND (number <= 60)))|validated=true'),
     ('constraint', 'weeks.weeks_pkey', 'PRIMARY KEY (semester_id, number)|validated=true'),
     ('constraint', 'weeks.weeks_semester_id_fkey', 'FOREIGN KEY (semester_id) REFERENCES piketopt.semesters(id)|validated=true'),
-    ('function', 'guard_commitment()', 'CREATE OR REPLACE FUNCTION piketopt.guard_commitment()
- RETURNS trigger
- LANGUAGE plpgsql
- SET search_path TO ''piketopt'', ''pg_catalog''
-AS $function$
-BEGIN
-    IF NEW.status = ''APPROVED'' THEN
-        PERFORM 1 FROM semesters WHERE id = NEW.semester_id FOR UPDATE;
-        IF NOT EXISTS (
-            SELECT 1 FROM memberships m JOIN students s ON s.id=m.student_id
-            JOIN complexes c ON c.id=s.complex_id JOIN slots t ON t.id=NEW.slot_id
-            WHERE m.semester_id=NEW.semester_id AND m.student_id=NEW.student_id
-                AND s.active AND m.active AND c.duty_group=t.payload->>''kelompok_piket''
-        ) THEN RAISE EXCEPTION ''ineligible commitment'' USING ERRCODE=''23514''; END IF;
-        IF (SELECT count(*) FROM commitments WHERE semester_id=NEW.semester_id AND slot_id=NEW.slot_id
-            AND status=''APPROVED'' AND id<>NEW.id) >= 5
-        THEN RAISE EXCEPTION ''commitment capacity exceeded'' USING ERRCODE=''23514''; END IF;
-    END IF;
-    RETURN NEW;
-END $function$
-'),
-    ('function', 'immutable_record()', 'CREATE OR REPLACE FUNCTION piketopt.immutable_record()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-    RAISE EXCEPTION ''immutable record'' USING ERRCODE=''55000'';
-END $function$
-'),
+    ('function', 'guard_commitment()', convert_from(decode('435245415445204f52205245504c4143452046554e4354494f4e2070696b65746f70742e67756172645f636f6d6d69746d656e7428290a2052455455524e5320747269676765720a204c414e475541474520706c706773716c0a20534554207365617263685f7061746820544f202770696b65746f7074272c202770675f636174616c6f67270a4153202466756e6374696f6e240a424547494e0a202020204946204e45572e737461747573203d2027415050524f56454427205448454e0a2020202020202020504552464f524d20312046524f4d2073656d657374657273205748455245206964203d204e45572e73656d65737465725f696420464f52205550444154453b0a20202020202020204946204e4f542045584953545320280a20202020202020202020202053454c45435420312046524f4d206d656d6265727368697073206d204a4f494e2073747564656e74732073204f4e20732e69643d6d2e73747564656e745f69640a2020202020202020202020204a4f494e20636f6d706c657865732063204f4e20632e69643d732e636f6d706c65785f6964204a4f494e20736c6f74732074204f4e20742e69643d4e45572e736c6f745f69640a2020202020202020202020205748455245206d2e73656d65737465725f69643d4e45572e73656d65737465725f696420414e44206d2e73747564656e745f69643d4e45572e73747564656e745f69640a20202020202020202020202020202020414e4420732e61637469766520414e44206d2e61637469766520414e4420632e647574795f67726f75703d742e7061796c6f61642d3e3e276b656c6f6d706f6b5f70696b6574270a202020202020202029205448454e20524149534520455843455054494f4e2027696e656c696769626c6520636f6d6d69746d656e7427205553494e4720455252434f44453d273233353134273b20454e442049463b0a20202020202020204946202853454c45435420636f756e74282a292046524f4d20636f6d6d69746d656e74732057484552452073656d65737465725f69643d4e45572e73656d65737465725f696420414e4420736c6f745f69643d4e45572e736c6f745f69640a202020202020202020202020414e44207374617475733d27415050524f5645442720414e442069643c3e4e45572e696429203e3d20350a20202020202020205448454e20524149534520455843455054494f4e2027636f6d6d69746d656e7420636170616369747920657863656564656427205553494e4720455252434f44453d273233353134273b20454e442049463b0a20202020454e442049463b0a2020202052455455524e204e45573b0a454e44202466756e6374696f6e240a','hex'),'UTF8')),
+    ('function', 'immutable_record()', convert_from(decode('435245415445204f52205245504c4143452046554e4354494f4e2070696b65746f70742e696d6d757461626c655f7265636f726428290a2052455455524e5320747269676765720a204c414e475541474520706c706773716c0a4153202466756e6374696f6e240a424547494e0a20202020524149534520455843455054494f4e2027696d6d757461626c65207265636f726427205553494e4720455252434f44453d273535303030273b0a454e44202466756e6374696f6e240a','hex'),'UTF8')),
     ('index', 'assignment_student_lookup', 'CREATE INDEX assignment_student_lookup ON piketopt.assignments USING btree (student_id, schedule_id)|valid=true'),
     ('index', 'assignments_pkey', 'CREATE UNIQUE INDEX assignments_pkey ON piketopt.assignments USING btree (version_id, id)|valid=true'),
     ('index', 'assignments_version_id_student_id_work_date_work_time_key', 'CREATE UNIQUE INDEX assignments_version_id_student_id_work_date_work_time_key ON piketopt.assignments USING btree (version_id, student_id, work_date, work_time)|valid=true'),
@@ -639,8 +612,13 @@ SELECT 'trigger', r.relname || '.' || t.tgname, pg_get_triggerdef(t.oid) || '|' 
 FROM rel r JOIN pg_trigger t ON t.tgrelid=r.oid AND NOT t.tgisinternal
 UNION ALL
 SELECT 'function', p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')',
-       pg_get_functiondef(p.oid)
-FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+       CASE WHEN l.lanname='plpgsql' AND p.pronargs=0 AND p.proname IN ('guard_commitment', 'immutable_record') AND p.prosrc<>''
+                 AND strpos(pg_get_functiondef(p.oid),p.prosrc)>0
+            THEN overlay(pg_get_functiondef(p.oid) placing CASE WHEN l.lanname='plpgsql' AND p.pronargs=0 AND p.proname IN ('guard_commitment', 'immutable_record')
+               THEN replace(p.prosrc,chr(13) || chr(10),chr(10)) ELSE p.prosrc END
+                         from strpos(pg_get_functiondef(p.oid),p.prosrc) for length(p.prosrc))
+            ELSE pg_get_functiondef(p.oid) END
+FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace JOIN pg_language l ON l.oid=p.prolang
 WHERE n.nspname='piketopt' AND p.prokind IN ('f','p')
 UNION ALL
 SELECT 'policy', r.relname || '.' || p.polname, '' FROM rel r JOIN pg_policy p ON p.polrelid=r.oid
@@ -1412,7 +1390,8 @@ LEFT JOIN pg_constraint con ON con.oid=t.tgconstraint
 UNION ALL
 SELECT 'function',p.oid::regprocedure::text,
        jsonb_build_object('return_type',p.prorettype::regtype::text,'set_return',p.proretset,
-          'lang',l.lanname,'kind',p.prokind,'body',p.prosrc,'config',p.proconfig,'volatility',p.provolatile,
+          'lang',l.lanname,'kind',p.prokind,'body',CASE WHEN l.lanname='plpgsql' AND p.pronargs=0 AND p.proname IN ('guard_commitment', 'immutable_record')
+               THEN replace(p.prosrc,chr(13) || chr(10),chr(10)) ELSE p.prosrc END,'config',p.proconfig,'volatility',p.provolatile,
           'security_definer',p.prosecdef,'strict',p.proisstrict,'leakproof',p.proleakproof,
           'parallel',p.proparallel,'arg_names',p.proargnames,'arg_modes',p.proargmodes,
           'args',pg_get_function_arguments(p.oid),'sql_body',CASE WHEN p.prosqlbody IS NOT NULL
@@ -1540,7 +1519,7 @@ AND pg_get_userbyid(nspowner)<>current_user
         ORDER BY item->>'stage',item->>'status',item->>'check_name',item->>'object_name',item->>'actual',item->>'expected'
         LIMIT page_size OFFSET page_offset
     ) items;
-    payload := jsonb_build_object('version','2.0.1','rollback_verified',true,'v2_passed',v2_passed,
+    payload := jsonb_build_object('version','2.0.2','rollback_verified',true,'v2_passed',v2_passed,
         'report_stage',report_stage,'page_offset',page_offset,'matching_rows',matching_rows,
         'returned_rows',jsonb_array_length(page),'rows',page);
 

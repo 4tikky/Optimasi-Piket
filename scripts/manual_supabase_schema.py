@@ -7,7 +7,17 @@ SET LOCAL datestyle = 'ISO, YMD';
 SET LOCAL timezone = 'UTC';
 """
 
-CATALOG = """WITH rel AS (
+# These canonical PL/pgSQL bodies have no literals that span physical lines.
+# The generator verifies that assumption before writing any SQL.
+PORTABLE_FUNCTION_NAMES = ("guard_commitment", "immutable_record")
+PORTABLE_FUNCTION = (
+    "l.lanname='plpgsql' AND p.pronargs=0 AND p.proname IN ("
+    + ", ".join(f"'{name}'" for name in PORTABLE_FUNCTION_NAMES) + ")"
+)
+FUNCTION_BODY = f"""CASE WHEN {PORTABLE_FUNCTION}
+               THEN replace(p.prosrc,chr(13) || chr(10),chr(10)) ELSE p.prosrc END"""
+
+CATALOG = f"""WITH rel AS (
     SELECT c.* FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
     WHERE n.nspname='piketopt' AND c.relkind IN ('r','p','S','v','m','f')
 )
@@ -62,7 +72,7 @@ LEFT JOIN pg_constraint con ON con.oid=t.tgconstraint
 UNION ALL
 SELECT 'function',p.oid::regprocedure::text,
        jsonb_build_object('return_type',p.prorettype::regtype::text,'set_return',p.proretset,
-          'lang',l.lanname,'kind',p.prokind,'body',p.prosrc,'config',p.proconfig,'volatility',p.provolatile,
+          'lang',l.lanname,'kind',p.prokind,'body',{FUNCTION_BODY},'config',p.proconfig,'volatility',p.provolatile,
           'security_definer',p.prosecdef,'strict',p.proisstrict,'leakproof',p.proleakproof,
           'parallel',p.proparallel,'arg_names',p.proargnames,'arg_modes',p.proargmodes,
           'args',pg_get_function_arguments(p.oid),'sql_body',CASE WHEN p.prosqlbody IS NOT NULL

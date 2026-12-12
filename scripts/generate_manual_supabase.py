@@ -11,19 +11,21 @@ from psycopg.types.json import Jsonb
 from backend.app.db import ROOT, Database, migrate
 from scripts.import_demo_data import seed
 from scripts.manual_supabase_schema import (
-    CATALOG, CONFIGURE_CATALOG, DEFAULT_ACL_INFO, SCOPED_REVOKE, SECURITY_DETAILS,
+    CATALOG, CONFIGURE_CATALOG, DEFAULT_ACL_INFO, FUNCTION_BODY, PORTABLE_FUNCTION, PORTABLE_FUNCTION_NAMES,
+    SCOPED_REVOKE, SECURITY_DETAILS,
 )
 
 DEST = ROOT / "supabase/manual_setup"
 FILE = "202612120001_backend.sql"
 TERM = "2026-GENAP"
+PACKAGE_VERSION = "2.0.2"
 SEED_TABLES = (
     "complexes", "students", "semesters", "memberships", "slots", "tasks",
     "commitments", "weeks", "availability", "regular_demand", "roan_participants",
     "weekly_tasks", "merges", "execution_events",
 )
-# Frozen v1 query for reproducing the original Dashboard assertion.
-LEGACY_CATALOG = """WITH rel AS (
+# Historical v1 comparison, with the same line-ending treatment for canonical function bodies.
+LEGACY_CATALOG = f"""WITH rel AS (
     SELECT c.* FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
     WHERE n.nspname = 'piketopt' AND c.relkind IN ('r', 'p', 'S', 'v', 'm', 'f')
 )
@@ -47,8 +49,12 @@ SELECT 'trigger', r.relname || '.' || t.tgname, pg_get_triggerdef(t.oid) || '|' 
 FROM rel r JOIN pg_trigger t ON t.tgrelid=r.oid AND NOT t.tgisinternal
 UNION ALL
 SELECT 'function', p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')',
-       pg_get_functiondef(p.oid)
-FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+       CASE WHEN {PORTABLE_FUNCTION} AND p.prosrc<>''
+                 AND strpos(pg_get_functiondef(p.oid),p.prosrc)>0
+            THEN overlay(pg_get_functiondef(p.oid) placing {FUNCTION_BODY}
+                         from strpos(pg_get_functiondef(p.oid),p.prosrc) for length(p.prosrc))
+            ELSE pg_get_functiondef(p.oid) END
+FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace JOIN pg_language l ON l.oid=p.prolang
 WHERE n.nspname='piketopt' AND p.prokind IN ('f','p')
 UNION ALL
 SELECT 'policy', r.relname || '.' || p.polname, '' FROM rel r JOIN pg_policy p ON p.polrelid=r.oid"""
@@ -130,7 +136,16 @@ def literal(value, conn):
 
 def catalog_manifest(conn, catalog):
     expected = sorted(conn.execute(catalog).fetchall())
-    values = ",\n".join("    (" + ", ".join(literal(v, conn) for v in row) + ")" for row in expected)
+    # Preserve expected text byte-for-byte even if the generated SQL is pasted as CRLF.
+    # The legacy function deparser returns physically multiline definitions.
+    values = ",\n".join(
+        "    (" + ", ".join(
+            f"convert_from(decode('{value.encode('utf-8').hex()}','hex'),'UTF8')"
+            if "\n" in value or "\r" in value else literal(value, conn)
+            for value in row
+        ) + ")"
+        for row in expected
+    )
     return f"""WITH expected(kind,name,definition) AS (VALUES
 {values}
 ), actual AS (
@@ -179,7 +194,7 @@ AND pg_get_userbyid(nspowner)<>current_user"""
 
 
 def write(name, content):
-    (DEST / name).write_text(content, encoding="utf-8")
+    (DEST / name).write_text(content, encoding="utf-8", newline="\n")
 
 
 def validation(checks, *, check_ledger=False):
@@ -197,8 +212,24 @@ COMMIT;
 """
 
 
+def verify_portable_function_bodies(conn):
+    bodies = dict(conn.execute(f"""SELECT p.proname,p.prosrc
+        FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace JOIN pg_language l ON l.oid=p.prolang
+        WHERE n.nspname='piketopt' AND {PORTABLE_FUNCTION}"""))
+    if set(bodies) != set(PORTABLE_FUNCTION_NAMES):
+        raise ValueError("Missing canonical functions for line-ending normalization")
+    for name, body in bodies.items():
+        # A conservative check for the simple canonical bodies. If their syntax changes,
+        # review which newlines can be normalized without changing literal values.
+        if any(token in body for token in ('$', '"', '\\', '--', '/*', '*/')) or any(
+            line.count("'") % 2 for line in body.replace("\r\n", "\n").split("\n")
+        ):
+            raise ValueError(f"Review line-ending normalization for {name}: possible multiline literal")
+
+
 def schema_package(conn):
-    canonical = (ROOT / "supabase/migrations" / FILE).read_text()
+    verify_portable_function_bodies(conn)
+    canonical = (ROOT / "supabase/migrations" / FILE).read_text(encoding="utf-8")
     manifest = catalog_manifest(conn, CATALOG)
     legacy = catalog_manifest(conn, LEGACY_CATALOG)
     current_context = catalog_context(manifest, SECURITY_DETAILS)
@@ -240,7 +271,7 @@ SELECT 'v2_detail','STOP',kind,name,expected,actual FROM (
     UNION ALL SELECT * FROM security_issues
     UNION ALL {INSTALLER_OWNER}
 ) details"""
-    write("01_schema_migration.sql", f"""-- Phase 6.3A v2.0.0. Run the entire file.
+    write("01_schema_migration.sql", f"""-- Phase 6.3A v{PACKAGE_VERSION}. Run the entire file.
 BEGIN;
 {guard}
 {create}
@@ -279,7 +310,7 @@ UNION ALL
 SELECT 'before_acl','INFO',kind,name,expected,actual FROM ({SECURITY_DETAILS}) details
 UNION ALL
 SELECT 'context','INFO',kind,name,expected,actual FROM ({DEFAULT_ACL_INFO}) details"""
-    write("00b_schema_diagnostics.sql", f"""-- Phase 6.3A diagnostic v2.0.1. Execute this complete single DO statement.
+    write("00b_schema_diagnostics.sql", f"""-- Phase 6.3A diagnostic v{PACKAGE_VERSION}. Execute this complete single DO statement.
 -- Expected output transport: ERROR P6302: PIKETOPT_DIAGNOSTIC_COMPLETE <JSON>.
 -- Read the JSON v2_passed flag; P6302 confirms delivery, not that checks passed.
 DO $piketopt_diagnostics$
@@ -370,7 +401,7 @@ $corrected_migration$;
         ORDER BY item->>'stage',item->>'status',item->>'check_name',item->>'object_name',item->>'actual',item->>'expected'
         LIMIT page_size OFFSET page_offset
     ) items;
-    payload := jsonb_build_object('version','2.0.1','rollback_verified',true,'v2_passed',v2_passed,
+    payload := jsonb_build_object('version','{PACKAGE_VERSION}','rollback_verified',true,'v2_passed',v2_passed,
         'report_stage',report_stage,'page_offset',page_offset,'matching_rows',matching_rows,
         'returned_rows',jsonb_array_length(page),'rows',page);
 
