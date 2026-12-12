@@ -2,7 +2,9 @@
 
 Paket ini menyiapkan basis data demo PiketOpt melalui **Dashboard → SQL Editor**. Gunakan proyek yang sudah ada, dengan referensi **`lfgwrosendlnlqpznypr`**. Semua penulisan di proyek hosted dilakukan oleh pemilik proyek setelah persetujuan untuk setiap langkah. Siapkan waktu ketika belum ada aplikasi yang menulis ke basis data.
 
-[Paket SQL](../supabase/manual_setup/) · [Validasi lokal](../results/phase6_3a/sql_package_validation.md) · [Dashboard proyek](https://supabase.com/dashboard/project/lfgwrosendlnlqpznypr)
+Pakai paket **Phase 6.3A v2.0.0** untuk percobaan ulang setelah kegagalan `01` pada PostgreSQL hosted 17.12. Cakupan percobaan ulang ini berhenti sesudah validasi skema `02`. Impor seed dan pengaitan akun pada bagian berikutnya tetap menunggu persetujuan terpisah.
+
+[Paket SQL](../supabase/manual_setup/) · [Diagnosis dan hasil v2.0.0](../results/phase6_3a/schema_validation_v2.md) · [Dashboard proyek](https://supabase.com/dashboard/project/lfgwrosendlnlqpznypr)
 
 ## 1. Pastikan proyek dan paparan schema
 
@@ -10,13 +12,22 @@ Paket ini menyiapkan basis data demo PiketOpt melalui **Dashboard → SQL Editor
 2. Periksa **Project Settings → Data API → Exposed schemas**. Jika label menu telah berpindah, cari **Data API** di pengaturan proyek. Pastikan daftar tersebut dan **Extra search path**, bila ditampilkan, tidak memuat `piketopt` atau `piketopt_meta`. Periksa kembali setelah setup. Aplikasi memakai FastAPI untuk mengakses data privat. Pertahankan RLS dan pencabutan grants pada peran API.
 3. Buka **SQL Editor → New query** untuk tiap file. Tempel seluruh isi satu file dan jalankan tanpa menyeleksi potongan teks. Pertahankan `BEGIN` dan `COMMIT` di setiap file. Gunakan peran pengelola basis data proyek yang dapat membuat skema dan membaca katalog serta tabel yang diperiksa. Simpan hasil validasi di tempat privat.
 
-## 2. Jalankan file secara berurutan
+## 2. Ulangi migrasi skema dari SQL Editor
+
+1. Pastikan peran, proyek, dan paparan skema sesuai langkah 1. Tutup tab SQL lama yang memuat transaksi gagal. Bila sesi yang sama masih melaporkan transaksi aborted, jalankan `ROLLBACK;` di sesi tersebut.
+2. Jalankan ulang `00_preflight.sql`. Untuk proyek ini hasil yang diharapkan adalah `CLEAR_FRESH_INSTALL`, `auth_users=PRESENT`, `database_create=true`, dan kedua skema PiketOpt `ABSENT`. Jika salah satu skema atau ledger aplikasi sudah ada, berhenti dan periksa instalasi yang ditemukan.
+3. Buat kueri baru. Tempel seluruh `00b_schema_diagnostics.sql`, dari `BEGIN` hingga `ROLLBACK`, tanpa menjalankan seleksi parsial. Skrip merekonstruksi skema secara transaksional, melaporkan assertion v1, lalu merehearsal v2 dan mengembalikan seluruh perubahan. Jika editor tidak menampilkan tabel hasil atau terjadi galat, berhenti dan simpan pesan lengkap untuk ditinjau.
+4. Baca kolom `expected` dan `actual` pada tahap `v1` dan `v1_detail`. Tahap `before_acl` menyebut objek, role dan hak yang teramati sebelum pencabutan. Tahap `context` menunjukkan pengaturan sesi, default ACL yang relevan, serta membership role API. Informasi ini tidak mencakup kredensial atau data akun. Agar bisa lanjut, setiap baris `v2` harus `PASS` dan `v2_detail` tidak boleh memuat `STOP`. Jika v1 sepenuhnya `PASS`, simpan hasil tersebut karena kegagalan awal belum tereproduksi pada sesi itu.
+5. Jalankan ulang `00_preflight.sql` untuk memastikan `piketopt` dan `piketopt_meta` tetap `ABSENT` setelah diagnostik. Setelah hasil ditinjau dan migrasi disetujui, jalankan seluruh `01_schema_migration.sql` v2.0.0 di kueri baru. Tunggu hasil `schema_installed` untuk `202612120001_backend.sql`. Bila terjadi galat, simpan `DETAIL`, lalu periksa kembali dengan `00` tanpa menjalankan potongan SQL atau mengisi ledger secara manual.
+6. Jalankan seluruh `02_schema_validation.sql` v2.0.0. Semua baris harus `PASS`, termasuk 23 tabel, 5 trigger, nol pelanggaran ACL, satu entri ledger aplikasi yang benar, dan nol versi CLI yang bentrok. Periksa ulang paparan Data API dan berhenti setelah melaporkan hasil `00b` serta `02`.
+
+### Referensi pemasangan lengkap
 
 | File | Tindakan dan hasil yang diharapkan | Kondisi berhenti |
 | --- | --- | --- |
 | `00_preflight.sql` | Jalankan read-only. Periksa nama basis data, peran, versi PostgreSQL, `database_create=true`, `auth_users=PRESENT`, status skema, ringkasan ledger, RLS, grants, dan jumlah data PiketOpt yang terlihat. `potential_conflict` harus `CLEAR_FRESH_INSTALL` atau `CLEAR_UNRELATED_CLI_LEDGER`. Auth dan ledger CLI milik Supabase dapat tersedia di proyek yang belum pernah memasang PiketOpt. | Berhenti jika ada `STOP_*`, tabel/data aplikasi yang sudah ada, versi CLI target, ledger yang tidak dapat dibaca, peran yang tidak sesuai, atau indikasi schema terekspos. Jika sudah ada instalasi yang diharapkan, mulai investigasi dengan `02` dan bagian rekonsiliasi. |
 | `01_schema_migration.sql` | Setelah menyetujui perubahan schema, jalankan satu transaksi. Hasil `schema_installed` menampilkan `202612120001_backend.sql`. SQL memakai isi migrasi kanonik lengkap, memeriksa katalog/grants, lalu mencatat satu entri ledger aplikasi sebelum commit. | Berhenti jika ada galat, indikasi rollback, perbedaan katalog, schema/ledger lama, atau status transaksi yang tidak jelas. Jalankan ulang `00` dan `02` untuk mengetahui keadaan sesungguhnya sebelum melakukan tindakan lain. Jangan mengulang `01` setelah berhasil. |
-| `02_schema_validation.sql` | Jalankan read-only. Semua baris harus `PASS`. Periksa 23 tabel, lima trigger noninternal, definisi kolom/constraint/indeks/fungsi, RLS, nol pelanggaran grants, satu entri ledger aplikasi, dan nol entri CLI untuk versi yang sama. | Berhenti jika ada `STOP`, pesan galat, atau output kosong. Perbedaan format definisi katalog pada versi PostgreSQL lain juga perlu diperiksa. |
+| `02_schema_validation.sql` | Jalankan read-only. Semua baris harus `PASS`. Periksa 23 tabel, lima trigger noninternal, definisi kolom/constraint/indeks/fungsi, RLS, nol pelanggaran grants, satu entri ledger aplikasi, dan nol entri CLI untuk versi yang sama. | Berhenti jika ada `STOP`, pesan galat, atau output kosong. Jika ada perbedaan katalog, gunakan hasil diagnostik dan laporan v2 untuk mengidentifikasi objek dan definisinya. |
 | `03_seed_synthetic_data.sql` | Setelah menyetujui impor demo, jalankan sebagai satu transaksi. Hasil `seed_verified` menunjukkan 98 santri dan 583 pelaksanaan historis. Pada pengulangan dengan data seed yang identik, jumlah tetap sama dan isi seed tetap utuh. | Berhenti jika ada data operasional, data campuran atau berbeda, galat, batas ukuran editor, atau penyelesaian transaksi belum jelas. Pertahankan data yang ada dan verifikasi dengan `04`. |
 | `04_seed_validation.sql` | Jalankan read-only. Semua baris harus `PASS`. Cocokkan semester, hitungan dan checksum isi tabel, distribusi kompleks, komitmen, kapasitas, input pekan 5, dan sejarah pekan 1–4. | Berhenti jika ada `STOP`, pesan galat, atau output kosong. Selidiki perbedaan sebelum membuat akun. |
 | `05_link_auth_profiles.sql` | Setelah membuat dua akun melalui Dashboard dan mendapat persetujuan untuk kedua UUID, ikuti bagian pengaitan di bawah. Hasil `profiles_linked` menunjukkan satu ADMIN dan satu STUDENT. | Berhenti jika UUID tidak ditemukan, ada profil di luar pasangan yang disetujui, identitas bentrok, santri tidak memenuhi syarat, atau peran SQL tidak dapat mengambil kunci baris pada Auth. Pertahankan profil yang sudah ada. |
@@ -46,7 +57,7 @@ Gunakan shell tanpa tracing. Simpan log secara privat. Jika akses Session Pooler
 
 ## 4. Ledger migrasi dan rekonsiliasi
 
-Paket ini memakai ledger yang dibaca oleh `backend.app.db.migrate()` yaitu `piketopt_meta.migrations(name)`. `01` memakai advisory lock `60510001`, menjalankan definisi asli, memvalidasi katalog serta grants, lalu merekam nama file dalam transaksi yang sama. `supabase_migrations.schema_migrations` tetap menjadi urusan CLI untuk migrasi lain. Untuk migrasi ini, jalankan langkah Dashboard tersebut sekali dan simpan satu sumber kebenaran di ledger aplikasi. Jangan menjalankan `supabase db push` yang memuat migrasi ini setelah instalasi Dashboard.
+Paket ini memakai ledger yang dibaca oleh `backend.app.db.migrate()` yaitu `piketopt_meta.migrations(name)`. `01` memakai advisory lock `60510001`, menjalankan definisi asli, mencabut ACL non-pemilik pada objek PiketOpt yang baru dibuat, memvalidasi katalog serta akses efektif, lalu merekam nama file dalam transaksi yang sama. `supabase_migrations.schema_migrations` tetap menjadi urusan CLI untuk migrasi lain. Untuk migrasi ini, jalankan langkah Dashboard tersebut sekali dan simpan satu sumber kebenaran di ledger aplikasi. Jangan menjalankan `supabase db push` yang memuat migrasi ini setelah instalasi Dashboard.
 
 Jika `00` menemukan schema atau ledger PiketOpt, lakukan rekonsiliasi sebagai perubahan terpisah dan disetujui:
 

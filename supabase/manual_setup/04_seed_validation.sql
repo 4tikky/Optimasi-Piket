@@ -2,7 +2,8 @@ BEGIN READ ONLY;
 SET LOCAL search_path = pg_catalog;
 SET LOCAL timezone = 'UTC';
 SET LOCAL datestyle = 'ISO, YMD';
-SELECT check_name, CASE WHEN actual=expected THEN 'PASS' ELSE 'STOP' END AS status, actual, expected
+SELECT check_name,
+    CASE WHEN actual=expected THEN 'PASS' ELSE 'STOP' END AS status, actual, expected
 FROM (
 SELECT 'complexes' AS check_name, (SELECT count(*) FROM piketopt.complexes)::text AS actual, '5' AS expected
 UNION ALL

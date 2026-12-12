@@ -10,6 +10,9 @@ from psycopg.types.json import Jsonb
 
 from backend.app.db import ROOT, Database, migrate
 from scripts.import_demo_data import seed
+from scripts.manual_supabase_schema import (
+    CATALOG, CONFIGURE_CATALOG, DEFAULT_ACL_INFO, SCOPED_REVOKE, SECURITY_DETAILS,
+)
 
 DEST = ROOT / "supabase/manual_setup"
 FILE = "202612120001_backend.sql"
@@ -19,8 +22,8 @@ SEED_TABLES = (
     "commitments", "weeks", "availability", "regular_demand", "roan_participants",
     "weekly_tasks", "merges", "execution_events",
 )
-# Catalog identities and definitions, with a fixed search_path for deparsing.
-CATALOG = """WITH rel AS (
+# Frozen v1 query for reproducing the original Dashboard assertion.
+LEGACY_CATALOG = """WITH rel AS (
     SELECT c.* FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
     WHERE n.nspname = 'piketopt' AND c.relkind IN ('r', 'p', 'S', 'v', 'm', 'f')
 )
@@ -50,7 +53,7 @@ WHERE n.nspname='piketopt' AND p.prokind IN ('f','p')
 UNION ALL
 SELECT 'policy', r.relname || '.' || p.polname, '' FROM rel r JOIN pg_policy p ON p.polrelid=r.oid"""
 
-GRANTS = """SELECT count(*) FROM (
+LEGACY_GRANTS = """SELECT count(*) FROM (
     SELECT n.oid
     FROM pg_namespace n
     WHERE n.nspname IN ('piketopt','piketopt_meta') AND (
@@ -125,25 +128,54 @@ def literal(value, conn):
     return sql.Literal(value).as_string(conn)
 
 
-def catalog_checks(conn):
-    expected = sorted(conn.execute(CATALOG).fetchall())
+def catalog_manifest(conn, catalog):
+    expected = sorted(conn.execute(catalog).fetchall())
     values = ",\n".join("    (" + ", ".join(literal(v, conn) for v in row) + ")" for row in expected)
     return f"""WITH expected(kind,name,definition) AS (VALUES
 {values}
 ), actual AS (
-{CATALOG}
-), differences AS (
-    (SELECT * FROM expected EXCEPT ALL SELECT * FROM actual)
+{catalog}
+)"""
+
+
+CATALOG_DETAILS = """SELECT coalesce(e.kind,a.kind) AS kind,coalesce(e.name,a.name) AS name,
+       e.definition AS expected,a.definition AS actual
+FROM expected e FULL JOIN actual a USING (kind,name)
+WHERE e.definition IS DISTINCT FROM a.definition"""
+
+
+CATALOG_DIFFS = """(SELECT * FROM expected EXCEPT ALL SELECT * FROM actual)
     UNION ALL
-    (SELECT * FROM actual EXCEPT ALL SELECT * FROM expected)
-)
-SELECT 'catalog_' || kinds.kind AS check_name, count(d.kind)::text AS actual, '0' AS expected
+    (SELECT * FROM actual EXCEPT ALL SELECT * FROM expected)"""
+
+
+CATALOG_SUMMARY = """SELECT 'catalog_' || kinds.kind AS check_name, count(d.kind)::text AS actual, '0' AS expected
 FROM (SELECT DISTINCT kind FROM expected UNION SELECT kind FROM actual) kinds
 LEFT JOIN differences d ON d.kind=kinds.kind GROUP BY kinds.kind
 UNION ALL SELECT 'application_tables',count(*)::text,'23' FROM actual
     WHERE kind='relation' AND definition LIKE 'r:%'
 UNION ALL SELECT 'user_triggers',count(*)::text,'5' FROM actual WHERE kind='trigger'
-UNION ALL SELECT 'private_grant_violations',({GRANTS})::text,'0'"""
+UNION ALL SELECT 'private_grant_violations',(SELECT count(*) FROM security_issues)::text,'0'"""
+
+
+# The same ACL predicates as v1, retaining the identities that the old count hid.
+LEGACY_ACL_DETAILS = (
+    LEGACY_GRANTS.removeprefix("SELECT count(*) FROM (").removesuffix(") AS exposed")
+    .replace("SELECT n.oid", "SELECT 'schema' AS kind,n.nspname::text AS name")
+    .replace("SELECT c.oid", "SELECT 'relation',format('%I.%I',n.nspname,c.relname)")
+)
+
+
+def catalog_context(manifest, security):
+    return f"""{manifest},
+differences AS ({CATALOG_DIFFS}),
+security_issues AS ({security})"""
+
+
+INSTALLER_OWNER = """SELECT 'installer_schema_owner' AS kind,nspname::text AS name,
+       current_user::text AS expected,pg_get_userbyid(nspowner)::text AS actual
+FROM pg_namespace WHERE nspname IN ('piketopt','piketopt_meta')
+AND pg_get_userbyid(nspowner)<>current_user"""
 
 
 def write(name, content):
@@ -151,11 +183,13 @@ def write(name, content):
 
 
 def validation(checks, *, check_ledger=False):
-    return f"""BEGIN READ ONLY;
-SET LOCAL search_path = pg_catalog;
+    settings = CONFIGURE_CATALOG if check_ledger else """SET LOCAL search_path = pg_catalog;
 SET LOCAL timezone = 'UTC';
 SET LOCAL datestyle = 'ISO, YMD';
-{LEDGER_PROBE if check_ledger else ''}SELECT check_name, CASE WHEN actual=expected THEN 'PASS' ELSE 'STOP' END AS status, actual, expected
+"""
+    return f"""BEGIN READ ONLY;
+{settings}{LEDGER_PROBE if check_ledger else ''}SELECT check_name,
+    CASE WHEN actual=expected THEN 'PASS' ELSE 'STOP' END AS status, actual, expected
 FROM (
 {checks}
 ) checks ORDER BY check_name;
@@ -165,10 +199,12 @@ COMMIT;
 
 def schema_package(conn):
     canonical = (ROOT / "supabase/migrations" / FILE).read_text()
-    check = catalog_checks(conn)
-    write("01_schema_migration.sql", f"""-- Generated from supabase/migrations/{FILE}; run the entire file.
-BEGIN;
-SELECT pg_catalog.pg_advisory_xact_lock(60510001);
+    manifest = catalog_manifest(conn, CATALOG)
+    legacy = catalog_manifest(conn, LEGACY_CATALOG)
+    current_context = catalog_context(manifest, SECURITY_DETAILS)
+    legacy_context = catalog_context(legacy, LEGACY_ACL_DETAILS)
+    check = f"{current_context}\n{CATALOG_SUMMARY}"
+    guard = f"""SELECT pg_catalog.pg_advisory_xact_lock(60510001);
 SET LOCAL search_path = pg_catalog;
 {LEDGER_PROBE}DO $guard$
 BEGIN
@@ -177,32 +213,119 @@ BEGIN
         RAISE EXCEPTION 'STOP: existing PiketOpt schema or conflicting/unrecognized migration ledger';
     END IF;
 END $guard$;
-
--- BEGIN CANONICAL MIGRATION
+"""
+    canonical_block = f"""-- BEGIN CANONICAL MIGRATION
 {canonical}-- END CANONICAL MIGRATION
-
-SET LOCAL search_path = pg_catalog;
+"""
+    metadata_ddl = """CREATE SCHEMA piketopt_meta;
+REVOKE ALL ON SCHEMA piketopt_meta FROM PUBLIC;
+CREATE TABLE piketopt_meta.migrations (name text PRIMARY KEY);
+"""
+    create = CONFIGURE_CATALOG + "SET LOCAL default_table_access_method = heap;\n"
+    errors = f"""{current_context}
+SELECT check_name AS kind,'' AS name,expected,actual
+FROM ({CATALOG_SUMMARY}) summary WHERE actual IS DISTINCT FROM expected
+UNION ALL
+{CATALOG_DETAILS}
+UNION ALL
+SELECT * FROM security_issues
+UNION ALL
+{INSTALLER_OWNER}"""
+    v2_rehearsal = f"""{current_context}
+SELECT 'v2',CASE WHEN actual=expected THEN 'PASS' ELSE 'STOP' END,check_name,'',expected,actual
+FROM ({CATALOG_SUMMARY}) summary
+UNION ALL
+SELECT 'v2_detail','STOP',kind,name,expected,actual FROM (
+    {CATALOG_DETAILS}
+    UNION ALL SELECT * FROM security_issues
+    UNION ALL {INSTALLER_OWNER}
+) details"""
+    write("01_schema_migration.sql", f"""-- Phase 6.3A v2.0.0. Run the entire file.
+BEGIN;
+{guard}
+{create}
+{canonical_block}
+{create}
+{metadata_ddl}
+{SCOPED_REVOKE}
 DO $validate$
+DECLARE failures jsonb;
 BEGIN
-    IF EXISTS (SELECT 1 FROM (
-{check}
-    ) checks WHERE actual IS DISTINCT FROM expected) THEN
-        RAISE EXCEPTION 'STOP: schema or private grants differ from the canonical migration';
+    SELECT jsonb_agg(to_jsonb(problem)) INTO failures FROM (
+        SELECT * FROM (
+{errors}
+        ) details ORDER BY kind,name LIMIT 12
+    ) problem;
+    IF failures IS NOT NULL THEN
+        RAISE EXCEPTION 'STOP: schema or private grants differ from the canonical migration'
+            USING DETAIL=failures::text,
+                  HINT='Run 00b_schema_diagnostics.sql in full on the clean project to inspect all differences.';
     END IF;
 END $validate$;
 
-CREATE SCHEMA piketopt_meta;
-REVOKE ALL ON SCHEMA piketopt_meta FROM PUBLIC;
-CREATE TABLE piketopt_meta.migrations (name text PRIMARY KEY);
-DO $validate_meta$
-BEGIN
-    IF ({GRANTS}) <> 0 THEN
-        RAISE EXCEPTION 'STOP: unexpected client grants in PiketOpt schemas';
-    END IF;
-END $validate_meta$;
 INSERT INTO piketopt_meta.migrations (name) VALUES ('{FILE}');
 SELECT 'schema_installed' AS result, '{FILE}' AS application_migration;
 COMMIT;
+""")
+    write("00b_schema_diagnostics.sql", f"""-- Phase 6.3A v2.0.0. Execute the whole file; it never commits.
+-- Replays the v1 assertion, then rehearses v2 in the same rollback-only transaction.
+BEGIN;
+{guard}
+CREATE TEMP TABLE piketopt_schema_diagnostics (
+    stage text, status text, check_name text, object_name text, expected text, actual text
+) ON COMMIT DROP;
+INSERT INTO pg_temp.piketopt_schema_diagnostics
+SELECT 'context','INFO',key,'','informational',value FROM (VALUES
+    ('server_version',current_setting('server_version')),
+    ('role',current_user::text),
+    ('quote_all_identifiers',current_setting('quote_all_identifiers')),
+    ('standard_conforming_strings',current_setting('standard_conforming_strings')),
+    ('default_table_access_method',current_setting('default_table_access_method'))
+) AS context(key,value);
+
+DO $legacy_replay$
+DECLARE report jsonb;
+BEGIN
+    BEGIN
+EXECUTE $canonical$
+{canonical_block}
+$canonical$;
+PERFORM set_config('search_path','pg_catalog',true);
+INSERT INTO pg_temp.piketopt_schema_diagnostics
+{legacy_context}
+SELECT 'v1',CASE WHEN actual=expected THEN 'PASS' ELSE 'STOP' END,check_name,'',expected,actual
+FROM ({CATALOG_SUMMARY}) summary
+UNION ALL
+SELECT 'v1_detail','STOP',kind,name,expected,actual FROM ({CATALOG_DETAILS}) details
+UNION ALL
+SELECT 'v1_detail','STOP','legacy_' || kind || '_acl',name,'no PUBLIC or client grant',
+       'legacy ACL predicate matched; see before_acl' FROM security_issues;
+INSERT INTO pg_temp.piketopt_schema_diagnostics
+SELECT 'before_acl','INFO',kind,name,expected,actual FROM ({SECURITY_DETAILS}) details;
+INSERT INTO pg_temp.piketopt_schema_diagnostics
+SELECT 'context','INFO',kind,name,expected,actual FROM ({DEFAULT_ACL_INFO}) details;
+
+    SELECT jsonb_agg(to_jsonb(row)) INTO report
+        FROM pg_temp.piketopt_schema_diagnostics row WHERE stage<>'context' OR check_name NOT IN
+            ('server_version','role','quote_all_identifiers','standard_conforming_strings','default_table_access_method');
+    RAISE SQLSTATE 'P6301';
+    EXCEPTION WHEN SQLSTATE 'P6301' THEN
+        -- PL/pgSQL variables survive rollback of the inner DDL and temporary inserts.
+        INSERT INTO pg_temp.piketopt_schema_diagnostics
+        SELECT * FROM jsonb_populate_recordset(NULL::pg_temp.piketopt_schema_diagnostics,report);
+    END;
+END $legacy_replay$;
+
+{create}
+{canonical_block}
+{create}
+{metadata_ddl}
+{SCOPED_REVOKE}
+INSERT INTO pg_temp.piketopt_schema_diagnostics
+{v2_rehearsal};
+SELECT * FROM pg_temp.piketopt_schema_diagnostics
+ORDER BY stage,status,check_name,object_name,actual;
+ROLLBACK;
 """)
     return f"""({check})
 UNION ALL SELECT 'application_ledger',{LEDGER_STATUS},'ok'
@@ -356,9 +479,7 @@ def main():
         with Database(dsn).transaction() as conn:
             seed(conn)
         with psycopg.connect(dsn) as conn:
-            conn.execute("SET LOCAL search_path=pg_catalog")
-            conn.execute("SET LOCAL timezone='UTC'")
-            conn.execute("SET LOCAL datestyle='ISO, YMD'")
+            conn.execute(CONFIGURE_CATALOG)
             schema = schema_package(conn)
             data = seed_package(conn)
     write("02_schema_validation.sql", validation(schema, check_ledger=True))
