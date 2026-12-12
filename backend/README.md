@@ -49,3 +49,7 @@ python -m pytest -q backend/tests
 ```
 
 Sumber pengaturan ada di [arsitektur](../docs/phase6_1_backend_architecture.md), [API](../docs/api_contract.md), [skema](../docs/database_schema.md), [otorisasi](../docs/auth_and_authorization.md), dan [persiapan deployment](../docs/deployment_preparation.md).
+
+## Pemeriksaan proyek hosted
+
+Gunakan `.env.hosted.example` untuk konfigurasi template proyek `lfgwrosendlnlqpznypr`. Jalankan `python -m scripts.inspect_hosted_supabase` setelah menyiapkan DSN privat ber-TLS. Gunakan FastAPI langsung di host untuk konfigurasi ini. Profil Compose API di atas memakai PostgreSQL lokal service `db`. Setelah akun demo disetujui, tersedia, dan ditautkan, gunakan `python -m scripts.verify_hosted_auth` terhadap API loopback. [Runbook hosted](../docs/hosted_supabase_runbook.md)

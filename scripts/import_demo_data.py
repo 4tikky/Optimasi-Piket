@@ -9,6 +9,7 @@ from backend.app.db import Database, document, migrate
 from piketopt.data_loader import load_dataset
 from piketopt.history import CONFIRMED, Ledger
 from piketopt.rescheduling.models import WIB
+from scripts.inspect_hosted_supabase import ORIGIN, hosted_dsn, is_supabase_database
 
 
 def insert(db, table, columns, rows):
@@ -205,11 +206,29 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--reset-demo", action="store_true")
+    parser.add_argument(
+        "--hosted-project", help="Referensi proyek yang telah disetujui untuk impor sintetis."
+    )
     args = parser.parse_args()
     if args.dry_run:
         print(seed(None, dry_run=True))
         return
-    dsn = os.environ["DATABASE_URL"]
+    dsn = os.getenv("DATABASE_URL")
+    if not dsn:
+        parser.error("Atur DATABASE_URL secara privat sebelum impor.")
+    if args.hosted_project:
+        if args.reset_demo or os.getenv("SUPABASE_URL", "").rstrip("/") != ORIGIN:
+            parser.error("Impor hosted memerlukan origin proyek yang disetujui dan tanpa reset.")
+        try:
+            dsn = hosted_dsn(dsn, args.hosted_project)
+        except ValueError as exc:
+            parser.error(str(exc))
+    else:
+        try:
+            if is_supabase_database(dsn):
+                parser.error("Impor Supabase hosted memerlukan --hosted-project dan migrasi terpisah.")
+        except ValueError as exc:
+            parser.error(str(exc))
     endpoint = urlsplit(dsn)
     if args.reset_demo and (
         os.getenv("APP_ENV") != "local"
@@ -217,7 +236,8 @@ def main():
         or endpoint.path != "/piketopt_demo"
     ):
         parser.error("--reset-demo hanya untuk basis lokal bernama piketopt_demo dengan APP_ENV=local")
-    migrate(dsn)
+    if not args.hosted_project:
+        migrate(dsn)
     with Database(dsn).transaction() as db:
         print(seed(db, reset=args.reset_demo))
 

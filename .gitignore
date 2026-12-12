@@ -4,3 +4,9 @@
 __pycache__/
 .pytest_cache/
 .venv/
+!.env.hosted.example
+*.pgpass
+.pgpass
+.supabase/
+supabase/.temp/
+.auth-artifacts/
