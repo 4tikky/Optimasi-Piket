@@ -113,3 +113,30 @@ def test_render_production_requires_verified_session_pooler(monkeypatch):
         monkeypatch.setenv("DATABASE_URL", unsafe)
         with pytest.raises(ValueError):
             Settings.from_env()
+
+
+def test_railway_auth_check_accepts_only_https_railway_origin():
+    assert api_origin("https://piketopt-fixture.up.railway.app/") == "https://piketopt-fixture.up.railway.app"
+    for value in (
+        "http://piketopt-fixture.up.railway.app",
+        "https://piketopt-fixture.up.railway.app.invalid",
+        "https://account@piketopt-fixture.up.railway.app",
+    ):
+        with pytest.raises(ValueError):
+            api_origin(value)
+
+
+def test_railway_production_requires_verified_session_pooler(monkeypatch):
+    from backend.app.config import Settings
+    from scripts.inspect_hosted_supabase import ORIGIN
+
+    monkeypatch.delenv("RENDER", raising=False)
+    monkeypatch.setenv("RAILWAY_ENVIRONMENT_ID", "fixture")
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("SUPABASE_URL", ORIGIN)
+    monkeypatch.setenv("DATABASE_URL", POOLER)
+    assert conninfo_to_dict(Settings.from_env().dsn)["sslrootcert"] == "system"
+    for unsafe in (POOLER.replace("5432", "6543"), POOLER.replace("verify-full", "require"), DIRECT):
+        monkeypatch.setenv("DATABASE_URL", unsafe)
+        with pytest.raises(ValueError):
+            Settings.from_env()

@@ -29,14 +29,16 @@ class Settings:
         dsn = os.environ["DATABASE_URL"]
         supabase_url = os.environ["SUPABASE_URL"]
         environment = os.getenv("APP_ENV", "production")
-        if os.getenv("RENDER") == "true":
+        render = os.getenv("RENDER") == "true"
+        railway = bool(os.getenv("RAILWAY_ENVIRONMENT_ID"))
+        if render or railway:
             from scripts.inspect_hosted_supabase import ORIGIN, POOLER_HOST, PROJECT, connection_options, hosted_dsn
 
             if environment != "production" or supabase_url.rstrip("/") != ORIGIN:
-                raise ValueError("Render requires production settings for the approved Supabase project")
+                raise ValueError("Hosted deployment requires production settings for the approved Supabase project")
             dsn = hosted_dsn(dsn, PROJECT)
             if not POOLER_HOST.fullmatch(connection_options(dsn)["host"]):
-                raise ValueError("Render requires the approved Supabase Session Pooler")
+                raise ValueError("Hosted deployment requires the approved Supabase Session Pooler")
         return cls(
             dsn,
             supabase_url,

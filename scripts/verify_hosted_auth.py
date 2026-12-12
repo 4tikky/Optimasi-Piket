@@ -48,16 +48,16 @@ def required(name):
 def api_origin(value):
     parsed = urlsplit(value)
     local = parsed.scheme in {"http", "https"} and parsed.hostname in {"127.0.0.1", "localhost", "::1"}
-    render = parsed.scheme == "https" and (parsed.hostname or "").endswith(".onrender.com")
+    hosted = parsed.scheme == "https" and (parsed.hostname or "").endswith((".onrender.com", ".up.railway.app"))
     if (
-        not (local or render)
+        not (local or hosted)
         or parsed.username
         or parsed.password
         or parsed.path.strip("/")
         or parsed.query
         or parsed.fragment
     ):
-        raise VerificationError("PIKETOPT_API_URL harus berupa origin loopback atau HTTPS Render yang disetujui.")
+        raise VerificationError("PIKETOPT_API_URL harus berupa origin loopback atau HTTPS Render atau Railway yang disetujui.")
     return value.rstrip("/")
 
 
