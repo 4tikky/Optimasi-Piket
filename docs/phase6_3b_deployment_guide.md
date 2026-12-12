@@ -1,6 +1,6 @@
 # Phase 6.3B · Deployment PiketOpt ke Railway, Render, dan Vercel
 
-Setup database manual pada proyek Supabase `lfgwrosendlnlqpznypr` lulus 72 dari 72 pemeriksaan SQL menurut validasi pengguna. Tahap ini menyiapkan publikasi FastAPI dan frontend untuk demo akademik. Publikasi layanan membutuhkan persetujuan eksplisit pemilik. Branch deployment yang disiapkan adalah `phase-6.3b`.
+Setup manual proyek Supabase `lfgwrosendlnlqpznypr` lulus 72 dari 72 pemeriksaan SQL menurut validasi pengguna. Frontend produksi berjalan di Vercel Hobby dan backend berjalan di Railway Free dari branch `phase-6.3b`. Langkah di bawah menjadi referensi pemeliharaan dan redeployment yang disetujui. [Frontend produksi](https://piketopt.vercel.app/) · [API Railway](https://optimasi-piket-production.up.railway.app)
 
 [Handoff verifikasi](phase6_3b_deployment_handoff.md) · [Laporan setup database](../results/phase6_3a/sql_package_validation.md)
 
@@ -13,7 +13,7 @@ Log build pengguna menunjukkan validator Railway menolak `RUN --mount=type=secre
 3. Pertahankan target **1 vCPU / 512 MB** dan health check `/health`. Biarkan **Start Command** memakai `CMD` image, yaitu `python -m scripts.run_backend`. Aplikasi mendengarkan pada `0.0.0.0:${PORT}` dengan satu worker. Pakai `PORT` dari Railway. Jika `PORT` sudah diatur eksplisit, cocokkan target port domain dan health check dengan nilai yang sama.
 4. Pertahankan domain `https://optimasi-piket-production.up.railway.app` pada layanan yang sama. Jika auto-deploy GitHub aktif, push ke branch terhubung dapat memicu build dengan variabel layanan saat itu. Setelah perubahan Dockerfile path disimpan, pastikan deployment memilih commit hotfix.
 5. Pada domain tersebut, periksa `/health` → 200, `/ready` → 200, `/openapi.json` → 200, dan `/api/v1/me` tanpa token → 401. `/ready` membaca PostgreSQL. Jika hasilnya berbeda, tinjau jaringan, TLS, autentikasi, dan izin database dari host Railway. Build dan startup tidak memasang ulang skema, mengimpor seed, atau membuat akun.
-6. Jika frontend Vercel memakai layanan Railway, arahkan `VITE_API_BASE_URL` ke domain Railway tersebut. Pertahankan `CORS_ORIGINS` pada origin Vercel yang disetujui. Verifikasi CORS dan login kedua akun demo setelah endpoint sehat. [Pemeriksaan Auth dan CORS](#vercel-vite)
+6. Jika frontend Vercel memakai layanan Railway, arahkan `VITE_API_BASE_URL` ke domain Railway tersebut. Pertahankan `CORS_ORIGINS` pada origin produksi `https://piketopt.vercel.app`. Verifikasi CORS dan login kedua akun demo setelah endpoint sehat. [Pemeriksaan Auth dan CORS](#vercel-vite)
 
 ### Pasang CA resmi Supabase di Railway
 
@@ -50,7 +50,7 @@ Saat `/health` memberi 200 tetapi `/ready` memberi `503 DATABASE_UNAVAILABLE`, p
 
 Batas koneksi tetap **5 detik** dan `statement_timeout` tetap **20 detik**. Keduanya mengukur tahap yang berbeda. Pesan driver yang berbeda versi atau bahasa dapat jatuh ke kategori umum. Jangan pindah ke Transaction Pooler untuk menguji hipotesis ini. [Log deployment Railway](https://docs.railway.com/observability/logs)
 
-## Render Web Service
+## Render Web Service · Alternatif
 
 1. Setelah publikasi dan branch disetujui, publikasikan branch tersebut ke GitHub melalui proses review. Di Render pilih **New → Web Service**, hubungkan GitHub, dan pilih `4tikky/Optimasi-Piket` serta branch `phase-6.3b`. Gunakan repositori root. Jika nama layanan usulan `piketopt-api` sudah dipakai, pilih nama yang disetujui dan pakai alamat yang benar-benar diterbitkan oleh dashboard.
 2. Pilih runtime **Docker**, instance **Free**, context `.`, Dockerfile `./backend/Dockerfile.render`, dan nonaktifkan auto-deploy untuk demo. Konfigurasi ekuivalen ada di [render.yaml](../render.yaml). Gunakan satu cara pembuatan layanan, lewat Web Service manual atau Blueprint. Periksa tinjauan sumber daya sebelum menyimpan Blueprint.

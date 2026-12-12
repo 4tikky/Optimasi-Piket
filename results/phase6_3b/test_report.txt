@@ -36,3 +36,13 @@ Auth
   Kata sandi salah 400, penolakan dashboard ADMIN untuk STUDENT 403,
   detail santri lain 404, dan permintaan mutasi admin dengan body kosong 403.
   Tidak ada sesi Supabase hosted yang dibuat pada tahap persiapan ini.
+
+Finalisasi deployment hosted
+  Python 153 lulus dalam 69,60 detik pada database pengujian lokal sekali pakai.
+  Fixture PostgreSQL TLS dijalankan. TypeScript, 9 tes frontend, dan build Vite lulus.
+  HTTP publik independen: /health, /ready, /docs, dan /openapi.json memberi 200.
+  /api/v1/me tanpa token memberi 401 AUTH_REQUIRED.
+  Enam rute frontend menyajikan SPA; origin produksi lolos preflight CORS.
+  Origin pembanding mendapat HTTP 400 tanpa Access-Control-Allow-Origin.
+  Login hosted kedua peran dilaporkan pengguna. Data dashboard operasional
+  pengurus, refresh sesi, logout, dan otorisasi hosted rinci tetap Phase 6.3C.
