@@ -1,0 +1,99 @@
+........................................................................ [ 85%]
+............                                                             [100%]
+=============================== warnings summary ===============================
+../../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+backend/tests/test_persisted_api.py::test_end_to_end_persisted
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/pydantic/_internal/_generate_schema.py:2274: UnsupportedFieldAttributeWarning: The 'alias' attribute with value 'body' was provided to the `Field()` function, which has no effect in the context it was used. 'alias' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/test_dataset.py::DatasetTest::test_all_expected_feasibility_results
+PASSED tests/test_dataset.py::DatasetTest::test_approved_leave_cannot_become_unexcused_absence
+PASSED tests/test_dataset.py::DatasetTest::test_approved_leave_does_not_trigger_ndalem_priority
+PASSED tests/test_dataset.py::DatasetTest::test_assignment_to_inactive_task_fails
+PASSED tests/test_dataset.py::DatasetTest::test_cold_start_has_no_history_and_two_feasible_weeks
+PASSED tests/test_dataset.py::DatasetTest::test_cross_slot_requires_explicit_permission
+PASSED tests/test_dataset.py::DatasetTest::test_deadline_inclusive_then_late_fails
+PASSED tests/test_dataset.py::DatasetTest::test_distribution_and_commitment_limits
+PASSED tests/test_dataset.py::DatasetTest::test_duplicate_actual_credit_is_rejected
+PASSED tests/test_dataset.py::DatasetTest::test_duplicate_approved_commitment_is_rejected
+PASSED tests/test_dataset.py::DatasetTest::test_dynamic_cases_preserve_unaffected_assignments
+PASSED tests/test_dataset.py::DatasetTest::test_effective_revision_keeps_previous_week
+PASSED tests/test_dataset.py::DatasetTest::test_explicit_infeasible_check_has_distinct_exit_code
+PASSED tests/test_dataset.py::DatasetTest::test_generation_reproduces_bytes_with_different_hash_seed
+PASSED tests/test_dataset.py::DatasetTest::test_history_outcomes_and_approved_normal_demand_change
+PASSED tests/test_dataset.py::DatasetTest::test_holiday_cannot_silently_relax_commitments
+PASSED tests/test_dataset.py::DatasetTest::test_ineligible_regular_group_is_rejected
+PASSED tests/test_dataset.py::DatasetTest::test_late_edit_to_completed_assignment_fails
+PASSED tests/test_dataset.py::DatasetTest::test_only_actual_replacement_gets_workload_credit
+PASSED tests/test_dataset.py::DatasetTest::test_roan_costs_are_preferences_and_common_areas_are_open
+PASSED tests/test_dataset.py::DatasetTest::test_roan_leaves_and_approved_merge_capacities
+PASSED tests/test_dataset.py::DatasetTest::test_roan_unapproved_catalogue_change_fails
+PASSED tests/test_dataset.py::DatasetTest::test_same_slot_and_not_yet_worked_are_preferred
+PASSED tests/test_dataset.py::DatasetTest::test_transition_resets_fairness_and_holiday_needs_are_approved
+PASSED tests/test_ga_engine.py::test_load_dynamic_lengths[a_cold_start-1-48-98]
+PASSED tests/test_ga_engine.py::test_load_dynamic_lengths[b_with_history-5-46-98]
+PASSED tests/test_ga_engine.py::test_load_dynamic_lengths[c_reguler_ringan-1-48-98]
+PASSED tests/test_ga_engine.py::test_load_dynamic_lengths[c_reguler_disetujui-1-48-98]
+PASSED tests/test_ga_engine.py::test_load_dynamic_lengths[c_roan_3-1-48-95]
+PASSED tests/test_ga_engine.py::test_load_dynamic_lengths[c_roan_10-1-48-88]
+PASSED tests/test_ga_engine.py::test_load_dynamic_lengths[d_transisi_libur-2-8-88]
+PASSED tests/test_ga_engine.py::test_archives_infeasibility_and_missing_data
+PASSED tests/test_ga_engine.py::test_roundtrips_and_sparse_mapping
+PASSED tests/test_ga_engine.py::test_regular_constraints_and_holiday
+PASSED tests/test_ga_engine.py::test_cross_slot_requires_position_specific_approval
+PASSED tests/test_ga_engine.py::test_empty_and_malformed_problem
+PASSED tests/test_ga_engine.py::test_manual_regular_variance_group_weighting_and_repetition
+PASSED tests/test_ga_engine.py::test_manual_roan_components_and_renormalization
+PASSED tests/test_ga_engine.py::test_exact_regular_and_ga_vs_exhaustive
+PASSED tests/test_ga_engine.py::test_exact_roan_and_ga_vs_exhaustive
+PASSED tests/test_ga_engine.py::test_operators_and_tournament
+PASSED tests/test_ga_engine.py::test_elitism_reproducibility_and_search_failure
+PASSED tests/test_ga_engine.py::test_actual_replacements_leave_pending_and_timing
+PASSED tests/test_ga_engine.py::test_prehistory_drops_reference_current_future_and_other_semesters
+PASSED tests/test_ga_engine.py::test_pipeline_ablation_and_multiweek_ledger
+PASSED tests/test_phase4.py::test_operator_capacities_and_affinity
+PASSED tests/test_phase4.py::test_balanced_cycle_toy_and_multiswap
+PASSED tests/test_phase4.py::test_eligibility_is_preserved_or_repaired
+PASSED tests/test_phase4.py::test_mixed_initialization_and_adaptive_mutation
+PASSED tests/test_phase4.py::test_unchanged_original_reproducibility_and_count
+PASSED tests/test_phase4.py::test_resume_reuses_identical_method_and_preserves_deterministic_n
+PASSED tests/test_phase4.py::test_stage_freezes_with_development_seeds_only
+PASSED tests/test_phase4.py::test_metric_values_gaps_and_multiple_testing
+PASSED tests/test_phase4.py::test_ablation_common_context_and_multiweek_separate_histories
+PASSED tests/test_phase4.py::test_infeasible_context_and_hungarian_equivalence
+PASSED tests/test_rescheduling.py::test_inclusive_deadline_and_offset[-1-False]
+PASSED tests/test_rescheduling.py::test_inclusive_deadline_and_offset[0-False]
+PASSED tests/test_rescheduling.py::test_inclusive_deadline_and_offset[1-True]
+PASSED tests/test_rescheduling.py::test_ownership_duplicate_and_timezone
+PASSED tests/test_rescheduling.py::test_admin_decisions_and_cancellation
+PASSED tests/test_rescheduling.py::test_late_approval_requires_manual_handling_and_never_auto_miss
+PASSED tests/test_rescheduling.py::test_completed_and_executing_positions_protected
+PASSED tests/test_rescheduling.py::test_local_candidates_audit_reasons_and_fairness_rank
+PASSED tests/test_rescheduling.py::test_actual_completed_weekly_work_penalizes_ranking_without_hard_ban
+PASSED tests/test_rescheduling.py::test_cross_approval_specific_and_binding
+PASSED tests/test_rescheduling.py::test_revision_is_immutable_and_preserves_unaffected
+PASSED tests/test_rescheduling.py::test_stale_broad_and_preview_cancellation
+PASSED tests/test_rescheduling.py::test_worker_permutation_does_not_count_as_disruption
+PASSED tests/test_rescheduling.py::test_overlap_exact_ga_and_exhaustive_equivalence
+PASSED tests/test_rescheduling.py::test_missing_candidates_and_matching_limit
+PASSED tests/test_rescheduling.py::test_roan_prepublish_and_catalog[S9-95]
+PASSED tests/test_rescheduling.py::test_roan_prepublish_and_catalog[S10-88]
+PASSED tests/test_rescheduling.py::test_roan_postpublish_preserves_unaffected_exact_and_ga
+PASSED tests/test_rescheduling.py::test_roan_exact_cost_equivalence_and_capacity_mismatch
+PASSED tests/test_rescheduling.py::test_roan_locked_removed_or_merged_seat_refuses_revision
+PASSED tests/test_rescheduling.py::test_execution_credit_pending_and_roan_bridge
+PASSED tests/test_rescheduling.py::test_unexcused_original_priority_with_authorized_actual_replacement
+PASSED tests/test_rescheduling.py::test_semester_transition_keeps_archives_out_of_counters
+PASSED backend/tests/test_persisted_api.py::test_authentication_and_access
+PASSED backend/tests/test_persisted_api.py::test_jwks_http_issuer_and_key_validation
+PASSED backend/tests/test_persisted_api.py::test_end_to_end_persisted
+PASSED backend/tests/test_persisted_api.py::test_database_integrity_rollback_and_commitment_concurrency
+PASSED backend/tests/test_persisted_api.py::test_week_fencing_late_approval_cross_slot_and_frozen
+PASSED backend/tests/test_persisted_api.py::test_archive_isolation_and_new_student_without_history
+84 passed, 2 warnings in 37.97s
