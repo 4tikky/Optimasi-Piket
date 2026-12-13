@@ -1521,6 +1521,8 @@ export interface components {
        * @default true
        */
       active: boolean
+      /** Reason */
+      reason?: string | null
     }
     /** MergeInput */
     MergeInput: {
@@ -1827,6 +1829,8 @@ export interface components {
       complex_id?: string | null
       /** Active */
       active?: boolean | null
+      /** Reason */
+      reason?: string | null
     }
     /** Target */
     Target: {

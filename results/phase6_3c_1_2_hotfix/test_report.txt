@@ -1,0 +1,33 @@
+PiketOpt — Phase 6.3C.1.2 Hotfix
+Lingkungan pengujian lokal dan disposable
+
+Regresi Python lengkap: 170 lulus dalam 426,14 detik, dengan empat peringatan
+Starlette/Pydantic. Percobaan awal mendapat dua error setup fixture PostgreSQL
+karena kapasitas disk. Pengulangan setelah membersihkan fixture disposable lulus.
+
+Regresi terarah PostgreSQL: 12 lulus (32,63 detik).
+Reproduksi sebelum perbaikan: dua temuan terverifikasi pada fase readiness
+(kapasitas dan perpindahan kompleks) dan dua reproduksi tambahan pada baseline
+(rekonstruksi histori setelah penonaktifan dan revalidasi pada hari Selasa).
+
+PostgreSQL 17.12: instalasi baru, upgrade baseline produksi, dan upgrade skema
+Phase 6.3C.1.1 lulus. Uji rollback DDL, ledger, preflight baca-saja, RLS dan hak
+akses privat lulus. Salinan uji mempertahankan PENDING, pengecualian permintaan
+historis, dan 583 event historis. Pemulihan backup produksi masih tertunda.
+
+Frontend: 9 unit test lulus. TypeScript lulus. Build Vite produksi lulus
+(20,66 detik), dengan peringatan Rollup/Zod yang sudah ada.
+
+Supabase hosted: P6312 dilaporkan oleh operator melalui SQL Editor dengan
+transaksi baca-saja dan isolasi repeatable read. Hasilnya merupakan inventaris
+sebelum migrasi. DSN hosted dilepas saat verifikasi lokal.
+
+Playwright: tujuh skenario berbeda lulus secara kumulatif. Lima skenario lulus
+pada putaran awal. Uji baru konflik lintas kelompok lulus pada pengulangan.
+Satu alur utama mengalami timeout locator pada putaran awal dan timeout tes
+pada pengulangan gabungan. Alur yang sama lulus saat dijalankan terpisah
+(2,9 menit), dengan batas 240 detik dan waktu tunggu assertion 15 detik melalui
+konfigurasi lokal sementara. Konfigurasi Playwright repositori tidak diubah.
+
+Integritas rilis: pemeriksaan diff dan Gitleaks untuk perubahan yang akan
+dipublikasikan lulus. Skema hosted dan data produksi tidak diubah.

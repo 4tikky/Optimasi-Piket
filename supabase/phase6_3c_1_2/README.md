@@ -6,8 +6,10 @@ Salin seluruh [01_preflight_sql_editor.sql](01_preflight_sql_editor.sql) ke Supa
 
 ## 02 · Setelah perbaikan dan persetujuan
 
-Jalankan migrasi yang disetujui dengan runner resmi `backend.app.db.migrate`. Runner mengambil advisory lock dan mencatat ledger dalam transaksi yang sama setelah setiap SQL berhasil. File SQL forward tersedia di [migrations](../migrations/). Jangan menempelkan ketiga file forward secara terpisah ke SQL Editor atau menulis ledger dengan tangan. Fencing, backup dan urutan rilis ada di [checklist operator](../../docs/phase6_3c_1_2_operator_checklist.md).
+Jalankan migrasi yang disetujui dengan runner resmi `backend.app.db.migrate`. Runner mengambil advisory lock dan mencatat ledger dalam transaksi yang sama setelah setiap SQL berhasil. File SQL forward tersedia di [migrations](../migrations/). Jangan menempelkan file forward secara terpisah ke SQL Editor atau menulis ledger dengan tangan. Fencing, backup dan urutan rilis ada di [checklist operator](../../docs/phase6_3c_1_2_operator_checklist.md).
 
 ## 03 · Setelah migrasi yang disetujui
 
 Baca [validate.sql](../phase6_3c_1_1/validate.sql), lalu ulangi inventaris 01 dan bandingkan terhadap sebelum migrasi. Gunakan kriteria pass dan stop di checklist. Pada fase ini hanya langkah 01 yang boleh dijalankan terhadap hosted.
+
+Untuk rilis hotfix, verifikasi ledger sampai `202612130004_temporal_integrity.sql` dan ikuti handoff rilis.

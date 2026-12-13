@@ -115,7 +115,10 @@ export function Master() {
     if (tab === 'santri') {
       body.active = form.has('active')
       body.display_name = String(form.get('display_name') ?? '').trim() || null
-      if (edit) delete body.id
+      if (edit) {
+        delete body.id
+        body.reason = String(form.get('reason') ?? '').trim() || null
+      }
     } else
       for (const field of fields[tab])
         if (field.type === 'number') body[field.key] = Number(body[field.key])
@@ -284,6 +287,9 @@ export function Master() {
                     <input type="checkbox" name="active" defaultChecked={edit?.active ?? true} /> Santri
                     aktif
                   </label>
+                  {edit && <Field label="Alasan perubahan status aktif">
+                    <input name="reason" maxLength={500} />
+                  </Field>}
                 </>
               ) : (
                 fields[tab].map((f) => (
@@ -335,7 +341,8 @@ export function Master() {
                   {
                     path: `/semesters/${id(membership.id)}/memberships`,
                     method: 'PUT',
-                    body: { student_id: form.get('student_id'), active: form.has('active') },
+                    body: { student_id: form.get('student_id'), active: form.has('active'),
+                      reason: String(form.get('reason') ?? '').trim() || null },
                   },
                   {
                     onSuccess: () => {
@@ -352,6 +359,9 @@ export function Master() {
               <label className="row">
                 <input name="active" type="checkbox" defaultChecked /> Keanggotaan aktif
               </label>
+              <Field label="Alasan penonaktifan keanggotaan">
+                <input name="reason" maxLength={500} />
+              </Field>
               {write.error && <Failure error={write.error} />}
               <Button type="submit" disabled={write.isPending}>
                 Simpan keanggotaan

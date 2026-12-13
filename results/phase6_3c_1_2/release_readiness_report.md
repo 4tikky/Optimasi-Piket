@@ -1,6 +1,6 @@
 # Kesiapan rilis Phase 6.3C.1.2
 
-**NO-GO untuk migrasi hosted.** Ada cacat pada pengurangan kapasitas, integritas kelompok, riwayat setelah deaktivasi, dan validasi ulang minggu berjalan. Inventaris hosted selesai via SQL Editor oleh operator. Backup produksi dan persetujuan rekonsiliasi masih tertunda. Review menggunakan implementasi remote `821129629e9e212a6aa30b2df502c81deb69d323`. Baseline produksi `3a8517ac0602d06d8b75b9b61a0e452ac4a1d372` tetap utuh.
+**NO-GO untuk migrasi hosted.** Review awal menemukan cacat pada pengurangan kapasitas, integritas kelompok, riwayat setelah deaktivasi, dan validasi ulang minggu berjalan. Hotfix lokal ditinjau terpisah di `results/phase6_3c_1_2_hotfix/`. Inventaris hosted selesai via SQL Editor oleh operator. Backup produksi dan persetujuan rekonsiliasi masih tertunda. Review menggunakan implementasi remote `821129629e9e212a6aa30b2df502c81deb69d323`. Baseline produksi `3a8517ac0602d06d8b75b9b61a0e452ac4a1d372` tetap utuh.
 
 ## Validasi migrasi dan pemulihan
 
@@ -10,6 +10,6 @@ Rehearsal PostgreSQL 16.2 membuat backup custom `pg_dump` dari dua schema aplika
 
 ## Langkah rilis
 
-Gunakan inventaris baca-saja yang sudah diterima untuk meninjau usulan rekonsiliasi. Tahan perubahan sampai cacat diperbaiki, ditutupi regresi, dan diverifikasi pada checkpoint baru. Gladi lokal dapat memakai manifest sintetis dan test clock dari fixture. Aktivasi demo hosted serta deployment tetap menunggu persetujuan.
+Gunakan inventaris baca-saja yang sudah diterima untuk meninjau usulan rekonsiliasi. Tahan perubahan sampai bukti hotfix ditinjau, rekonsiliasi disetujui, backup produksi berhasil dipulihkan di lingkungan uji, dan perubahan diotorisasi. Gladi lokal dapat memakai manifest sintetis dan test clock dari fixture. Aktivasi demo hosted serta deployment tetap menunggu persetujuan.
 
 Pemeriksaan manifest demo lokal menunjukkan 98 anggota, 98 komitmen, 2.352 kombinasi ketersediaan per minggu, empat minggu dengan target 48 posisi, serta kapasitas Roan 98. Manifest disusun relatif terhadap tanggal gladi dan tidak memerlukan database. Tidak ada semester, akun demo, atau seed baru yang diaktifkan.

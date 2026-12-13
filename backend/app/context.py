@@ -40,7 +40,7 @@ def context(db, semester_id, number, *, active=True):
     row = db.execute("SELECT * FROM weeks WHERE semester_id=%s AND number=%s FOR SHARE", args).fetchone()
     if row is None:
         raise APIError(404, "WEEK_NOT_FOUND", "Input minggu belum disiapkan.")
-    people = {
+    people = row["historical_roster"] if row["historical_roster"] is not None else {
         r["santri_id"]: r
         for r in db.execute(
             """
@@ -56,12 +56,9 @@ def context(db, semester_id, number, *, active=True):
         r["student_id"]: r["slot_id"]
         for r in db.execute(
             """
-        SELECT DISTINCT ON (student_id) student_id,slot_id FROM commitments
-        WHERE semester_id=%s AND status IN ('APPROVED','SUPERSEDED') AND effective_from<=%s
-        AND (effective_until IS NULL OR effective_until >= %s)
-        ORDER BY student_id,effective_from DESC, reviewed_at DESC NULLS LAST, id DESC
+        SELECT student_id,slot_id FROM commitment_intervals(%s) WHERE span @> %s::date
     """,
-            (semester_id, monday, monday),
+            (semester_id, monday),
         )
     }
     demand = {

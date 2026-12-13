@@ -2,6 +2,8 @@ from datetime import timedelta
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Query
+from fastapi.encoders import jsonable_encoder
+from psycopg.errors import CheckViolation
 
 from piketopt.rescheduling.models import WIB
 from scripts.dataset import COMPLEX_GROUP
@@ -10,6 +12,9 @@ from .common import Admin, App, Limit, Offset, Student, User, page
 from .context import audit, semester_row
 from .db import document
 from .errors import APIError
+from .integrity import (
+    check_capacity, end_commitment, preserve_historical_rosters, recheck_weeks, require_published_resolution,
+)
 from .schemas import (
     CatalogInput,
     ChooseSlot,
@@ -85,40 +90,63 @@ def student_detail(student_id: str, app: App, user: User):
 @router.patch("/students/{student_id}")
 def edit_student(student_id: str, body: StudentPatch, app: App, user: Admin):
     with app.db.transaction() as db:
-        db.execute("SELECT id FROM semesters WHERE active FOR UPDATE").fetchall()
+        now = app.clock()
+        today = now.astimezone(WIB).date()
+        # Keep the semester set stable against concurrent creation/activation and
+        # serialize membership and enrollment rules before changing the student.
+        db.execute("SELECT pg_advisory_xact_lock(60510003)")
+        db.execute("SELECT id FROM semesters ORDER BY id FOR UPDATE").fetchall()
         original = get_student(db, student_id)
         chosen = body.complex_id or original["complex_id"]
         active = original["active"] if body.active is None else body.active
-        if (
-            chosen != original["complex_id"]
-            and db.execute(
-                """
-            SELECT 1 FROM memberships m JOIN semesters s ON s.id=m.semester_id
-            WHERE m.student_id=%s AND s.active AND m.active
-        """,
-                (student_id,),
-            ).fetchone()
-        ):
-            raise APIError(
-                409, "MEMBERSHIP_ACTIVE", "Arsipkan keanggotaan aktif sebelum memindahkan kompleks."
-            )
+        semesters = db.execute(
+            """SELECT t.id,t.ends,t.archived_at FROM memberships m JOIN semesters t ON t.id=m.semester_id
+               WHERE m.student_id=%s AND m.active ORDER BY t.id""", (student_id,),
+        ).fetchall()
+        affected = [term["id"] for term in semesters if not term["archived_at"] and term["ends"]>=today]
+        if chosen != original["complex_id"]:
+            groups = {row["id"]: row["duty_group"] for row in db.execute(
+                "SELECT id,duty_group FROM complexes WHERE id=ANY(%s)", ([chosen, original["complex_id"]],),
+            )}
+            if chosen not in groups:
+                raise APIError(422, "COMPLEX_NOT_FOUND", "Kompleks tujuan tidak ditemukan.")
+            if groups[chosen] != groups[original["complex_id"]]:
+                conflicts = db.execute(
+                    """SELECT t.id AS semester_id,k.slot_id,lower(k.span) AS effective_from
+                       FROM semesters t
+                       CROSS JOIN LATERAL commitment_intervals(t.id) k
+                       JOIN slots s ON s.id=k.slot_id
+                       WHERE t.id=ANY(%s) AND k.student_id=%s AND upper(k.span)>%s
+                         AND s.payload->>'kelompok_piket'<>%s
+                       ORDER BY t.id,lower(k.span),k.slot_id""",
+                    (affected, student_id, today, groups[chosen]),
+                ).fetchall()
+                if conflicts:
+                    first = conflicts[0]
+                    raise APIError(
+                        409, "COMMITMENT_GROUP_CONFLICT",
+                        f"Semester {first['semester_id']} masih memiliki komitmen slot {first['slot_id']}. "
+                        "Selesaikan komitmen melalui Komitmen Semester dan tunggu tanggal efektif sebelum memindahkan kompleks.",
+                        jsonable_encoder({"commitments": conflicts}),
+                    )
+                require_published_resolution(db, student_id, affected, today)
+        if original["active"] != active and not body.reason:
+            raise APIError(422, "STUDENT_STATUS_REASON", "Isi alasan untuk perubahan status aktif santri.")
+        if original["active"] and not active:
+            require_published_resolution(db, student_id, affected, today)
+            for semester_id in affected:
+                end_commitment(db, semester_id, student_id, today, user.subject, now, body.reason)
+        if chosen != original["complex_id"] or active != original["active"]:
+            preserve_historical_rosters(db, [term["id"] for term in semesters], today)
+            for semester_id in affected:
+                recheck_weeks(db, semester_id, today)
         row = db.execute(
             "UPDATE students SET complex_id=%s,active=%s,display_name=%s WHERE id=%s RETURNING *",
             (chosen, active, body.display_name if "display_name" in body.model_fields_set else original["display_name"], student_id),
         ).fetchone()
-        if not active:
-            db.execute(
-                """UPDATE commitments SET status='REVOKED' WHERE student_id=%s
-                          AND status IN ('APPROVED','PENDING','SUPERSEDED')
-                          AND semester_id IN (SELECT id FROM semesters WHERE active)""",
-                (student_id,),
-            )
-        db.execute(
-            """UPDATE semesters SET roster_version=roster_version+1 WHERE active AND id IN
-                      (SELECT semester_id FROM memberships WHERE student_id=%s)""",
-            (student_id,),
-        )
-        audit(db, user.subject, app.clock(), student_id, "STUDENT_EDITED")
+        audit(db, user.subject, now, student_id, "STUDENT_EDITED",
+              {"old_complex": original["complex_id"], "new_complex": chosen, "active": active,
+               "effective_date": today, "reason": body.reason})
         return row
 
 
@@ -232,28 +260,27 @@ def memberships(semester_id: str, app: App, user: Admin, limit: Limit = 50, offs
 def set_membership(semester_id: str, body: MembershipInput, app: App, user: Admin):
     with app.db.transaction() as db:
         term = semester_row(db, semester_id, write=True)
-        ensure_preparable(term, app.clock())
+        now = app.clock()
+        ensure_preparable(term, now)
+        current = db.execute("SELECT * FROM memberships WHERE semester_id=%s AND student_id=%s",
+                             (semester_id, body.student_id)).fetchone()
+        if current and current["active"] == body.active:
+            return current
+        today = now.astimezone(WIB).date()
+        if not body.active and current:
+            if not body.reason:
+                raise APIError(422, "MEMBERSHIP_STATUS_REASON", "Isi alasan untuk menonaktifkan keanggotaan.")
+            require_published_resolution(db, body.student_id, [semester_id], today)
+            end_commitment(db, semester_id, body.student_id, today, user.subject, now, body.reason)
+        preserve_historical_rosters(db, [semester_id], today)
         row = db.execute(
             """INSERT INTO memberships VALUES (%s,%s,%s)
             ON CONFLICT (semester_id,student_id) DO UPDATE SET active=EXCLUDED.active RETURNING *""",
             (semester_id, body.student_id, body.active),
         ).fetchone()
-        if not body.active:
-            db.execute(
-                """UPDATE commitments SET status='REVOKED'
-                WHERE semester_id=%s AND student_id=%s AND status IN ('APPROVED','PENDING')""",
-                (semester_id, body.student_id),
-            )
-        db.execute("UPDATE semesters SET roster_version=roster_version+1 WHERE id=%s", (semester_id,))
-        recheck_weeks(db, semester_id, app.clock())
-        audit(
-            db,
-            user.subject,
-            app.clock(),
-            semester_id,
-            "MEMBERSHIP_UPDATED",
-            {"student_id": body.student_id},
-        )
+        recheck_weeks(db, semester_id, today)
+        audit(db, user.subject, now, semester_id, "MEMBERSHIP_UPDATED",
+              {"student_id": body.student_id, "active": body.active, "effective_date": today, "reason": body.reason})
         return row
 
 
@@ -305,17 +332,6 @@ def add_task(body: CatalogInput, app: App, user: Admin):
         ).fetchone()
         audit(db, user.subject, app.clock(), body.tugas_id, "TASK_CREATED")
         return row
-
-
-def recheck_weeks(db, semester_id, now):
-    db.execute(
-        """UPDATE weeks w SET attendance_confirmed=false,input_version=input_version+1
-           FROM semesters t WHERE w.semester_id=t.id AND t.id=%s
-           AND t.starts + (w.number-1)*7 >= %s
-           AND NOT EXISTS (SELECT 1 FROM schedules s
-                           WHERE s.semester_id=w.semester_id AND s.week=w.number AND s.published)""",
-        (semester_id, now.astimezone(WIB).date()),
-    )
 
 
 def ensure_preparable(semester, now):
@@ -483,8 +499,6 @@ def change_commitment(db, term, student_id, slot_id, actor, now, reason, *, allo
             raise APIError(422, "SLOT_NOT_ELIGIBLE", "Slot di luar kelompok piket atau keanggotaan.")
         if not admin and not candidate["enrollment_open"]:
             raise APIError(409, "SLOT_CLOSED", "Pendaftaran slot ditutup.")
-        if candidate["remaining"] <= 0 and (not previous or previous["slot_id"] != slot_id):
-            raise APIError(409, "SLOT_FULL", "Kapasitas komitmen slot sudah penuh.")
     if db.execute(
         """SELECT 1 FROM schedules WHERE semester_id=%s AND kind='REGULER' AND published
            AND week >= %s LIMIT 1""",
@@ -498,22 +512,27 @@ def change_commitment(db, term, student_id, slot_id, actor, now, reason, *, allo
             ("SUPERSEDED" if prior_still_effective else "REVOKED",
              date - timedelta(days=1) if prior_still_effective else None, previous["id"]),
         )
-    if not slot_id:
-        result = db.execute("SELECT * FROM commitments WHERE id=%s", (previous["id"],)).fetchone()
-    elif pending_id:
-        result = db.execute(
-            """UPDATE commitments SET status='APPROVED',reviewed_at=%s,reviewed_by=%s,reason=%s,effective_from=%s
-               WHERE id=%s RETURNING *""", (now, actor, reason, date, pending_id),
-        ).fetchone()
-    else:
-        result = db.execute(
-            """INSERT INTO commitments(id,semester_id,student_id,slot_id,status,submitted_at,
-                   reviewed_at,reviewed_by,reason,effective_from)
-               VALUES (%s,%s,%s,%s,'APPROVED',%s,%s,%s,%s,%s) RETURNING *""",
-            (uuid4().hex, semester_id, student_id, slot_id, now, now, actor if admin else None, reason, date),
-        ).fetchone()
-    db.execute("UPDATE semesters SET roster_version=roster_version+1 WHERE id=%s", (semester_id,))
-    recheck_weeks(db, semester_id, now)
+    try:
+        if not slot_id:
+            result = db.execute("SELECT * FROM commitments WHERE id=%s", (previous["id"],)).fetchone()
+        elif pending_id:
+            result = db.execute(
+                """UPDATE commitments SET status='APPROVED',reviewed_at=%s,reviewed_by=%s,reason=%s,effective_from=%s
+                   WHERE id=%s RETURNING *""", (now, actor, reason, date, pending_id),
+            ).fetchone()
+        else:
+            result = db.execute(
+                """INSERT INTO commitments(id,semester_id,student_id,slot_id,status,submitted_at,
+                       reviewed_at,reviewed_by,reason,effective_from)
+                   VALUES (%s,%s,%s,%s,'APPROVED',%s,%s,%s,%s,%s) RETURNING *""",
+                (uuid4().hex, semester_id, student_id, slot_id, now, now, actor if admin else None, reason, date),
+            ).fetchone()
+    except CheckViolation as exc:
+        if exc.diag.constraint_name != "commitment_temporal_capacity":
+            raise
+        raise APIError(409, "SLOT_FULL",
+                       "Kapasitas slot tidak mencukupi pada periode efektif. Periksa perpindahan yang sudah dijadwalkan.") from None
+    recheck_weeks(db, semester_id, date)
     audit(db, actor, now, result["id"], "COMMITMENT_CHANGED",
           {"semester_id": semester_id, "student_id": student_id, "previous_slot": previous["slot_id"] if previous else None,
            "new_slot": slot_id, "effective_from": date, "reason": reason})
@@ -571,8 +590,8 @@ def configure_group(semester_id: str, group: Group, body: GroupCapacity, app: Ap
         ensure_preparable(semester_row(db, semester_id, write=True), now)
         slots = matrix_slots(db, semester_id, group)
         affected = [slot for slot in slots if slot["override_capacity"] is None]
-        if any(slot["occupied"] > body.capacity for slot in affected):
-            raise APIError(409, "CAPACITY_OCCUPIED", "Kapasitas baru lebih kecil dari komitmen yang sudah terisi.")
+        check_capacity(db, semester_id, now.astimezone(WIB).date(),
+                       {slot["id"]: body.capacity for slot in affected})
         previous = db.execute(
             "SELECT capacity FROM semester_group_capacity WHERE semester_id=%s AND duty_group=%s",
             (semester_id, group),
@@ -604,8 +623,7 @@ def configure_slot(semester_id: str, slot_id: str, body: SlotSettings, app: App,
             raise APIError(404, "SLOT_NOT_FOUND", "Slot tidak ditemukan.")
         previous = next(r for r in matrix_slots(db, semester_id, slot["duty_group"]) if r["id"] == slot_id)
         capacity = body.capacity if body.capacity is not None else slot["default_capacity"]
-        if capacity < previous["occupied"]:
-            raise APIError(409, "CAPACITY_OCCUPIED", "Kapasitas baru lebih kecil dari komitmen yang sudah terisi.")
+        check_capacity(db, semester_id, now.astimezone(WIB).date(), {slot_id: capacity})
         row = db.execute(
             """INSERT INTO semester_slot_settings VALUES (%s,%s,%s,%s,%s)
                ON CONFLICT (semester_id,slot_id) DO UPDATE SET capacity=EXCLUDED.capacity,
@@ -614,8 +632,7 @@ def configure_slot(semester_id: str, slot_id: str, body: SlotSettings, app: App,
             (semester_id, slot_id, body.capacity, body.enrollment_open, body.operational_active),
         ).fetchone()
         if body.operational_active != previous["operational_active"]:
-            db.execute("UPDATE semesters SET roster_version=roster_version+1 WHERE id=%s", (semester_id,))
-            recheck_weeks(db, semester_id, now)
+            recheck_weeks(db, semester_id, now.astimezone(WIB).date())
         audit(db, user.subject, now, semester_id, "SLOT_SETTINGS_CHANGED",
               {"slot_id": slot_id, "previous_capacity": previous["capacity"], "capacity": capacity,
                "enrollment_open": body.enrollment_open, "operational_active": body.operational_active,

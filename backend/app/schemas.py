@@ -31,6 +31,7 @@ class StudentPatch(Body):
     display_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)] | None = None
     complex_id: Id | None = None
     active: bool | None = None
+    reason: Reason | None = None
 
 
 class SemesterInput(Body):
@@ -43,6 +44,7 @@ class SemesterInput(Body):
 class MembershipInput(Body):
     student_id: Id
     active: bool = True
+    reason: Reason | None = None
 
 
 class SlotInput(Body):

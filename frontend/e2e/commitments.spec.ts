@@ -93,3 +93,31 @@ test('semester persiapan, matriks per kelompok, komitmen langsung, dan bantuan',
   await expect(page.getByText('Pilihan jadwal sudah dikonfirmasi')).toBeVisible()
   await studentContext.close()
 })
+
+test('edit kompleks menampilkan semester dan slot yang harus diselesaikan', async ({ page }) => {
+  await login(page, 'admin')
+  await page.evaluate(async () => {
+    const key = Object.keys(localStorage).find((name) => name.startsWith('sb-') && name.endsWith('-auth-token'))!
+    const { access_token } = JSON.parse(localStorage.getItem(key)!)
+    const semester = '/semesters/UJI-KONFLIK'
+    for (const [method, path, body] of [
+      ['POST', '/students', { id: 'UJI-PINDAH', complex_id: 'AB Atas' }],
+      ['POST', '/semesters', { id: 'UJI-KONFLIK', starts: '2026-02-02', ends: '2026-03-01' }],
+      ['PUT', semester + '/memberships', { student_id: 'UJI-PINDAH' }],
+      ['PUT', semester + '/commitments/manual', { student_id: 'UJI-PINDAH', slot_id: 'R001', reason: 'Fixture lokal' }],
+    ] as const) {
+      const response = await fetch('/api/v1' + path, {
+        method, headers: { Authorization: 'Bearer ' + access_token, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+      if (!response.ok) throw Error('Pengaturan fixture gagal dengan HTTP ' + response.status)
+    }
+  })
+  await page.goto('/pengurus/data')
+  await page.getByLabel('Cari ID atau nama santri').fill('UJI-PINDAH')
+  await page.getByRole('row').filter({ hasText: 'UJI-PINDAH' }).getByRole('button', { name: 'Ubah' }).click()
+  const editor = page.getByRole('dialog', { name: 'Ubah santri' })
+  await editor.getByLabel('Kompleks').selectOption('DS Atas')
+  await editor.getByRole('button', { name: 'Simpan' }).click()
+  await expect(editor.getByRole('alert')).toContainText('Semester UJI-KONFLIK masih memiliki komitmen slot R001')
+})

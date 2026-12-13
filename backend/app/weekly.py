@@ -79,8 +79,11 @@ def serialize(db, semester_id, week, *, include_rows=True):
         "roan": diagnostics(current, ledger, ROAN) | pending_regular(db, semester_id, week),
     }
     attendance = db.execute(
-        "SELECT attendance_confirmed FROM weeks WHERE semester_id=%s AND number=%s", (semester_id, week)
-    ).fetchone()["attendance_confirmed"]
+        "SELECT attendance_confirmed,historical_roster IS NOT NULL AS frozen FROM weeks WHERE semester_id=%s AND number=%s",
+        (semester_id, week),
+    ).fetchone()
+    rebase = not attendance["attendance_confirmed"] and not attendance["frozen"]
+    attendance = attendance["attendance_confirmed"]
     result["attendance_confirmed"] = attendance
     if not attendance:
         for kind in ("regular", "roan"):
@@ -94,7 +97,7 @@ def serialize(db, semester_id, week, *, include_rows=True):
                    LEFT JOIN availability a ON a.semester_id=%s AND a.week=%s AND a.student_id=m.student_id AND a.slot_id=t.id
                    WHERE m.semester_id=%s AND m.active AND s.active ORDER BY m.student_id,t.id""",
                 (semester_id, week, semester_id),
-            ).fetchall() if not attendance else db.execute(
+            ).fetchall() if rebase else db.execute(
                 """SELECT student_id,slot_id,present,available FROM availability
                    WHERE semester_id=%s AND week=%s ORDER BY student_id,slot_id""", (semester_id, week),
             ).fetchall(),
@@ -105,7 +108,7 @@ def serialize(db, semester_id, week, *, include_rows=True):
                      ON r.semester_id=m.semester_id AND r.student_id=m.student_id AND r.week=%s
                    WHERE m.semester_id=%s AND m.active AND s.active ORDER BY m.student_id""",
                 (week, semester_id),
-            ).fetchall() if not attendance else db.execute(
+            ).fetchall() if rebase else db.execute(
                 """SELECT student_id,status FROM roan_participants
                    WHERE semester_id=%s AND week=%s ORDER BY student_id""", (semester_id, week),
             ).fetchall(),
@@ -345,11 +348,8 @@ def initialize_week(semester_id: str, week: WeekNumber, body: InitializeWeek, ap
         policies = slot_policies(db, semester_id)
         commitments = {
             row["student_id"]: row["slot_id"] for row in db.execute(
-                """SELECT DISTINCT ON (student_id) student_id,slot_id FROM commitments
-                   WHERE semester_id=%s AND status IN ('APPROVED','SUPERSEDED') AND effective_from<=%s
-                     AND (effective_until IS NULL OR effective_until >= %s)
-                   ORDER BY student_id,effective_from DESC,reviewed_at DESC NULLS LAST,id""",
-                (semester_id, monday, monday),
+                "SELECT student_id,slot_id FROM commitment_intervals(%s) WHERE span @> %s::date",
+                (semester_id, monday),
             )
         }
         catalog = templates(db)

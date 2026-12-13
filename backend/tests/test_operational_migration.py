@@ -32,7 +32,8 @@ def test_fresh_operational_migration_has_private_relations(migration_dsn):
     with psycopg.connect(migration_dsn) as db:
         assert db.execute("SELECT name FROM piketopt_meta.migrations ORDER BY name").fetchall() == [
             (BASELINE.name,), (FORWARD.name,), ("202612130002_weekly_preparation.sql",),
-        ("202612130003_regular_version_guard.sql",),
+            ("202612130003_regular_version_guard.sql",),
+            ("202612130004_temporal_integrity.sql",),
         ]
         for relation in ("placement_requests", "semester_group_capacity", "semester_slot_settings"):
             assert db.execute(
