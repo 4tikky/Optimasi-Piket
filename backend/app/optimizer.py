@@ -35,6 +35,8 @@ def problem_for(week, state, kind):
     if not week.people or len(week.people) > 250 or len(week.slots) > 120 or len(week.jobs) > 120:
         raise InfeasibleProblem("Roster dan katalog harus berada dalam batas operasional.")
     if kind == REGULAR:
+        if any(row["kebutuhan_petugas"] > 2 for row in week.demand.values()):
+            raise InfeasibleProblem("Kebutuhan lama di atas dua pekerja memerlukan rekonsiliasi input.")
         if not any(row["kebutuhan_petugas"] for row in week.demand.values()):
             raise InfeasibleProblem("Tidak ada kebutuhan reguler aktif.")
         return RegularProblem(week, state)
@@ -43,14 +45,31 @@ def problem_for(week, state, kind):
     return RoanProblem(week, state)
 
 
-def diagnostics(week, ledger, kind):
+def eligible_workers(week, slot):
+    return sum(week.regular_eligible(slot, person) for person in week.people)
+
+
+def reduced_regular_plan(week, reason):
+    if not reason:
+        return week
+    demand = {}
+    for slot, row in week.demand.items():
+        workers = row["kebutuhan_petugas"]
+        effective = min(workers, eligible_workers(week, slot)) if workers <= 2 else workers
+        demand[slot] = row | {"kebutuhan_petugas": effective}
+    return replace(week, demand=demand)
+
+
+def diagnostics(week, ledger, kind, *, eligibility_week=None):
     info = {"roster": len(week.people)}
     if kind == REGULAR:
         info["slots"] = [
             {
                 "slot_id": key,
-                "required": row["kebutuhan_petugas"],
-                "eligible": sum(week.regular_eligible(key, p) for p in week.people),
+                "required": row.get("desired_workers", row["kebutuhan_petugas"]),
+                "effective": row["kebutuhan_petugas"],
+                "eligible": eligible_workers(eligibility_week or week, key),
+                "unfilled": max(0, row.get("desired_workers", row["kebutuhan_petugas"]) - row["kebutuhan_petugas"]),
             }
             for key, row in week.demand.items()
         ]
@@ -65,6 +84,8 @@ def diagnostics(week, ledger, kind):
         problem_for(week, ledger.state(week, kind == ROAN), kind)
     except (InfeasibleProblem, ValueError) as exc:
         return info | {"feasible": False, "reason": str(exc)}
+    if kind == REGULAR:
+        return info | {"feasible": True, "fully_staffed": not any(row["unfilled"] for row in info["slots"])}
     return info | {"feasible": True}
 
 
@@ -180,10 +201,12 @@ def run(app, user, kind, settings, request_key):
             if prior:
                 if prior["config"]["ga"]["random_seed"] != settings.seed or prior["config"].get(
                     "request"
-                ) != settings.model_dump(mode="json"):
+                ) != settings.model_dump(mode="json", exclude={"shortage_reason"} if settings.shortage_reason is None else None):
                     raise APIError(
                         409, "IDEMPOTENCY_MISMATCH", "Kunci sudah dipakai untuk permintaan berbeda."
                     )
+                if prior["input_stamp"] != stamp:
+                    raise APIError(409, "STALE_INPUT", "Input berubah. Jalankan draf dengan permintaan baru.")
                 return prior
         if db.execute(
             "SELECT 1 FROM schedules WHERE semester_id=%s AND week=%s AND kind=%s AND published", key
@@ -195,12 +218,18 @@ def run(app, user, kind, settings, request_key):
         ).fetchone():
             raise APIError(409, "RUN_IN_PROGRESS", "Optimasi untuk konteks ini sedang berjalan.")
         extra = {}
+        original_week = week
         if kind == ROAN:
+            if settings.shortage_reason:
+                raise APIError(422, "INVALID_OPTION", "Opsi kekurangan petugas hanya untuk Reguler.")
             week = roan_inputs(db, week, settings, now, extra)
         elif settings.provisional_reason or settings.catalog_id:
             raise APIError(422, "INVALID_OPTION", "Opsi izin katalog/provisional hanya untuk Roan.")
-        cfg["request"] = settings.model_dump(mode="json")
-        info = diagnostics(week, ledger, kind) | extra
+        elif settings.shortage_reason:
+            week = reduced_regular_plan(week, settings.shortage_reason)
+            extra["shortage_reason"] = settings.shortage_reason
+        cfg["request"] = settings.model_dump(mode="json", exclude={"shortage_reason"} if settings.shortage_reason is None else None)
+        info = diagnostics(week, ledger, kind, eligibility_week=original_week if kind == REGULAR else None) | extra
         status = "RUNNING" if info["feasible"] else "INFEASIBLE"
         record = db.execute(
             """
@@ -230,6 +259,10 @@ def run(app, user, kind, settings, request_key):
     finished = app.clock()
     with app.db.transaction() as db:
         semester_row(db, settings.semester_id, write=True)
+        if status == "COMPLETED":
+            _, _, current_stamp = context(db, settings.semester_id, settings.week, active=False)
+            if current_stamp != stamp:
+                status, outcome = "FAILED", "STALE_INPUT"
         if status == "COMPLETED":
             rows, convergence, runtime, metrics = outcome
             snapshot = Snapshot.from_rows(week, kind, rows, finished, draft=True)

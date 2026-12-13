@@ -174,6 +174,7 @@ class Target(Body):
 
 
 class Optimize(Target):
+    shortage_reason: Reason | None = None
     seed: int = Field(default=42, ge=0, le=4294967295)
     provisional_reason: Reason | None = None
     catalog_id: Id | None = None

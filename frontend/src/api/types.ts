@@ -34,6 +34,11 @@ export interface ScheduleDetail {
   version: number
   published: boolean
   snapshot: Snapshot
+  names?: Record<string, string>
+  slots?: Record<string, Slot['payload']>
+  demand?: Record<string, { kebutuhan_petugas: number; desired_workers?: number }>
+  task_names?: Record<string, string>
+  publication?: { deadline: string | null; monday: string; allowed: boolean; reason: string | null } | null
 }
 export interface Version {
   version: number
@@ -73,7 +78,7 @@ export interface Generation {
 export interface Feasible {
   feasible: boolean
   reason?: string
-  slots?: { slot_id: string; required: number; eligible: number }[]
+  slots?: { slot_id: string; required: number; eligible: number; effective?: number; unfilled?: number }[]
   participants?: number
   active_capacity?: number
   published?: boolean

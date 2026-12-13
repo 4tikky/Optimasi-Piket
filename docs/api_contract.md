@@ -145,3 +145,7 @@ Daftar semester menyertakan status berdasarkan WIB. Pengurus dapat mengarsipkan 
 - POST `/semesters/{id}/weeks/{week}/initialize` menerima konfirmasi eksplisit dan sumber opsional `copy_from`.
 - PUT input mingguan mengonfirmasi grid yang dikirim serta menerima target Reguler dan alasan pengecualian per slot.
 - DELETE minggu tanpa rujukan memerlukan alasan. Input historis dan jadwal terbit dilindungi.
+
+### Draf dan publikasi
+
+POST `/optimization/regular` mendukung `shortage_reason` untuk menyetujui penyesuaian target efektif berdasarkan kandidat tersedia. Diagnosis mencatat target, kebutuhan efektif, kandidat, posisi kosong dan status keterisian. Idempotency-Key tidak dapat dipakai ulang untuk versi input lama. GET detail jadwal memberi metadata slot dan batas penerbitan pada Pengurus. POST publikasi tetap melakukan validasi ulang.

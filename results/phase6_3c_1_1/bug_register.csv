@@ -1,0 +1,10 @@
+id,severity,issue,change,evidence
+UAT-01,P1,Default minggu mengarah ke input kosong,Preferensi minggu berjalan yang siap lalu mendatang atau historis,read-only.spec.ts
+UAT-02,P1,Input baru hanya memberi error,Inisialisasi dan konfirmasi grid melalui dialog,weekly.spec.ts
+UAT-03,P0,Tiga pekerja pada satu slot,Validasi input optimizer publikasi revisi dan PostgreSQL,test_operational_migration.py
+UAT-04,P2,Lokasi jadwal tidak jelas,Matriks enam hari dengan metadata lokasi,regular-matrix.png
+UAT-05,P1,Semester lewat masih menerima pengajuan,Validasi tanggal WIB sebelum persetujuan,test_persisted_api.py
+UAT-06,P2,Santri tidak dapat melihat anggota slot,Matriks berdasar grup dengan nama tampil minimal,commitments.spec.ts
+UAT-07,P1,Draf historis menawarkan publikasi,Server dan UI menampilkan tenggat serta memblokir tindakan,regular_scheduling_v2.md
+UAT-08,P1,Hosted memiliki draf dan komitmen lama,Preflight baca saja dan prosedur rekonsiliasi disiapkan,phase6_3c_1_1_migration_guide.md
+QA-01,P2,Grafik analitik sempat meluber saat resize 1440 ke 360 px,Klip overflow sementara melalui wadah grafik,read-only.spec.ts

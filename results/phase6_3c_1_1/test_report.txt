@@ -1,0 +1,15 @@
+Phase 6.3C.1.1 | Verifikasi jalur normal di fixture disposable lokal
+
+Python 3.12 / PostgreSQL disposable: 158 lulus, 0 gagal, 0 dilewati (277,09 detik).
+Peringatan: Starlette TestClient httpx dan metadata alias offset Pydantic.
+Regresi mencakup database PostgreSQL 16.2. PostgreSQL 17.12 diuji tersendiri untuk preflight,
+upgrade dan validasi SQL melalui Psycopg.
+Perintah: python -m pytest -q tests backend/tests -p no:cacheprovider
+
+Frontend: TypeScript lulus. Vitest 9 lulus, 0 gagal, 0 dilewati (19,98 detik).
+Build produksi berhasil dengan placeholder public key dan dua peringatan anotasi Zod dari Rollup.
+Playwright suite lengkap: 6 lulus, 0 gagal, 0 dilewati (3,6 menit).
+Reproduksi audit memakai Chromium dan database loopback. NO_COLOR diabaikan runner.
+Percobaan Python sebelum migrasi trigger dan ekspektasi ledger disinkronkan memberi satu
+kegagalan katalog. Jalur uji akhir sudah menggunakan versi migrasi yang sama dengan tes.
+Regresi terarah setelah fix overflow grafik: 2 lulus (22,0 detik).

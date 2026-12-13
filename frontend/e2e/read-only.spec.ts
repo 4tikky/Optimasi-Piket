@@ -35,7 +35,7 @@ test('dasbor memakai satu permintaan awal dan tetap menerima pilihan minggu', as
   expect(overviewRequests).toEqual(['', '?week=6'])
 })
 
-test('arsip riset membatasi gulir tabel tanpa membuat halaman meluber', async ({ page }) => {
+test('tabel arsip dan grafik analitik tidak membuat halaman meluber', async ({ page }) => {
   await openAdmin(page)
   await page.goto('/pengurus/riset')
   const table = page.locator('.research-text table').first()
@@ -49,4 +49,9 @@ test('arsip riset membatasi gulir tabel tanpa membuat halaman meluber', async ({
   }
   await page.setViewportSize({ width: 390, height: 900 })
   expect(await table.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/pengurus/analitik')
+  await expect(page.locator('.chart .recharts-surface').first()).toBeVisible()
+  await page.setViewportSize({ width: 360, height: 900 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
 })

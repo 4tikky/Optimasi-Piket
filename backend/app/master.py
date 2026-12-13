@@ -49,8 +49,8 @@ def students(
     with app.db.transaction() as db:
         return page(
             db,
-            "SELECT * FROM students WHERE id ILIKE %s AND (%s::bool IS NULL OR active=%s) ORDER BY id",
-            (f"%{q}%", active, active),
+            "SELECT * FROM students WHERE (id ILIKE %s OR display_name ILIKE %s) AND (%s::bool IS NULL OR active=%s) ORDER BY id",
+            (f"%{q}%", f"%{q}%", active, active),
             limit,
             offset,
         )
@@ -241,10 +241,11 @@ def set_membership(semester_id: str, body: MembershipInput, app: App, user: Admi
         if not body.active:
             db.execute(
                 """UPDATE commitments SET status='REVOKED'
-                WHERE semester_id=%s AND student_id=%s AND status IN ('APPROVED','PENDING','SUPERSEDED')""",
+                WHERE semester_id=%s AND student_id=%s AND status IN ('APPROVED','PENDING')""",
                 (semester_id, body.student_id),
             )
         db.execute("UPDATE semesters SET roster_version=roster_version+1 WHERE id=%s", (semester_id,))
+        recheck_weeks(db, semester_id, app.clock())
         audit(
             db,
             user.subject,
@@ -304,6 +305,17 @@ def add_task(body: CatalogInput, app: App, user: Admin):
         ).fetchone()
         audit(db, user.subject, app.clock(), body.tugas_id, "TASK_CREATED")
         return row
+
+
+def recheck_weeks(db, semester_id, now):
+    db.execute(
+        """UPDATE weeks w SET attendance_confirmed=false,input_version=input_version+1
+           FROM semesters t WHERE w.semester_id=t.id AND t.id=%s
+           AND t.starts + (w.number-1)*7 >= %s
+           AND NOT EXISTS (SELECT 1 FROM schedules s
+                           WHERE s.semester_id=w.semester_id AND s.week=w.number AND s.published)""",
+        (semester_id, now.astimezone(WIB).date()),
+    )
 
 
 def ensure_preparable(semester, now):
@@ -501,6 +513,7 @@ def change_commitment(db, term, student_id, slot_id, actor, now, reason, *, allo
             (uuid4().hex, semester_id, student_id, slot_id, now, now, actor if admin else None, reason, date),
         ).fetchone()
     db.execute("UPDATE semesters SET roster_version=roster_version+1 WHERE id=%s", (semester_id,))
+    recheck_weeks(db, semester_id, now)
     audit(db, actor, now, result["id"], "COMMITMENT_CHANGED",
           {"semester_id": semester_id, "student_id": student_id, "previous_slot": previous["slot_id"] if previous else None,
            "new_slot": slot_id, "effective_from": date, "reason": reason})
@@ -602,6 +615,7 @@ def configure_slot(semester_id: str, slot_id: str, body: SlotSettings, app: App,
         ).fetchone()
         if body.operational_active != previous["operational_active"]:
             db.execute("UPDATE semesters SET roster_version=roster_version+1 WHERE id=%s", (semester_id,))
+            recheck_weeks(db, semester_id, now)
         audit(db, user.subject, now, semester_id, "SLOT_SETTINGS_CHANGED",
               {"slot_id": slot_id, "previous_capacity": previous["capacity"], "capacity": capacity,
                "enrollment_open": body.enrollment_open, "operational_active": body.operational_active,

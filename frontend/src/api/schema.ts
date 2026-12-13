@@ -385,6 +385,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/semesters/{semester_id}/archive': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Archive Semester */
+    post: operations['archive_semester_api_v1_semesters__semester_id__archive_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/semesters/{semester_id}/commitment-period': {
     parameters: {
       query?: never
@@ -411,6 +428,23 @@ export interface paths {
     }
     /** Eligible Slots */
     get: operations['eligible_slots_api_v1_semesters__semester_id__commitments_eligible_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/semesters/{semester_id}/commitments/matrix': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Admin Matrix */
+    get: operations['admin_matrix_api_v1_semesters__semester_id__commitments_matrix_get']
     put?: never
     post?: never
     delete?: never
@@ -454,6 +488,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/semesters/{semester_id}/commitments/manual': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /** Manual Commitment */
+    put: operations['manual_commitment_api_v1_semesters__semester_id__commitments_manual_put']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/semesters/{semester_id}/commitments/{commitment_id}/review': {
     parameters: {
       query?: never
@@ -471,6 +522,75 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/semesters/{semester_id}/commitments/capacity/{group}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /** Configure Group */
+    put: operations['configure_group_api_v1_semesters__semester_id__commitments_capacity__group__put']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/semesters/{semester_id}/commitments/slots/{slot_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /** Configure Slot */
+    put: operations['configure_slot_api_v1_semesters__semester_id__commitments_slots__slot_id__put']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/semesters/{semester_id}/placement-requests': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List Placement */
+    get: operations['list_placement_api_v1_semesters__semester_id__placement_requests_get']
+    put?: never
+    /** Request Placement */
+    post: operations['request_placement_api_v1_semesters__semester_id__placement_requests_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/semesters/{semester_id}/placement-requests/{request_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    /** Handle Placement */
+    patch: operations['handle_placement_api_v1_semesters__semester_id__placement_requests__request_id__patch']
+    trace?: never
+  }
   '/api/v1/semesters/{semester_id}/weeks/{week}': {
     parameters: {
       query?: never
@@ -483,7 +603,8 @@ export interface paths {
     /** Put Week */
     put: operations['put_week_api_v1_semesters__semester_id__weeks__week__put']
     post?: never
-    delete?: never
+    /** Reset Week */
+    delete: operations['reset_week_api_v1_semesters__semester_id__weeks__week__delete']
     options?: never
     head?: never
     patch?: never
@@ -538,6 +659,40 @@ export interface paths {
     head?: never
     /** Update Presence */
     patch: operations['update_presence_api_v1_semesters__semester_id__weeks__week__presence_patch']
+    trace?: never
+  }
+  '/api/v1/semesters/{semester_id}/weeks': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Week List */
+    get: operations['week_list_api_v1_semesters__semester_id__weeks_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/semesters/{semester_id}/weeks/{week}/initialize': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Initialize Week */
+    post: operations['initialize_week_api_v1_semesters__semester_id__weeks__week__initialize_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
     trace?: never
   }
   '/api/v1/optimization/{kind}': {
@@ -1116,6 +1271,16 @@ export interface components {
     ChooseSlot: {
       /** Slot Id */
       slot_id: string
+      /**
+       * Confirmed
+       * @constant
+       */
+      confirmed: true
+      /**
+       * Replace
+       * @default false
+       */
+      replace: boolean
     }
     /** ComplexInput */
     ComplexInput: {
@@ -1184,6 +1349,10 @@ export interface components {
       slot_id: string
       /** Workers */
       workers: number
+      /** Desired Workers */
+      desired_workers?: number | null
+      /** Exception Reason */
+      exception_reason?: string | null
     }
     /** Disruption */
     Disruption: {
@@ -1241,6 +1410,23 @@ export interface components {
        * @default false
        */
       original_missed: boolean
+    }
+    /** GroupCapacity */
+    GroupCapacity: {
+      /** Capacity */
+      capacity: number
+      /** Reason */
+      reason: string
+    }
+    /** InitializeWeek */
+    InitializeWeek: {
+      /**
+       * Confirmed
+       * @constant
+       */
+      confirmed: true
+      /** Copy From */
+      copy_from?: number | null
     }
     /** Leave */
     Leave: {
@@ -1317,6 +1503,15 @@ export interface components {
        */
       executing: boolean
     }
+    /** ManualCommitment */
+    ManualCommitment: {
+      /** Student Id */
+      student_id: string
+      /** Slot Id */
+      slot_id?: string | null
+      /** Reason */
+      reason: string
+    }
     /** MembershipInput */
     MembershipInput: {
       /** Student Id */
@@ -1342,6 +1537,8 @@ export interface components {
       semester_id: string
       /** Week */
       week: number
+      /** Shortage Reason */
+      shortage_reason?: string | null
       /**
        * Seed
        * @default 42
@@ -1366,6 +1563,29 @@ export interface components {
     PeriodInput: {
       /** Open */
       open: boolean
+      /** Opens At */
+      opens_at?: string | null
+      /** Closes At */
+      closes_at?: string | null
+    }
+    /** PlacementDecision */
+    PlacementDecision: {
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED'
+      /** Reason */
+      reason: string
+    }
+    /** PlacementInput */
+    PlacementInput: {
+      /** Preferred Days */
+      preferred_days: ('Senin' | 'Selasa' | 'Rabu' | 'Kamis' | 'Jumat' | 'Sabtu')[]
+      /** Preferred Shifts */
+      preferred_shifts: ('PAGI' | 'SORE')[]
+      /** Explanation */
+      explanation: string
     }
     /** PresenceInput */
     PresenceInput: {
@@ -1542,6 +1762,17 @@ export interface components {
        */
       jam: string
     }
+    /** SlotSettings */
+    SlotSettings: {
+      /** Capacity */
+      capacity?: number | null
+      /** Enrollment Open */
+      enrollment_open: boolean
+      /** Operational Active */
+      operational_active: boolean
+      /** Reason */
+      reason: string
+    }
     /** Snapshot */
     Snapshot: {
       /** Schedule Id */
@@ -1585,9 +1816,13 @@ export interface components {
        * @default true
        */
       active: boolean
+      /** Display Name */
+      display_name?: string | null
     }
     /** StudentPatch */
     StudentPatch: {
+      /** Display Name */
+      display_name?: string | null
       /** Complex Id */
       complex_id?: string | null
       /** Active */
@@ -2201,6 +2436,7 @@ export interface operations {
     parameters: {
       query?: {
         week?: number | null
+        semester_id?: string | null
       }
       header?: never
       path?: never
@@ -3562,6 +3798,77 @@ export interface operations {
       }
     }
   }
+  archive_semester_api_v1_semesters__semester_id__archive_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        semester_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['Review']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+      /** @description Autentikasi diperlukan */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Akses ditolak */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Data tidak ditemukan */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Konflik data atau status */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Input tidak sah */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
   period_api_v1_semesters__semester_id__commitment_period_put: {
     parameters: {
       query?: never
@@ -3636,6 +3943,75 @@ export interface operations {
   eligible_slots_api_v1_semesters__semester_id__commitments_eligible_get: {
     parameters: {
       query?: never
+      header?: never
+      path: {
+        semester_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+      /** @description Autentikasi diperlukan */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Akses ditolak */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Data tidak ditemukan */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Konflik data atau status */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Input tidak sah */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  admin_matrix_api_v1_semesters__semester_id__commitments_matrix_get: {
+    parameters: {
+      query: {
+        group: 'AB' | 'DS'
+      }
       header?: never
       path: {
         semester_id: string
@@ -3908,6 +4284,77 @@ export interface operations {
       }
     }
   }
+  manual_commitment_api_v1_semesters__semester_id__commitments_manual_put: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        semester_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ManualCommitment']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+      /** @description Autentikasi diperlukan */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Akses ditolak */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Data tidak ditemukan */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Konflik data atau status */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Input tidak sah */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
   review_commitment_api_v1_semesters__semester_id__commitments__commitment_id__review_post: {
     parameters: {
       query?: never
@@ -3921,6 +4368,363 @@ export interface operations {
     requestBody: {
       content: {
         'application/json': components['schemas']['Review']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+      /** @description Autentikasi diperlukan */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Akses ditolak */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Data tidak ditemukan */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Konflik data atau status */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Input tidak sah */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  configure_group_api_v1_semesters__semester_id__commitments_capacity__group__put: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        semester_id: string
+        group: 'AB' | 'DS'
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['GroupCapacity']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+      /** @description Autentikasi diperlukan */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Akses ditolak */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Data tidak ditemukan */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Konflik data atau status */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Input tidak sah */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  configure_slot_api_v1_semesters__semester_id__commitments_slots__slot_id__put: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        semester_id: string
+        slot_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SlotSettings']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+      /** @description Autentikasi diperlukan */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Akses ditolak */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Data tidak ditemukan */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Konflik data atau status */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Input tidak sah */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  list_placement_api_v1_semesters__semester_id__placement_requests_get: {
+    parameters: {
+      query?: {
+        limit?: number
+        offset?: number
+      }
+      header?: never
+      path: {
+        semester_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+      /** @description Autentikasi diperlukan */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Akses ditolak */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Data tidak ditemukan */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Konflik data atau status */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Input tidak sah */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  request_placement_api_v1_semesters__semester_id__placement_requests_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        semester_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PlacementInput']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+      /** @description Autentikasi diperlukan */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Akses ditolak */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Data tidak ditemukan */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Konflik data atau status */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Input tidak sah */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  handle_placement_api_v1_semesters__semester_id__placement_requests__request_id__patch: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        semester_id: string
+        request_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PlacementDecision']
       }
     }
     responses: {
@@ -4061,6 +4865,78 @@ export interface operations {
     requestBody: {
       content: {
         'application/json': components['schemas']['WeeklyInput']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+      /** @description Autentikasi diperlukan */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Akses ditolak */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Data tidak ditemukan */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Konflik data atau status */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Input tidak sah */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  reset_week_api_v1_semesters__semester_id__weeks__week__delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        semester_id: string
+        week: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DecisionInput']
       }
     }
     responses: {
@@ -4278,6 +5154,145 @@ export interface operations {
     responses: {
       /** @description Successful Response */
       200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+      /** @description Autentikasi diperlukan */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Akses ditolak */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Data tidak ditemukan */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Konflik data atau status */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Input tidak sah */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  week_list_api_v1_semesters__semester_id__weeks_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        semester_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+      /** @description Autentikasi diperlukan */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Akses ditolak */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Data tidak ditemukan */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Konflik data atau status */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Input tidak sah */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  initialize_week_api_v1_semesters__semester_id__weeks__week__initialize_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        semester_id: string
+        week: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['InitializeWeek']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
         headers: {
           [name: string]: unknown
         }

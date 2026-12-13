@@ -1,6 +1,9 @@
 from pathlib import Path
 
+from uuid import uuid4
+
 import psycopg
+from psycopg.types.json import Jsonb
 import pytest
 
 from backend.app.db import migrate
@@ -29,6 +32,7 @@ def test_fresh_operational_migration_has_private_relations(migration_dsn):
     with psycopg.connect(migration_dsn) as db:
         assert db.execute("SELECT name FROM piketopt_meta.migrations ORDER BY name").fetchall() == [
             (BASELINE.name,), (FORWARD.name,), ("202612130002_weekly_preparation.sql",),
+        ("202612130003_regular_version_guard.sql",),
         ]
         for relation in ("placement_requests", "semester_group_capacity", "semester_slot_settings"):
             assert db.execute(
@@ -73,9 +77,23 @@ def test_upgrade_preserves_legacy_demand_and_commitments(migration_dsn):
     with psycopg.connect(migration_dsn) as db:
         assert db.execute("SELECT to_regclass('piketopt.placement_requests')").fetchone() == (None,)
 
+    identifier = uuid4()
+    snapshot = Jsonb({"assignments": [{"key": "R1"}] * 3})
+    with psycopg.connect(migration_dsn) as db:
+        db.execute("SET LOCAL search_path=piketopt,pg_catalog")
+        db.execute(
+            "INSERT INTO schedules (id,semester_id,week,kind,input_stamp) VALUES (%s,'TERM',1,'REGULER','[]')",
+            (identifier,),
+        )
+        db.execute("INSERT INTO schedule_versions (id,schedule_id,version,snapshot) VALUES ('legacy',%s,0,%s)",
+                   (identifier, snapshot))
     migrate(migration_dsn)
     with psycopg.connect(migration_dsn) as db:
         db.execute("SET LOCAL search_path=piketopt,pg_catalog")
+        assert db.execute("SELECT id FROM schedule_versions").fetchone() == ("legacy",)
+        with pytest.raises(psycopg.errors.CheckViolation), db.transaction():
+            db.execute("""INSERT INTO schedule_versions (id,schedule_id,version,parent_id,snapshot)
+                          VALUES ('over-limit',%s,1,'legacy',%s)""", (identifier, snapshot))
         assert db.execute("SELECT workers FROM regular_demand").fetchone() == (3,)
         assert db.execute("SELECT capacity FROM semester_slot_settings").fetchone() == (5,)
         assert db.execute("SELECT status,count(*) FROM commitments GROUP BY status ORDER BY status").fetchall() == [

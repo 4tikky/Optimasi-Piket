@@ -26,7 +26,7 @@ from piketopt.rescheduling.models import (
 
 from . import optimizer
 from .common import Admin, App, Limit, Offset, Student, User, page
-from .context import audit, context, semester_row
+from .context import audit, context, monday_for, semester_row
 from .errors import APIError
 from .schemas import (
     CatalogApprovalInput,
@@ -48,6 +48,7 @@ from .workflow import (
     execution,
     load_service,
     new_schedule,
+    regular_limit_exceeded,
     root,
     save_version,
     save_workflow,
@@ -204,11 +205,52 @@ def schedule_detail(schedule_id: UUID, app: App, user: User):
     with app.db.transaction() as db:
         row = visible_root(db, schedule_id, user)
         latest = versions(db, schedule_id)[-1]
+        snapshot = public_snapshot(latest["snapshot"], user)
+        stored = decode(Snapshot, latest["snapshot"])
+        baseline = row["workflow"].get("baseline", {})
+        assignments = snapshot["assignments"]
+        used_slots = {item["key"] for item in assignments}
+        used_students = {item["santri_id"] for item in assignments}
+        names = {item["id"]: item["display_name"] for item in db.execute(
+            "SELECT id,coalesce(display_name,id) AS display_name FROM students WHERE id=ANY(%s)",
+            (list(used_students),),
+        )}
+        term = semester_row(db, row["semester_id"])
+        start = monday_for(term, row["week"])
+        deadline = min((item.starts for item in stored.assignments), default=None)
+        conflict = regular_limit_exceeded(stored)
+        publication = None
+        if user.role == "ADMIN":
+            week = db.execute(
+                "SELECT input_version FROM weeks WHERE semester_id=%s AND number=%s",
+                (row["semester_id"], row["week"]),
+            ).fetchone()
+            stamp = [term["roster_version"], week["input_version"], term["history_version"]]
+            occupied = db.execute(
+                """SELECT 1 FROM schedules WHERE semester_id=%s AND week=%s AND kind=%s AND published AND id<>%s""",
+                (row["semester_id"], row["week"], row["kind"], schedule_id),
+            ).fetchone()
+            reason = None
+            if conflict:
+                reason = "Jadwal melampaui batas dua pekerja Reguler."
+            elif not deadline or deadline <= app.clock():
+                reason = "Batas penerbitan sudah lewat atau tidak ada tugas. Draf historis hanya untuk simulasi."
+            elif not term["active"]:
+                reason = "Semester tidak aktif."
+            elif stamp != row["input_stamp"]:
+                reason = "Input berubah setelah optimasi. Buat draf baru."
+            elif occupied:
+                reason = "Jadwal lain untuk minggu ini sudah diterbitkan."
+            publication = {"deadline": deadline, "monday": start,
+                           "allowed": bool(not row["published"] and row["run_id"] and not reason), "reason": reason}
         return {
-            "id": schedule_id,
-            "version": latest["version"],
-            "published": row["published"],
-            "snapshot": public_snapshot(latest["snapshot"], user),
+            "id": schedule_id, "version": latest["version"], "published": row["published"],
+            "snapshot": snapshot, "names": names, "publication": publication,
+            "slots": {key: value for key, value in baseline.get("slots", {}).items()
+                      if user.role == "ADMIN" or key in used_slots},
+            "demand": baseline.get("demand", {}) if user.role == "ADMIN" else {},
+            "task_names": {key: value.get("jenis_pekerjaan", key) for key, value in baseline.get("jobs", {}).items()
+                           if user.role == "ADMIN" or key in used_slots},
         }
 
 
@@ -299,6 +341,8 @@ def publish(schedule_id: UUID, body: DecisionInput, app: App, user: Admin):
         if row["published"] or not row["run_id"]:
             raise APIError(409, "NOT_PUBLISHABLE", "Hanya draf hasil optimasi yang dapat diterbitkan.")
         snapshot = decode(Snapshot, versions(db, schedule_id)[0]["snapshot"])
+        if regular_limit_exceeded(snapshot):
+            raise APIError(409, "REGULAR_WORKER_LIMIT", "Draf melebihi dua pekerja per slot.")
         _, _, stamp = context(db, row["semester_id"], row["week"])
         if stamp != row["input_stamp"]:
             raise APIError(409, "STALE_DRAFT", "Input berubah setelah optimasi. Buat optimasi baru.")

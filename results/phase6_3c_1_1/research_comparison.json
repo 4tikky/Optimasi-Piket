@@ -1,0 +1,151 @@
+{
+  "scenario_inventory": {
+    "a_cold_start": {
+      "rows": 48,
+      "source_sha256": "e4e572e64b9002004fd5b7475a12591d84a19903257cca911308b8f28ecc74d7",
+      "above_two": []
+    },
+    "b_with_history": {
+      "rows": 120,
+      "source_sha256": "de3628f4517f282e06002db53b63f5caf0776a9bd497abbd7279dc57379d48e6",
+      "above_two": [
+        {
+          "semester": "2026-GENAP",
+          "week": 5,
+          "slot": "R001",
+          "workers": 3
+        }
+      ]
+    },
+    "c_reguler_buntu": {
+      "rows": 24,
+      "source_sha256": "80a4095f5b4af9e36ba2faedea7a6899f85bac129c611cbd1b6bbc40e2c24686",
+      "above_two": []
+    },
+    "c_reguler_disetujui": {
+      "rows": 24,
+      "source_sha256": "80a4095f5b4af9e36ba2faedea7a6899f85bac129c611cbd1b6bbc40e2c24686",
+      "above_two": []
+    },
+    "c_reguler_ringan": {
+      "rows": 24,
+      "source_sha256": "80a4095f5b4af9e36ba2faedea7a6899f85bac129c611cbd1b6bbc40e2c24686",
+      "above_two": []
+    },
+    "c_roan_10": {
+      "rows": 24,
+      "source_sha256": "80a4095f5b4af9e36ba2faedea7a6899f85bac129c611cbd1b6bbc40e2c24686",
+      "above_two": []
+    },
+    "c_roan_3": {
+      "rows": 24,
+      "source_sha256": "80a4095f5b4af9e36ba2faedea7a6899f85bac129c611cbd1b6bbc40e2c24686",
+      "above_two": []
+    },
+    "d_transisi_libur": {
+      "rows": 96,
+      "source_sha256": "9b6120ad327b2b64033fdff37ce2db8204419435e6c67da98e7db4ae466efb48",
+      "above_two": []
+    }
+  },
+  "targeted_experiment": {
+    "config_sha256": "19bdb9c99be0f96931e9ff700adeb3b0a3e043c0e75a1466a1a62e3b1a7d77f0",
+    "seed": 42,
+    "corrected_demand_sha256": "6abad27d1cb339418c34a387c201ab22a9eec8e731e29c031998eba1f4e6c80f",
+    "change": {
+      "semester": "2026-GENAP",
+      "week": 5,
+      "slot": "R001",
+      "before": 3,
+      "after": 2
+    },
+    "runs": {
+      "original": {
+        "assignments": 46,
+        "evaluations": 4685,
+        "baselines": [
+          {
+            "metode": "GA",
+            "status": "LAYAK",
+            "fitness": 0.1106191552541771,
+            "runtime_detik": 1.0866937679998045,
+            "pelanggaran": 0,
+            "gap_absolut": 0.0,
+            "gap_persen": 0.0
+          },
+          {
+            "metode": "Referensi",
+            "status": "LAYAK",
+            "fitness": 0.1106191552541771,
+            "runtime_detik": 0.0002437159996588889,
+            "pelanggaran": 0
+          },
+          {
+            "metode": "Random Feasible",
+            "status": "LAYAK",
+            "fitness": 0.5107388201923503,
+            "runtime_detik": 0.0002389870001024974,
+            "pelanggaran": 0
+          },
+          {
+            "metode": "Greedy",
+            "status": "LAYAK",
+            "fitness": 0.1106191552541771,
+            "runtime_detik": 0.004608342000210541,
+            "pelanggaran": 0
+          },
+          {
+            "metode": "Eksak per slot",
+            "status": "LAYAK",
+            "fitness": 0.1106191552541771,
+            "runtime_detik": 0.004485692999878665,
+            "pelanggaran": 0
+          }
+        ]
+      },
+      "corrected": {
+        "assignments": 45,
+        "evaluations": 4685,
+        "baselines": [
+          {
+            "metode": "GA",
+            "status": "LAYAK",
+            "fitness": 0.10968399592252795,
+            "runtime_detik": 1.0496523430001616,
+            "pelanggaran": 0,
+            "gap_absolut": 0.0,
+            "gap_persen": 0.0
+          },
+          {
+            "metode": "Referensi",
+            "status": "REFERENSI_TIDAK_LAYAK",
+            "fitness": null,
+            "runtime_detik": 2.470599974913057e-05,
+            "catatan": "Daftar posisi reguler tidak lengkap atau duplikat."
+          },
+          {
+            "metode": "Random Feasible",
+            "status": "LAYAK",
+            "fitness": 0.5153109072375127,
+            "runtime_detik": 0.000539548999768158,
+            "pelanggaran": 0
+          },
+          {
+            "metode": "Greedy",
+            "status": "LAYAK",
+            "fitness": 0.10968399592252795,
+            "runtime_detik": 0.004510168999786401,
+            "pelanggaran": 0
+          },
+          {
+            "metode": "Eksak per slot",
+            "status": "LAYAK",
+            "fitness": 0.10968399592252795,
+            "runtime_detik": 0.008296836000226904,
+            "pelanggaran": 0
+          }
+        ]
+      }
+    }
+  }
+}

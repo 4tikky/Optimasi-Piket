@@ -16,6 +16,7 @@ import type {
   Weekly,
 } from './api/types'
 import { usePeriod } from './app'
+import { MultiweekDrafts } from './multiweek'
 import { Convergence } from './dashboards'
 import {
   Badge,
@@ -80,14 +81,69 @@ export function Calendar({ items, weekStart }: { items: Assignment[]; weekStart?
     </div>
   )
 }
-function AssignmentTable({ rows }: { rows: Assignment[] }) {
+function AssignmentTable({ rows, names = {} }: { rows: Assignment[]; names?: Record<string, string> }) {
   return (
     <Table
       head={['Tanggal · WIB', 'Slot / tugas', 'Posisi', 'Santri']}
-      rows={rows.map((a) => [`${date(a.tanggal)} · ${a.jam.slice(0, 5)}`, a.key, a.posisi, a.santri_id])}
+      rows={rows.map((a) => [`${date(a.tanggal)} · ${a.jam.slice(0, 5)}`, a.key, a.posisi, names[a.santri_id] ?? a.santri_id])}
     />
   )
 }
+function RegularMatrix({ schedule, assignments, student }: { schedule: ScheduleDetail; assignments: Assignment[]; student?: boolean }) {
+  const [location, setLocation] = useState('')
+  const slots = Object.entries(schedule.slots ?? {})
+  const locations = ['Ndalem Ibu', 'Ndalem Umi'].filter((value) => !location || value === location)
+  const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu']
+  return <div className="stack">
+    <Field label="Lokasi Reguler"><select value={location} onChange={(event) => setLocation(event.target.value)}>
+      <option value="">Semua lokasi</option>
+      <option>Ndalem Ibu</option>
+      <option>Ndalem Umi</option>
+    </select></Field>
+    <Table head={['Lokasi dan shift', ...days]} rows={locations.flatMap((place) => ['07:00', '16:00'].map((clock) => [
+      <div className="stack"><strong>{place}</strong><small>{clock === '07:00' ? 'Pagi' : 'Sore'} · {clock} WIB</small></div>,
+      ...days.map((day) => {
+        const entry = slots.find(([, slot]) => slot.lokasi === place && slot.jam === clock && slot.hari === day)
+        if (!entry) return '—'
+        const [key] = entry
+        const assigned = assignments.filter((item) => item.key === key)
+        const demand = schedule.demand?.[key]
+        const target = demand?.desired_workers ?? demand?.kebutuhan_petugas
+        return <div className={place === 'Ndalem Ibu' ? 'regular-cell ibu' : 'regular-cell umi'}>
+          {assigned.length > 0 && <ul>{assigned.map((item) => <li key={item.assignment_id}>
+            {schedule.names?.[item.santri_id] ?? item.santri_id}
+          </li>)}</ul>}
+          {!student && target !== undefined && <small>
+            {target === 0 ? 'Nonaktif' : `${assigned.length}/${target} petugas`}
+          </small>}
+          {assigned.length > 2 ? <Badge tone="warning">Melebihi batas</Badge>
+            : !student && target !== undefined && assigned.length < target ? <Badge tone="warning">Kurang {target - assigned.length}</Badge> : null}
+        </div>
+      }),
+    ]))} />
+  </div>
+}
+
+function RoanBoard({ schedule, snapshot, student }: { schedule: ScheduleDetail; snapshot: ScheduleDetail['snapshot']; student?: boolean }) {
+  const [location, setLocation] = useState('')
+  const locations = [...new Set(snapshot.tasks.map((task) => task.lokasi))].sort()
+  const rows = snapshot.tasks.filter((task) => !location || task.lokasi === location)
+  return <div className="stack">
+    <Field label="Lokasi tugas Roan"><select value={location} onChange={(event) => setLocation(event.target.value)}>
+      <option value="">Semua lokasi</option>
+      {locations.map((value) => <option key={value}>{value}</option>)}
+    </select></Field>
+    <Table head={student ? ['Tugas','Lokasi','Santri'] : ['Tugas','Lokasi','Status','Kapasitas','Santri']} rows={rows.map((task) => {
+      const names = snapshot.assignments.filter((item) => item.key === task.tugas_id).map((item) =>
+        schedule.names?.[item.santri_id] ?? item.santri_id)
+      const title = schedule.task_names?.[task.tugas_id] ?? task.kategori ?? task.tugas_id
+      return student ? [title, task.lokasi, names.join(', ')] : [
+        title, task.lokasi, <Status value={task.status} />, task.kapasitas, names.join(', ') || '—',
+      ]
+    })} />
+  </div>
+}
+
 export function ReasonDialog({
   title,
   action,
@@ -141,6 +197,7 @@ function ScheduleView({
   student?: boolean
   onOpenLeave?: (a: Assignment) => void
 }) {
+  const regular = schedule.snapshot.jenis_piket === 'REGULER'
   const [display, setDisplay] = useState<'kalender' | 'tabel'>('kalender')
   const [version, setVersion] = useState<number | null>(null)
   const [fetchVersions, setFetchVersions] = useState(false)
@@ -233,16 +290,17 @@ function ScheduleView({
       )}
       <div className="tabs">
         <button type="button" aria-pressed={display === 'kalender'} onClick={() => setDisplay('kalender')}>
-          Kalender
+          {regular ? 'Matriks Reguler' : 'Tugas Roan'}
         </button>
         <button type="button" aria-pressed={display === 'tabel'} onClick={() => setDisplay('tabel')}>
           Tabel
         </button>
       </div>
       {display === 'kalender' ? (
-        <Calendar items={snapshot.assignments} />
+        regular ? <RegularMatrix schedule={schedule} assignments={snapshot.assignments} student={student} />
+          : <RoanBoard schedule={schedule} snapshot={snapshot} student={student} />
       ) : (
-        <AssignmentTable rows={snapshot.assignments} />
+        <AssignmentTable rows={snapshot.assignments} names={schedule.names} />
       )}
       {student && version === null && snapshot.assignments.length > 0 && (
         <div className="row">
@@ -277,8 +335,8 @@ function Feasibility({ weekly, kind }: { weekly: Weekly; kind: RunKind }) {
         data.slots && (
           <div className="scroll-limit">
             <Table
-              head={['Slot', 'Kebutuhan', 'Kandidat layak']}
-              rows={data.slots.map((s) => [s.slot_id, s.required, s.eligible])}
+              head={['Slot', 'Target', 'Kebutuhan efektif', 'Kandidat layak', 'Kekurangan calon']}
+              rows={data.slots.map((s) => [s.slot_id, s.required, s.effective ?? s.required, s.eligible, Math.max(s.unfilled ?? 0, s.required - s.eligible, 0)])}
             />
           </div>
         )
@@ -347,13 +405,15 @@ export function RunSummary({ run }: { run: Run }) {
   )
 }
 export function Schedules({ kind, student = false }: { kind?: RunKind; student?: boolean }) {
-  const { semester, week } = usePeriod()
+  const { semester, week, weeks } = usePeriod()
+  const [batchRunning, setBatchRunning] = useState(false)
   const [params, setParams] = useSearchParams()
   const [filter, setFilter] = useState<RunKind | ''>('')
   const [offset, setOffset] = useState(0)
   const [showFeasible, setShowFeasible] = useState(false)
   const [seed, setSeed] = useState(42)
   const [provisional, setProvisional] = useState('')
+  const [shortage, setShortage] = useState('')
   const [catalog, setCatalog] = useState(params.get('katalog') ?? '')
   const [run, setRun] = useState<Run | null>(null)
   const [publish, setPublish] = useState(false)
@@ -395,6 +455,7 @@ export function Schedules({ kind, student = false }: { kind?: RunKind; student?:
       semester_id: semester,
       week,
       seed,
+      ...(kind === 'regular' && shortage.trim() ? { shortage_reason: shortage.trim() } : {}),
       ...(provisional.trim() ? { provisional_reason: provisional.trim() } : {}),
       ...(catalog.trim() ? { catalog_id: catalog.trim() } : {}),
     }
@@ -445,6 +506,9 @@ export function Schedules({ kind, student = false }: { kind?: RunKind; student?:
                     onChange={(e) => setSeed(e.target.valueAsNumber)}
                   />
                 </Field>
+                {kind === 'regular' && <Field label="Alasan jika menyetujui kekurangan petugas">
+                  <input value={shortage} maxLength={500} onChange={(event) => setShortage(event.target.value)} />
+                </Field>}
                 {kind === 'roan' && (
                   <>
                     <Field label="Alasan provisional (opsional)">
@@ -459,7 +523,7 @@ export function Schedules({ kind, student = false }: { kind?: RunKind; student?:
                     </Field>
                   </>
                 )}
-                <Button disabled={!semester || !week || optimize.isPending} type="submit">
+                <Button disabled={!semester || !week || optimize.isPending || batchRunning} type="submit">
                   <Play size={15} />
                   {optimize.isPending ? 'Menjalankan optimasi…' : `Buat draf ${boardKind(kind)}`}
                 </Button>
@@ -495,6 +559,9 @@ export function Schedules({ kind, student = false }: { kind?: RunKind; student?:
             </div>
           </Panel>
         )}
+        {!student && kind === 'regular' && semester && weeks && !optimize.isPending && <MultiweekDrafts
+          key={semester} semester={semester} current={week} weeks={weeks.items} seed={seed} shortage={shortage}
+          onOpen={pick} onRunning={setBatchRunning} />}
         {result && <RunSummary run={result} />}
         <Panel
           title={student ? 'Daftar jadwal terbit' : 'Daftar jadwal'}
@@ -545,6 +612,7 @@ export function Schedules({ kind, student = false }: { kind?: RunKind; student?:
               detail.data &&
               !detail.data.published && (
                 <Button
+                  disabled={detail.data.publication?.allowed === false}
                   onClick={() => {
                     publishReq.reset()
                     setPublish(true)
@@ -556,7 +624,13 @@ export function Schedules({ kind, student = false }: { kind?: RunKind; student?:
             }
           >
             <Load query={detail}>
-              {(data) => (
+              {(data) => (<>
+                {!student && !data.published && data.publication && <div className="notice">
+                  {data.publication.deadline && <p>Batas penerbitan {new Intl.DateTimeFormat('id-ID', {
+                    dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta',
+                  }).format(new Date(data.publication.deadline))} WIB</p>}
+                  {data.publication.reason && <p>{data.publication.reason}</p>}
+                </div>}
                 <ScheduleView
                   key={data.id}
                   schedule={data}
@@ -566,7 +640,7 @@ export function Schedules({ kind, student = false }: { kind?: RunKind; student?:
                     setLeave(a)
                   }}
                 />
-              )}
+              </>)}
             </Load>
             {message && success(message)}
           </Panel>

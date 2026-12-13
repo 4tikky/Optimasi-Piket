@@ -805,3 +805,56 @@ def test_week_initialization_confirmation_copy_and_reset(demo):
         demo.clock = datetime(2026, 6, 1, 0, tzinfo=WIB)
         assert client.put(week, headers=admin, json=payload).status_code == 409
         assert ok(client.get(week, headers=admin))["attendance_confirmed"]
+
+
+def test_four_week_drafts_keep_shortages_separate_from_actual_history(demo):
+    demo.clock = datetime(2026, 6, 1, 9, tzinfo=WIB)
+    prefix = f"{BASE}/semesters/BATCH"
+    admin = demo.headers()
+    store = Database(demo.settings.dsn)
+    with demo.client() as client:
+        ok(client.post(f"{BASE}/semesters", headers=admin, json={
+            "id": "BATCH", "starts": "2026-06-08", "ends": "2026-07-05", "active": True,
+        }), 201)
+        ok(client.put(f"{prefix}/memberships", headers=admin, json={"student_id": "S001"}))
+        with store.transaction() as db:
+            slot = db.execute(
+                """SELECT t.id FROM slots t JOIN students s ON s.id='S001'
+                   JOIN complexes c ON c.id=s.complex_id AND c.duty_group=t.payload->>'kelompok_piket'
+                   ORDER BY t.id LIMIT 1"""
+            ).fetchone()["id"]
+        ok(client.put(f"{prefix}/commitments/manual", headers=admin, json={
+            "student_id": "S001", "slot_id": slot, **EXPLANATION,
+        }))
+        drafts = {}
+        base = f"{BASE}/optimization/regular"
+        common = {"semester_id": "BATCH", "shortage_reason": "Gladi terbatas dengan satu santri"}
+        for week in range(1, 5):
+            path = f"{prefix}/weeks/{week}"
+            ok(client.post(f"{path}/initialize", headers=admin, json={"confirmed": True}), 201)
+            # The full-save path is separately tested. Confirm the synthetic fixture here.
+            with store.transaction() as db:
+                db.execute("UPDATE weeks SET attendance_confirmed=true WHERE semester_id='BATCH' AND number=%s", (week,))
+            if week == 1:
+                blocked = ok(client.post(base, headers=admin, json={"semester_id": "BATCH", "week": week}), 200)
+                assert blocked["status"] == "INFEASIBLE"
+            headers = admin | {"Idempotency-Key": f"batch-{week}"}
+            draft = ok(client.post(base, headers=headers, json=common | {"week": week}), 200)
+            assert draft["status"] == "COMPLETED"
+            slots = {item["slot_id"]: item for item in draft["diagnostics"]["slots"]}
+            assert slots[slot] == {"slot_id": slot, "required": 2, "effective": 1, "eligible": 1, "unfilled": 1}
+            assert sum(row["unfilled"] == 2 for row in slots.values()) == 23
+            assert not draft["diagnostics"]["fully_staffed"]
+            assert ok(client.post(base, headers=headers, json=common | {"week": week}), 200)["id"] == draft["id"]
+            drafts[week] = draft["schedule_id"]
+        with store.transaction() as db:
+            assert db.execute("SELECT count(*) AS n FROM execution_events WHERE semester_id='BATCH'").fetchone()["n"] == 0
+            db.execute("UPDATE weeks SET input_version=input_version+1 WHERE semester_id='BATCH' AND number=4")
+        stale = client.post(base, headers=admin | {"Idempotency-Key": "batch-4"}, json=common | {"week": 4})
+        assert stale.status_code == 409 and stale.json()["error"]["code"] == "STALE_INPUT"
+        first = ok(client.get(f"{BASE}/schedules/{drafts[1]}", headers=admin))
+        assert first["publication"]["allowed"] and len(first["snapshot"]["assignments"]) == 1
+        ok(client.post(f"{BASE}/schedules/{drafts[1]}/publish", headers=admin, json=EXPLANATION))
+        other = ok(client.get(f"{BASE}/schedules/{drafts[2]}", headers=admin))
+        assert not other["published"]
+        assert client.get(f"{BASE}/schedules/{drafts[2]}", headers=demo.headers("S001")).status_code == 404

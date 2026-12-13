@@ -1,8 +1,12 @@
-requirement,layer,phase,status
-Kapasitas per semester dan kelompok,DDL dan trigger,B,implemented
-Pemisahan kapasitas komitmen dan maksimal dua pekerja,CHECK untuk tulis baru,B,implemented
-Periode pendaftaran dan arsip semester,Kolom semester,B,implemented
-Penempatan bantuan,Tabel privat,B,implemented
-Komitmen langsung dan manajemen lifecycle,API dan UI,CD,pending
-Inisialisasi mingguan dan kekurangan staf,API dan UI,EF,pending
-Draf multi-minggu,API dan UI,G,pending
+requirement,layer,stage,evidence
+Kapasitas per semester dan kelompok,DDL trigger API UI,BCD,test_operational_migration.py
+Pemisahan kapasitas komitmen dan maksimal dua pekerja,DDL API optimizer publikasi,BEF,test_operational_migration.py
+Periode pendaftaran dan arsip semester,DDL API UI,BCD,commitments.spec.ts
+Penempatan bantuan,DDL API UI,BCD,commitments.spec.ts
+Komitmen langsung dengan kelompok dan konfirmasi,API dan UI,CD,test_persisted_api.py dan commitments.spec.ts
+Inisialisasi mingguan dan penyalinan,API dan UI,E,weekly.spec.ts
+Matriks Reguler serta kekurangan tenaga,API optimizer UI,F,multiweek.spec.ts
+Draf beberapa minggu dengan publikasi independen,Antrean UI dan API,G,multiweek.spec.ts
+Integrasi Roan dan pelaksanaan riil,API dan browser,H,workflow.spec.ts
+Integritas dan varian eksperimen baru,Inventaris dan eksperimen,I,research_comparison.json
+Gladi sintetis dan urutan deployment,Dokumentasi dan manifest,K,prepare_operational_demo.py

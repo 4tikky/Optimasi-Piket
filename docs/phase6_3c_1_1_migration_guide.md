@@ -16,3 +16,5 @@ Default kapasitas AB adalah 5, DS adalah 4. Migrasi menyimpan override per slot 
 ## Fixture penelitian
 
 Seed operasional lokal skema baru memiliki penyesuaian terukur untuk R001 pada minggu 5, dari 3 menjadi 2 pekerja. Kode seed melaporkan override ini. CSV asli, seed SQL lama, dan eksekusi historis dipertahankan. Migrasi tidak menjalankan seed.
+
+Migrasi `202612130002_weekly_preparation.sql` menambahkan konfirmasi grid dan target. Migrasi `202612130003_regular_version_guard.sql` menambahkan trigger versi Reguler baru. Validasi akhir memeriksa bahwa trigger aktif. Versi lama yang melebihi batas tetap tersedia untuk inspeksi dan tercatat saat preflight. Rekonsiliasi versi terbit memerlukan keputusan Pengurus melalui proses yang disetujui.

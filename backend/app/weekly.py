@@ -88,13 +88,26 @@ def serialize(db, semester_id, week, *, include_rows=True):
     if include_rows:
         result.update(
             availability=db.execute(
-                "SELECT student_id,slot_id,present,available FROM availability WHERE semester_id=%s AND week=%s ORDER BY student_id,slot_id",
-                (semester_id, week),
+                """SELECT m.student_id,t.id AS slot_id,coalesce(a.present,false) AS present,
+                   coalesce(a.available,false) AS available
+                   FROM memberships m JOIN students s ON s.id=m.student_id CROSS JOIN slots t
+                   LEFT JOIN availability a ON a.semester_id=%s AND a.week=%s AND a.student_id=m.student_id AND a.slot_id=t.id
+                   WHERE m.semester_id=%s AND m.active AND s.active ORDER BY m.student_id,t.id""",
+                (semester_id, week, semester_id),
+            ).fetchall() if not attendance else db.execute(
+                """SELECT student_id,slot_id,present,available FROM availability
+                   WHERE semester_id=%s AND week=%s ORDER BY student_id,slot_id""", (semester_id, week),
             ).fetchall(),
             demand=list(current.demand.values()),
             participants=db.execute(
-                "SELECT student_id,status FROM roan_participants WHERE semester_id=%s AND week=%s ORDER BY student_id",
-                (semester_id, week),
+                """SELECT m.student_id,coalesce(r.status,'TIDAK_HADIR') AS status FROM memberships m
+                   JOIN students s ON s.id=m.student_id LEFT JOIN roan_participants r
+                     ON r.semester_id=m.semester_id AND r.student_id=m.student_id AND r.week=%s
+                   WHERE m.semester_id=%s AND m.active AND s.active ORDER BY m.student_id""",
+                (week, semester_id),
+            ).fetchall() if not attendance else db.execute(
+                """SELECT student_id,status FROM roan_participants
+                   WHERE semester_id=%s AND week=%s ORDER BY student_id""", (semester_id, week),
             ).fetchall(),
             tasks=list(current.jobs.values()),
             merges=db.execute(
@@ -272,8 +285,9 @@ def slot_policies(db, semester_id):
 
 
 def regular_target(row, active, holiday):
-    target = row.desired_workers if row.desired_workers is not None else (2 if active and not holiday else row.workers)
-    if row.workers > target or (not active and row.workers) or (
+    default = 2 if active and not holiday else row.workers
+    target = row.desired_workers if row.desired_workers is not None else default
+    if row.workers > target or (not active and (row.workers or target)) or (
         active and not holiday and (target != 2 or row.workers == 0) and not row.exception_reason
     ):
         raise APIError(422, "REGULAR_DEMAND", "Periksa target, status slot dan alasan pengecualian Reguler.")

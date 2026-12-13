@@ -235,8 +235,8 @@ export function Master() {
             tab === 'santri' ? (
               <input
                 className="query-select"
-                aria-label="Cari ID santri"
-                placeholder="Cari ID santri"
+                aria-label="Cari ID atau nama santri"
+                placeholder="Cari ID atau nama santri"
                 value={filter}
                 onChange={(e) => {
                   setFilter(e.target.value)
@@ -603,7 +603,9 @@ function WeekEditor({ path, initial, readOnly }: { path: string; initial: Weekly
                   head={['Slot', 'Target', 'Kebutuhan efektif', 'Alasan pengecualian']}
                   rows={demand.map((x, i) => [
                     slotLabels.get(x.slot_id) ?? x.slot_id,
-                    x.desired_workers ?? 2,
+                    <input aria-label={`Target ${x.slot_id}`} type="number" min={0} max={2} required value={x.desired_workers ?? 2}
+                      onChange={(event) => setDemand((before) => before.map((row, index) =>
+                        index === i ? { ...row, desired_workers: Number(event.target.value) } : row))} />,
                     <input
                       type="number"
                       min={0}

@@ -1,3 +1,4 @@
+from collections import Counter
 from dataclasses import replace
 from uuid import UUID, uuid4
 
@@ -5,6 +6,7 @@ from pydantic import TypeAdapter
 
 from piketopt.history import PENDING
 from piketopt.rescheduling.models import (
+    REGULAR,
     Actor,
     Approval,
     CatalogApproval,
@@ -47,7 +49,15 @@ def versions(db, schedule_id):
     ).fetchall()
 
 
+def regular_limit_exceeded(snapshot):
+    return snapshot.jenis_piket == REGULAR and any(
+        count > 2 for count in Counter(item.key for item in snapshot.assignments).values()
+    )
+
+
 def save_version(db, schedule_id, snapshot, number, revision=None):
+    if regular_limit_exceeded(snapshot):
+        raise APIError(409, "REGULAR_WORKER_LIMIT", "Jadwal Reguler melebihi dua pekerja per slot.")
     db.execute(
         "INSERT INTO schedule_versions VALUES (%s,%s,%s,%s,%s,%s)",
         (

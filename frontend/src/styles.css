@@ -505,6 +505,7 @@ input[type='checkbox'] {
   margin-bottom: 2px;
 }
 .chart {
+  overflow: clip;
   height: 240px;
   width: 100%;
   min-width: 0;
@@ -1126,3 +1127,12 @@ dialog .actions {
   background: var(--surface);
   padding: 8px 0;
 }
+
+.regular-cell {
+  min-width: 98px;
+  padding: 6px;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.regular-cell.ibu { background: #e8f0e8; }
+.regular-cell.umi { background: #f5efe0; }

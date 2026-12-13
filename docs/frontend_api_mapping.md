@@ -22,3 +22,5 @@ Pagination memakai `items`, `limit`, `offset`, dan `next_offset`. Optimasi mengi
 [Kontrak backend](api_contract.md) · [Tipe yang dihasilkan](../frontend/src/api/schema.ts)
 
 Phase 6.3C.1.1 menggunakan endpoint matriks dan bantuan penempatan pada Komitmen Semester dan Komitmen Saya. Dialog konfirmasi Santri mengirim `confirmed: true` setelah kotak persetujuan dipilih. Data Induk menampilkan status lifecycle semester dan memasukkan nama tampil melalui endpoint Santri. Kontrak lengkap ada di `api_contract.md`.
+
+Pemilih minggu pada header menggunakan GET daftar minggu. Halaman Input Mingguan menyediakan inisialisasi dan konfirmasi grid. Piket Reguler menampilkan matriks memakai metadata dari detail jadwal. Panel beberapa minggu mengirim permintaan optimasi berurutan. Detail draf menampilkan tenggat, status dan alasan penolakan penerbitan.
