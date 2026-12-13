@@ -138,3 +138,10 @@ Daftar semester menyertakan status berdasarkan WIB. Pengurus dapat mengarsipkan 
 - POST `/semesters/{id}/commitments` membutuhkan `slot_id` dan `confirmed: true`. `replace: true` diperlukan untuk mengganti pilihan. Hasil sah berstatus APPROVED.
 - PUT `/semesters/{id}/commitments/capacity/{group}`, PUT `.../commitments/slots/{slot_id}`, dan PUT `.../commitments/manual` memerlukan Pengurus dan alasan.
 - GET/POST `/semesters/{id}/placement-requests` mendukung daftar dan pengajuan. PATCH pada ID pengajuan memerlukan Pengurus dan alasan.
+
+### Minggu operasional
+
+- GET `/semesters/{id}/weeks` menyajikan daftar minggu, tanggal, kesiapan, publikasi dan default yang dihitung.
+- POST `/semesters/{id}/weeks/{week}/initialize` menerima konfirmasi eksplisit dan sumber opsional `copy_from`.
+- PUT input mingguan mengonfirmasi grid yang dikirim serta menerima target Reguler dan alasan pengecualian per slot.
+- DELETE minggu tanpa rujukan memerlukan alasan. Input historis dan jadwal terbit dilindungi.

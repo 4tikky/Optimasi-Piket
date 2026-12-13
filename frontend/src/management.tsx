@@ -1,6 +1,6 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
-import { id, queryPath, useRead, useWrite, weekPath, type Page } from './api/client'
-import type { Contract, Semester, Student, Weekly } from './api/types'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { ApiError, id, queryPath, useRead, useWrite, weekPath, type Page } from './api/client'
+import type { Contract, Semester, Slot, Student, Weekly } from './api/types'
 import { usePeriod } from './app'
 import { ReasonDialog } from './operations'
 import {
@@ -395,26 +395,53 @@ export function Master() {
 }
 
 export function WeeklyInputs() {
-  const { semester, week } = usePeriod()
+  const { semester, week, weeks } = usePeriod()
   const path = semester && week ? weekPath(semester, week) : null
   const query = useRead<Weekly>(path)
+  const selected = weeks?.items.find((entry) => entry.number === week)
+  const write = useWrite()
+  const [prepare, setPrepare] = useState(false)
+  const [copy, setCopy] = useState('')
   return (
     <>
       <PageTitle
         title="Input Mingguan"
         detail="Kelola kebutuhan reguler, kehadiran, peserta Roan, dan kapasitas tugas."
       />
-      {path ? (
-        <Load query={query}>{(data) => <WeekEditor key={path} path={path} initial={data} />}</Load>
+      {path && query.error instanceof ApiError && query.error.code === 'WEEK_NOT_FOUND' ? (
+        <Panel title="Input minggu ini belum disiapkan">
+          {selected && <p>{date(selected.starts)} – {date(selected.ends)} WIB</p>}
+          <p>Siapkan kebutuhan piket berdasarkan anggota dan komitmen semester aktif.</p>
+          {selected?.stage === 'HISTORICAL' ? <p>Minggu historis hanya dapat dibaca.</p>
+            : <Button onClick={() => { setCopy(''); write.reset(); setPrepare(true) }}>Siapkan Input Mingguan</Button>}
+        </Panel>
+      ) : path ? (
+        <Load query={query}>{(data) => <WeekEditor key={path} path={path} initial={data} readOnly={selected?.stage === 'HISTORICAL'} />}</Load>
       ) : (
         <Empty label="Pilih semester dan minggu operasional" />
       )}
+      {prepare && path && <Dialog title="Siapkan Input Mingguan" close={() => setPrepare(false)}>
+        <div className="stack">
+          <Field label="Sumber konfigurasi"><select value={copy} onChange={(event) => setCopy(event.target.value)}>
+            <option value="">Keanggotaan dan katalog semester</option>
+            {weeks?.items.filter((entry) => entry.prepared && entry.number < week).map((entry) => (
+              <option key={entry.number} value={entry.number}>Salin konfigurasi minggu {entry.number}</option>
+            ))}
+          </select></Field>
+          <p>Grid awal memuat asumsi berdasarkan keanggotaan dan komitmen. Konfirmasi kehadiran sebelum menjalankan optimasi.</p>
+          {write.error && <Failure error={write.error} />}
+          <Button disabled={write.isPending} onClick={() => write.mutate({
+            path: `${path}/initialize`, body: { confirmed: true, copy_from: copy ? Number(copy) : null },
+          }, { onSuccess: () => setPrepare(false) })}>Konfirmasi inisialisasi</Button>
+        </div>
+      </Dialog>}
     </>
   )
 }
-function WeekEditor({ path, initial }: { path: string; initial: Weekly }) {
-  const [demand, setDemand] = useState<Contract['Demand'][]>(() =>
-    (initial.demand ?? []).map((x) => ({ slot_id: x.slot_id, workers: x.kebutuhan_petugas })),
+type DemandRow = Contract['Demand'] & { desired_workers?: number; exception_reason?: string | null }
+function WeekEditor({ path, initial, readOnly }: { path: string; initial: Weekly; readOnly?: boolean }) {
+  const [demand, setDemand] = useState<DemandRow[]>(() =>
+    (initial.demand ?? []).map((x) => ({ slot_id: x.slot_id, workers: x.kebutuhan_petugas, desired_workers: x.desired_workers, exception_reason: x.exception_reason })),
   )
   const [people, setPeople] = useState(initial.participants ?? [])
   const [tasks, setTasks] = useState<Contract['TaskInput'][]>(() =>
@@ -430,6 +457,32 @@ function WeekEditor({ path, initial }: { path: string; initial: Weekly }) {
   const [attendance, setAttendance] = useState(initial.availability ?? [])
   const [dirtyPresence, setDirtyPresence] = useState<string[]>([])
   const [filter, setFilter] = useState('')
+  const [attendancePage, setAttendancePage] = useState(0)
+  const [dirty, setDirty] = useState(false)
+  const [confirmed, setConfirmed] = useState(initial.attendance_confirmed !== false)
+  const [resetting, setResetting] = useState(false)
+  const slots = useRead<Page<Slot>>('/regular-slots?limit=100')
+  const slotLabels = new Map(slots.data?.items.map((slot) => [slot.id, `${slot.payload.hari} · ${slot.payload.lokasi} · ${slot.payload.jam} WIB`]))
+  const personnel = attendance.filter((row) => `${row.student_id} ${row.slot_id} ${slotLabels.get(row.slot_id) ?? ''}`.toLowerCase().includes(filter.toLowerCase()))
+  useEffect(() => {
+    if (!dirty) return
+    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = true }
+    const check = (event: Event) => { if (!window.confirm('Perubahan input belum disimpan. Tinggalkan halaman?')) event.preventDefault() }
+    const nav = (event: MouseEvent) => {
+      if (event.target instanceof Element && event.target.closest('a[href]')) {
+        check(event)
+        if (event.defaultPrevented) event.stopPropagation()
+      }
+    }
+    window.addEventListener('beforeunload', warn)
+    window.addEventListener('piketopt-period-changing', check)
+    document.addEventListener('click', nav, true)
+    return () => {
+      window.removeEventListener('beforeunload', warn)
+      window.removeEventListener('piketopt-period-changing', check)
+      document.removeEventListener('click', nav, true)
+    }
+  }, [dirty])
   const [tab, setTab] = useState<'reguler' | 'roan' | 'kehadiran'>('reguler')
   const [holiday, setHoliday] = useState(initial.holiday?.holiday ?? false)
   const [reason, setReason] = useState(initial.holiday?.holiday_reason ?? '')
@@ -441,11 +494,13 @@ function WeekEditor({ path, initial }: { path: string; initial: Weekly }) {
   const capacity = tasks.filter((x) => x.status === 'AKTIF').reduce((a, b) => a + b.capacity, 0)
   const save = (e: FormEvent) => {
     e.preventDefault()
+    if (readOnly) return
+    const fullSave = tab === 'reguler' || !confirmed
     const common = { participants: people, tasks, merges }
     const body =
-      tab === 'roan'
+      !fullSave && tab === 'roan'
         ? common
-        : tab === 'reguler'
+        : fullSave
           ? {
               ...common,
               demand,
@@ -456,14 +511,16 @@ function WeekEditor({ path, initial }: { path: string; initial: Weekly }) {
           : { rows: attendance.filter((x) => dirtyPresence.includes(`${x.student_id}:${x.slot_id}`)) }
     write.mutate(
       {
-        path: tab === 'roan' ? `${path}/roan` : tab === 'kehadiran' ? `${path}/presence` : path,
-        method: tab === 'kehadiran' ? 'PATCH' : 'PUT',
+        path: fullSave ? path : tab === 'roan' ? `${path}/roan` : `${path}/presence`,
+        method: !fullSave && tab === 'kehadiran' ? 'PATCH' : 'PUT',
         body,
       },
       {
         onSuccess: () => {
           setMessage('Input mingguan tersimpan.')
-          if (tab === 'kehadiran') setDirtyPresence([])
+          if (fullSave || tab === 'kehadiran') setDirtyPresence([])
+          if (fullSave) setConfirmed(true)
+          setDirty(false)
         },
       },
     )
@@ -487,6 +544,8 @@ function WeekEditor({ path, initial }: { path: string; initial: Weekly }) {
         <p className="muted">
           {date(initial.monday)} – {date(initial.sunday)} · WIB
         </p>
+        {!confirmed && <p className="notice">Grid awal belum dikonfirmasi. Periksa kehadiran dan simpan konfirmasi sebelum optimasi.</p>}
+        {readOnly && <p className="notice">Minggu historis hanya dapat dibaca.</p>}
         {feasible && (
           <Load query={diagnostics}>
             {(data) => (
@@ -521,7 +580,8 @@ function WeekEditor({ path, initial }: { path: string; initial: Weekly }) {
             </button>
           ))}
         </div>
-        <form className="stack" onSubmit={save}>
+        <form className="stack" onSubmit={save} onChange={() => setDirty(true)}>
+          <fieldset className="stack" disabled={readOnly}>
           {tab === 'reguler' && (
             <>
               <label className="row">
@@ -540,13 +600,14 @@ function WeekEditor({ path, initial }: { path: string; initial: Weekly }) {
               )}
               <div className="scroll-limit">
                 <Table
-                  head={['Slot', 'Kebutuhan petugas']}
+                  head={['Slot', 'Target', 'Kebutuhan efektif', 'Alasan pengecualian']}
                   rows={demand.map((x, i) => [
-                    x.slot_id,
+                    slotLabels.get(x.slot_id) ?? x.slot_id,
+                    x.desired_workers ?? 2,
                     <input
                       type="number"
                       min={0}
-                      max={5}
+                      max={2}
                       required
                       aria-label={`Kebutuhan ${x.slot_id}`}
                       value={x.workers}
@@ -556,6 +617,9 @@ function WeekEditor({ path, initial }: { path: string; initial: Weekly }) {
                         )
                       }
                     />,
+                    <input aria-label={`Alasan ${x.slot_id}`} maxLength={500} value={x.exception_reason ?? ''} onChange={(event) =>
+                      setDemand((before) => before.map((row, index) => index === i ? { ...row, exception_reason: event.target.value || null } : row))
+                    } />,
                   ])}
                 />
               </div>
@@ -566,29 +630,30 @@ function WeekEditor({ path, initial }: { path: string; initial: Weekly }) {
               <Field label="Cari santri">
                 <input
                   value={filter}
-                  onChange={(e) => setFilter(e.target.value)}
-                  placeholder="Filter ID santri"
+                  onChange={(e) => { setFilter(e.target.value); setAttendancePage(0) }}
+                  placeholder="Filter santri, slot, hari atau lokasi"
                 />
               </Field>
               <div className="scroll-limit">
                 <Table
                   head={['Santri', 'Slot', 'Hadir', 'Tersedia']}
-                  rows={attendance
-                    .filter((x) => x.student_id.toLowerCase().includes(filter.toLowerCase()))
-                    .slice(0, 120)
+                  rows={personnel.slice(attendancePage * 30, attendancePage * 30 + 30)
                     .map((a) => {
                       const key = `${a.student_id}:${a.slot_id}`
                       const change = (field: 'present' | 'available', value: boolean) => {
                         setDirtyPresence((prev) => (prev.includes(key) ? prev : [...prev, key]))
                         setAttendance((prev) =>
                           prev.map((r) =>
-                            `${r.student_id}:${r.slot_id}` === key ? { ...r, [field]: value } : r,
+                            `${r.student_id}:${r.slot_id}` === key ? { ...r, [field]: value,
+                              present: field === 'present' ? value : (r.present || value),
+                              available: field === 'available' ? value : (r.available && value),
+                            } : r,
                           ),
                         )
                       }
                       return [
                         a.student_id,
-                        a.slot_id,
+                        slotLabels.get(a.slot_id) ?? a.slot_id,
                         <input
                           type="checkbox"
                           aria-label={`Hadir ${key}`}
@@ -605,6 +670,12 @@ function WeekEditor({ path, initial }: { path: string; initial: Weekly }) {
                     })}
                 />
               </div>
+              <div className="row">
+                <Button variant="outline" disabled={attendancePage === 0} onClick={() => setAttendancePage((page) => page - 1)}>Sebelumnya</Button>
+                <span>{personnel.length ? attendancePage * 30 + 1 : 0}–{Math.min((attendancePage + 1) * 30, personnel.length)} dari {personnel.length}</span>
+                <Button variant="outline" disabled={(attendancePage + 1) * 30 >= personnel.length} onClick={() => setAttendancePage((page) => page + 1)}>Berikutnya</Button>
+              </div>
+
             </>
           )}
           {tab === 'roan' && (
@@ -648,7 +719,7 @@ function WeekEditor({ path, initial }: { path: string; initial: Weekly }) {
                         const edit = (value: Partial<Contract['TaskInput']>) =>
                           setTasks((prev) => prev.map((x, j) => (i === j ? { ...x, ...value } : x)))
                         return [
-                          t.task_id,
+                          initial.tasks?.find((task) => task.tugas_id === t.task_id)?.jenis_pekerjaan ?? t.task_id,
                           <select
                             aria-label={`Status ${t.task_id}`}
                             value={t.status}
@@ -722,20 +793,19 @@ function WeekEditor({ path, initial }: { path: string; initial: Weekly }) {
           )}
           {write.error && <Failure error={write.error} />}
           {message && <Toast message={message} />}
-          <div>
-            <Button
-              type="submit"
-              disabled={
-                write.isPending ||
-                (tab === 'kehadiran' && !dirtyPresence.length) ||
-                (tab === 'roan' && roster !== capacity)
-              }
-            >
-              {write.isPending ? 'Menyimpan…' : 'Simpan input'}
+          <div className="row weekly-save">
+            <Button type="submit" disabled={write.isPending || (confirmed && tab === 'kehadiran' && !dirtyPresence.length)}>
+              {write.isPending ? 'Menyimpan…' : confirmed ? 'Simpan input' : 'Simpan dan konfirmasi grid'}
             </Button>
+            {!confirmed && <Button variant="outline" onClick={() => { write.reset(); setResetting(true) }}>Reset draf input</Button>}
           </div>
+          </fieldset>
         </form>
       </Panel>
+      {resetting && <ReasonDialog title="Reset draf input mingguan" action="Konfirmasi reset" pending={write.isPending}
+        error={write.error} close={() => setResetting(false)} submit={(reason) => write.mutate({
+          path, method: 'DELETE', body: { reason },
+        }, { onSuccess: () => { setDirty(false); setResetting(false) } })} />}
     </div>
   )
 }

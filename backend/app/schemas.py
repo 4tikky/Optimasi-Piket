@@ -115,7 +115,14 @@ class Review(Body):
 
 class Demand(Body):
     slot_id: Id
-    workers: int = Field(ge=0, le=5)
+    workers: int = Field(ge=0, le=2)
+    desired_workers: int | None = Field(default=None, ge=0, le=2)
+    exception_reason: Reason | None = None
+
+
+class InitializeWeek(Body):
+    confirmed: Literal[True]
+    copy_from: WeekNumber | None = None
 
 
 class Availability(Body):

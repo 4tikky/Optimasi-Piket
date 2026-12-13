@@ -71,6 +71,8 @@ def context(db, semester_id, number, *, active=True):
             "slot_id": r["slot_id"],
             "tanggal": slot_date(monday, slots[r["slot_id"]]),
             "kebutuhan_petugas": r["workers"],
+            "desired_workers": r["desired_workers"] if r["desired_workers"] is not None else r["workers"],
+            "exception_reason": r["exception_reason"],
             "status_slot": "AKTIF" if r["workers"] else "NONAKTIF",
             "mode_penjadwalan": "LIBUR" if row["holiday"] else "NORMAL",
             "persetujuan_pengurus": row["holiday_reason"] or "",

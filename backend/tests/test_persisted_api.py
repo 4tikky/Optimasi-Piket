@@ -759,3 +759,49 @@ def test_upcoming_semester_commitments_and_placement(demo):
         assert ok(client.post(f"{path}/archive", headers=admin, json={"approve": True, **EXPLANATION}))[
             "status"
         ] == "ARCHIVED"
+
+
+def test_week_initialization_confirmation_copy_and_reset(demo):
+    demo.clock = datetime(2026, 5, 3, 9, tzinfo=WIB)
+    prefix = f"{BASE}/semesters/INIT"
+    admin = demo.headers()
+    with demo.client() as client:
+        ok(client.post(f"{BASE}/semesters", headers=admin, json={
+            "id": "INIT", "starts": "2026-05-04", "ends": "2026-05-31", "active": True,
+        }), 201)
+        ok(client.put(f"{prefix}/memberships", headers=admin, json={"student_id": "S001"}))
+        week = f"{prefix}/weeks/1"
+        assert ok(client.get(f"{prefix}/weeks", headers=admin))["default_week"] == 1
+        assert client.get(week, headers=admin).status_code == 404
+        ok(client.post(f"{week}/initialize", headers=admin, json={"confirmed": True}), 201)
+        assert client.post(f"{week}/initialize", headers=admin, json={"confirmed": True}).status_code == 409
+        data = ok(client.get(week, headers=admin))
+        assert not data["attendance_confirmed"]
+        assert len(data["availability"]) == 24
+        assert client.post(f"{BASE}/optimization/regular", headers=admin,
+                           json={"semester_id": "INIT", "week": 1}).json()["error"]["code"] == "ATTENDANCE_UNCONFIRMED"
+        payload = {
+            "demand": [{"slot_id": row["slot_id"], "workers": row["kebutuhan_petugas"]} for row in data["demand"]],
+            "availability": data["availability"], "participants": data["participants"],
+            "tasks": [{"task_id": row["tugas_id"], "capacity": row["kapasitas_aktual"], "status": row["status_tugas"],
+                       "weight": row["bobot_beban_aktual"], "reason": row["persetujuan_pengurus"]} for row in data["tasks"]],
+            "merges": data["merges"],
+        }
+        payload["demand"][0]["workers"] = 3
+        assert client.put(week, headers=admin, json=payload).status_code == 422
+        payload["demand"][0]["workers"] = 0
+        assert client.put(week, headers=admin, json=payload).status_code == 422
+        payload["demand"][0]["workers"] = 2
+        assert ok(client.put(week, headers=admin, json=payload))["attendance_confirmed"]
+        second = f"{prefix}/weeks/2"
+        ok(client.post(f"{second}/initialize", headers=admin, json={"confirmed": True, "copy_from": 1}), 201)
+        copied = ok(client.get(second, headers=admin))
+        assert not copied["attendance_confirmed"] and copied["tasks"] != []
+        assert copied["demand"][0]["kebutuhan_petugas"] == 2
+        ok(client.request("DELETE", second, headers=admin, json=EXPLANATION))
+        assert client.get(second, headers=admin).status_code == 404
+        with Database(demo.settings.dsn).transaction() as db:
+            assert db.execute("SELECT count(*) AS n FROM execution_events WHERE semester_id='INIT'").fetchone()["n"] == 0
+        demo.clock = datetime(2026, 6, 1, 0, tzinfo=WIB)
+        assert client.put(week, headers=admin, json=payload).status_code == 409
+        assert ok(client.get(week, headers=admin))["attendance_confirmed"]

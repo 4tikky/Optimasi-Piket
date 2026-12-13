@@ -1,7 +1,7 @@
 BEGIN READ ONLY;
 SET LOCAL search_path=piketopt,pg_catalog;
 SELECT name FROM piketopt_meta.migrations
-WHERE name IN ('202612120001_backend.sql','202612130001_operational_lifecycle.sql')
+WHERE name IN ('202612120001_backend.sql','202612130001_operational_lifecycle.sql','202612130002_weekly_preparation.sql')
 ORDER BY name;
 SELECT conname,pg_get_constraintdef(oid) AS rule,convalidated
 FROM pg_constraint WHERE conrelid='regular_demand'::regclass

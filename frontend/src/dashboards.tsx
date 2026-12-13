@@ -217,8 +217,8 @@ function Action({
   )
 }
 export function AdminDashboard() {
-  const { selectedWeek } = usePeriod()
-  const query = useRead<ReadyDashboard>(queryPath('/dashboard/admin', { week: selectedWeek || undefined }))
+  const { selectedWeek, dashboardSemester } = usePeriod()
+  const query = useRead<ReadyDashboard>(queryPath('/dashboard/admin', { semester_id: dashboardSemester, week: selectedWeek || undefined }))
   return (
     <div className="stack">
       <div className="hero">

@@ -79,14 +79,28 @@ export interface Feasible {
   published?: boolean
   pending?: number
 }
+export interface WeekOption {
+  number: number
+  starts: string
+  ends: string
+  stage: 'HISTORICAL' | 'CURRENT' | 'UPCOMING'
+  prepared: boolean
+  regular_published: boolean
+  attendance_confirmed: boolean
+}
+export interface WeekOptions {
+  default_week: number
+  items: WeekOption[]
+}
 export interface Weekly {
+  attendance_confirmed?: boolean
   semester_id: string
   week: number
   monday: string
   sunday: string
   regular: Feasible
   roan: Feasible
-  demand?: { slot_id: string; kebutuhan_petugas: number; tanggal: string }[]
+  demand?: { slot_id: string; kebutuhan_petugas: number; tanggal: string; desired_workers?: number; exception_reason?: string | null }[]
   participants?: Contract['Participant'][]
   availability?: Contract['Availability'][]
   tasks?: {
@@ -97,6 +111,7 @@ export interface Weekly {
     persetujuan_pengurus: string
     lokasi: string
     kategori_pekerjaan: string
+    jenis_pekerjaan?: string
   }[]
   merges?: Contract['MergeInput'][]
   holiday?: { holiday: boolean; holiday_reason: string | null }

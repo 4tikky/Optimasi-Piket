@@ -16,7 +16,7 @@ test('dasbor memakai satu permintaan awal dan tetap menerima pilihan minggu', as
   })
 
   await openAdmin(page)
-  const week = page.getByRole('spinbutton', { name: 'Minggu operasional' })
+  const week = page.getByRole('combobox', { name: 'Minggu operasional' })
   await expect(week).toHaveValue('5')
   await expect(page.getByText('Santri aktif', { exact: true })).toBeVisible()
   expect(overviewRequests).toEqual([''])
@@ -25,11 +25,11 @@ test('dasbor memakai satu permintaan awal dan tetap menerima pilihan minggu', as
     const url = new URL(response.url())
     return url.pathname === '/api/v1/dashboard/admin' && url.searchParams.get('week') === '6'
   })
-  await week.fill('6')
+  await week.selectOption('6')
   expect((await explicit).status()).toBe(404)
   await expect(page.getByRole('alert')).toBeVisible()
 
-  await week.fill('')
+  await week.selectOption('')
   await expect(week).toHaveValue('5')
   await expect(page.getByText('Santri aktif', { exact: true })).toBeVisible()
   expect(overviewRequests).toEqual(['', '?week=6'])

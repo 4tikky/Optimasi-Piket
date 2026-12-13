@@ -26,8 +26,8 @@ import {
   UserRound,
 } from 'lucide-react'
 import { useAuth } from './auth'
-import { useRead } from './api/client'
-import type { Semester } from './api/types'
+import { id, queryPath, useRead } from './api/client'
+import type { Semester, WeekOptions } from './api/types'
 import { Button, Failure, Field, Pending, Empty } from './ui'
 import { AdminDashboard, StudentDashboard, Analytics, Research, Personal } from './dashboards'
 import { Schedules, Leaves, Repair, Execution } from './operations'
@@ -81,7 +81,7 @@ const studentLinks = [
     ],
   },
 ] as const
-const context = createContext<{ semester: string; week: number; selectedWeek: number | null }>({
+const context = createContext<{ semester: string; week: number; selectedWeek: number | null; dashboardSemester?: string; weeks?: WeekOptions }>({
   semester: '',
   week: 0,
   selectedWeek: null,
@@ -199,10 +199,12 @@ function Shell({ role }: { role: 'ADMIN' | 'STUDENT' }) {
   const [selected, setSelected] = useState<string | null>(null)
   const [week, setWeek] = useState<number | null>(null)
   const active = useRead<Semester>('/semesters/active')
-  const dash = useRead<{ week: number | null }>(role === 'ADMIN' ? '/dashboard/admin' : null)
   const semesters = useRead<{ items: Semester[] }>(role === 'ADMIN' ? '/semesters?limit=100' : null)
   const semester = selected ?? active.data?.id ?? ''
-  const target = week ?? dash.data?.week ?? 0
+  const dashboardSemester = selected && selected !== active.data?.id ? selected : undefined
+  const dash = useRead<{ week: number | null }>(role === 'ADMIN' ? queryPath('/dashboard/admin', { semester_id: dashboardSemester }) : null)
+  const weeks = useRead<WeekOptions>(role === 'ADMIN' && semester ? `/semesters/${id(semester)}/weeks` : null)
+  const target = week ?? weeks.data?.default_week ?? dash.data?.week ?? 0
   useEffect(() => setOpen(false), [location.pathname])
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
@@ -270,7 +272,8 @@ function Shell({ role }: { role: 'ADMIN' | 'STUDENT' }) {
                   aria-label="Semester operasional"
                   value={semester}
                   onChange={(e) => {
-                    setSelected(e.target.value)
+                    if (!window.dispatchEvent(new Event('piketopt-period-changing', { cancelable: true }))) return
+                    setSelected(e.target.value || null)
                     setWeek(null)
                   }}
                 >
@@ -281,16 +284,22 @@ function Shell({ role }: { role: 'ADMIN' | 'STUDENT' }) {
                     </option>
                   ))}
                 </select>
-                <input
+                <select
                   className="week-select"
                   aria-label="Minggu operasional"
-                  type="number"
-                  min="1"
-                  max="60"
-                  placeholder="Minggu"
                   value={target || ''}
-                  onChange={(e) => setWeek(e.target.value ? Number(e.target.value) : null)}
-                />
+                  onChange={(e) => {
+                    if (window.dispatchEvent(new Event('piketopt-period-changing', { cancelable: true })))
+                      setWeek(e.target.value ? Number(e.target.value) : null)
+                  }}
+                >
+                  <option value="">Minggu</option>
+                  {weeks.data?.items.map((entry) => (
+                    <option key={entry.number} value={entry.number}>
+                      Minggu {entry.number} · {entry.starts}–{entry.ends} · {entry.regular_published ? 'Terbit' : entry.prepared ? 'Siap' : 'Belum siap'} · {entry.stage === 'HISTORICAL' ? 'Historis' : entry.stage === 'CURRENT' ? 'Berjalan' : 'Mendatang'}
+                    </option>
+                  ))}
+                </select>
               </>
             )}
             <Button variant="plain" aria-label="Keluar" title="Keluar" onClick={() => void logout()}>
@@ -299,7 +308,7 @@ function Shell({ role }: { role: 'ADMIN' | 'STUDENT' }) {
             </Button>
           </div>
         </header>
-        <context.Provider value={{ semester, week: target, selectedWeek: week }}>
+        <context.Provider value={{ semester, week: target, selectedWeek: week, dashboardSemester, weeks: weeks.data }}>
           <main className="shell-main">
             <Outlet />
           </main>

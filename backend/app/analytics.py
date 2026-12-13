@@ -4,7 +4,7 @@ from statistics import pvariance
 
 from fastapi import APIRouter
 
-from piketopt.rescheduling.models import PENDING
+from piketopt.rescheduling.models import PENDING, WIB
 from scripts.dataset import WORKED
 
 from .common import Admin, App, Limit, Offset, Student, page
@@ -12,6 +12,7 @@ from .context import context, semester_row
 from .db import ROOT
 from .errors import APIError
 from .schemas import WeekNumber
+from .weekly import default_prepared_week
 
 router = APIRouter(tags=["Dashboard dan penelitian"])
 
@@ -217,20 +218,20 @@ def preservation(
 
 
 @router.get("/dashboard/admin")
-def admin_dashboard(app: App, user: Admin, week: WeekNumber | None = None):
+def admin_dashboard(app: App, user: Admin, week: WeekNumber | None = None, semester_id: str | None = None):
     with app.db.transaction() as db:
-        active = db.execute("SELECT id,starts,ends FROM semesters WHERE active").fetchone()
-        if active is None:
+        active = db.execute("SELECT id,starts,ends FROM semesters WHERE active").fetchone() if not semester_id else None
+        if active is None and not semester_id:
             return {"semester": None, "week": None}
-        semester = semester_row(db, active["id"])
+        semester = semester_row(db, semester_id or active["id"])
+        active = {key: semester[key] for key in ("id", "starts", "ends")}
         weeks = db.execute(
             "SELECT number FROM weeks WHERE semester_id=%s ORDER BY number", (semester["id"],)
         ).fetchall()
         if not weeks:
             return {"semester": active, "week": None}
-        current_number = max(1, 1 + (app.clock().date() - active["starts"]).days // 7)
-        target = week or min((row["number"] for row in weeks), key=lambda n: abs(n - current_number))
-        current, ledger, _ = context(db, semester["id"], target)
+        target = week or default_prepared_week(semester, app.clock().astimezone(WIB).date(), {row["number"] for row in weeks})
+        current, ledger, _ = context(db, semester["id"], target, active=False)
         args = semester["id"], target
         current_records = [
             r

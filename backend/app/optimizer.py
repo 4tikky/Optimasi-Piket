@@ -161,6 +161,11 @@ def run(app, user, kind, settings, request_key):
     with app.db.transaction() as db:
         semester_row(db, settings.semester_id, write=True, active=True)
         week, ledger, stamp = context(db, settings.semester_id, settings.week)
+        if not db.execute(
+            "SELECT attendance_confirmed FROM weeks WHERE semester_id=%s AND number=%s",
+            (settings.semester_id, settings.week),
+        ).fetchone()["attendance_confirmed"]:
+            raise APIError(409, "ATTENDANCE_UNCONFIRMED", "Konfirmasi grid kehadiran sebelum optimasi.")
         db.execute(
             """UPDATE optimization_runs SET status='FAILED',finished_at=%s,diagnostics=%s
                     WHERE semester_id=%s AND week=%s AND kind=%s AND status='RUNNING' AND created_at<%s""",
