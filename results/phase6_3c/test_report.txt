@@ -1,0 +1,29 @@
+Phase 6.3C.1 | Basis 3a8517ac0602d06d8b75b9b61a0e452ac4a1d372
+Semua suite lokal berjalan dengan DSN hosted dikeluarkan dari runtime.
+Verifikasi pada Python 3.12, Chromium headless, dan PostgreSQL disposable.
+
+Python: 153 lulus, 0 gagal, 0 dilewati, 66,34 detik.
+Peringatan: deprekasi Starlette TestClient httpx dan atribut alias offset Pydantic.
+Termasuk integrasi seed idempotent, skenario mutasi lokal, token kedaluwarsa dan fixture TLS PostgreSQL.
+Perintah: python -m pytest -q tests backend/tests -p no:cacheprovider
+
+TypeScript: npm run typecheck berhasil.
+Unit frontend: 9 lulus, 0 gagal, 0 dilewati, 14,80 detik pada run terakhir.
+Build: npm run build berhasil, 21,11 detik. Rollup mengabaikan dua anotasi PURE dari Zod.
+Build memakai placeholder public key untuk kompilasi lokal.
+
+Playwright: 3 lulus, 0 gagal, 0 dilewati, sekitar 1 menit pada run terakhir.
+- Satu GET overview selesai pada awal dasbor; minggu eksplisit dipanggil; keadaan 404 dan pemulihan dari cache diperiksa.
+- Tabel Markdown di Riset Akademik tetap dapat digulir; dokumen tidak meluber pada lima lebar.
+- Alur regresi Reguler, publikasi, izin, revisi, pelaksanaan, Roan dan riset dengan PostgreSQL lokal.
+Peringatan runner: NO_COLOR diabaikan saat FORCE_COLOR aktif.
+Percobaan awal menghitung request yang dibatalkan oleh siklus development. Uji akhir menghitung request yang selesai.
+
+Audit Chromium di luar suite: seluruh 19 rute berdasarkan peran terbuka lokal.
+95 kombinasi rute/lebar diperiksa dengan 0 px overflow dokumen sesudah perbaikan.
+Tidak ada error JavaScript tak tertangani pada sampel rute. Keadaan alert dan kosong dicatat di matriks.
+Enter dan Escape mengendalikan sidebar pada kedua peran di lebar 390 px.
+Hosted: 19 URL langsung terlindungi mengalihkan pengunjung tanpa sesi ke /masuk.
+Rute root, login dan dua rute tak dikenal diverifikasi tersendiri. Audit berautentikasi hosted BLOCKED.
+Katalog riset lokal: 16/16 detail HTTP 200 dan berlabel arsip sintetis.
+Pemeriksaan tambahan: refresh autentikasi fixture HTTP 200 dan dasbor pulih.
