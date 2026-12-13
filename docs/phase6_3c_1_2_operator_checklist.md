@@ -1,6 +1,8 @@
 # Checklist operator Phase 6.3C.1.2
 
-## Sekarang · inventaris baca-saja
+## Status inventaris baca-saja
+
+Operator telah menerima P6312 pada 13 Desember 2026. Koneksi langsung Codex belum tersedia. Gunakan hasil ringkasan hosted dan rencana rekonsiliasi pada `results/phase6_3c_1_2/`. Langkah 1–3 hanya berlaku bila inventaris perlu diperbarui.
 
 1. Buka proyek Supabase PiketOpt yang disetujui, ref `lfgwrosendlnlqpznypr`. Di SQL Editor, buka query baru dan tempel seluruh `supabase/phase6_3c_1_2/01_preflight_sql_editor.sql`.
 2. Jalankan sekali. Cari `P6312 PIKETOPT_READ_ONLY_PREFLIGHT_COMPLETE` dan JSON DETAIL. Periksa `transaction_read_only: on`, `transaction_isolation: repeatable read`, ledger, serta semua bagian inventaris. SQL grid/Psycopg ada di `supabase/phase6_3c_1_1/preflight.sql` bila DETAIL terpotong.
