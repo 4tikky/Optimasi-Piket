@@ -76,7 +76,7 @@ def test_catalog_preflight_reads_empty_and_migrated_local_postgres(tmp_path):
             with pytest.raises(psycopg.errors.ReadOnlySqlTransaction):
                 conn.execute("CREATE SCHEMA no_write")
             conn.rollback()
-        migrate(dsn)
+        migrate(dsn, through="202612120001_backend.sql")
         with psycopg.connect(dsn, row_factory=dict_row) as conn:
             inspected = inspect(conn)
             assert inspected["piketopt_table_count"] == 23

@@ -2,6 +2,7 @@
 
 import argparse
 import os
+from collections import Counter
 from datetime import date, datetime
 from urllib.parse import urlsplit
 
@@ -40,6 +41,10 @@ def seed(db, *, dry_run=False, reset=False):
     if dry_run:
         return counts
     db.execute("SELECT pg_advisory_xact_lock(60510002)")
+    phase_v2 = db.execute(
+        "SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='regular_demand'::regclass "
+        "AND conname='regular_demand_operational_maximum') AS present"
+    ).fetchone()["present"]
     if reset:
         # One schema transaction. Refuse even if the database also carries other application schemas.
         exists = db.execute("""SELECT EXISTS(SELECT 1 FROM students WHERE NOT synthetic)
@@ -47,7 +52,10 @@ def seed(db, *, dry_run=False, reset=False):
             OR EXISTS(SELECT 1 FROM profiles WHERE NOT synthetic) AS unsafe""").fetchone()["unsafe"]
         if exists:
             raise ValueError("Reset ditolak: ada data operasional.")
-        db.execute("""TRUNCATE audit_logs,execution_events,repair_previews,leaves,assignments,
+        truncate = (
+            "placement_requests,semester_slot_settings,semester_group_capacity," if phase_v2 else ""
+        )
+        db.execute("TRUNCATE " + truncate + """audit_logs,execution_events,repair_previews,leaves,assignments,
             schedule_versions,schedules,fitness_history,optimization_runs,merges,weekly_tasks,
             roan_participants,regular_demand,availability,weeks,commitments,memberships,profiles,students,
             slots,tasks,semesters,complexes RESTART IDENTITY""")
@@ -95,6 +103,19 @@ def seed(db, *, dry_run=False, reset=False):
     )
     insert(db, "slots", "id,payload", [(key, document(row)) for key, row in prepared.slots.items()])
     insert(db, "tasks", "id,payload", [(r["tugas_id"], document(r)) for r in tables["pekerjaan_roan"]])
+    if phase_v2:
+        # Mirror the forward migration's policy when seeding an empty v2 database.
+        occupancy = Counter(
+            row["slot_id"] for row in tables["komitmen"]
+            if row["semester_id"] == semester_id and row["status_komitmen"] == "DISETUJUI"
+        )
+        for slot, count in sorted(occupancy.items()):
+            db.execute(
+                """INSERT INTO semester_slot_settings (semester_id,slot_id,capacity)
+                SELECT %s,%s,%s WHERE %s > commitment_capacity(%s,%s)
+                ON CONFLICT (semester_id,slot_id) DO NOTHING""",
+                (semester_id, slot, count, count, semester_id, slot),
+            )
     # No sample publication, leave or replacement approvals are loaded.
     insert(
         db,
@@ -141,11 +162,17 @@ def seed(db, *, dry_run=False, reset=False):
             for r in rows("ketersediaan_mingguan")
         ],
     )
+    # This local operational seed has a named compatibility override. The research CSV
+    # keeps the original three-worker scenario, and existing database rows are untouched.
+    demand = {slot: row["kebutuhan_petugas"] for slot, row in prepared.demand.items()}
+    if phase_v2 and (semester_id, prepared.number, demand.get("R001")) == ("2026-GENAP", 5, 3):
+        demand["R001"] = 2
+        counts["operational_demand_override"] = {"slot_id": "R001", "original": 3, "workers": 2}
     insert(
         db,
         "regular_demand",
         "semester_id,week,slot_id,workers",
-        [(semester_id, 5, k, r["kebutuhan_petugas"]) for k, r in prepared.demand.items()],
+        [(semester_id, prepared.number, slot, workers) for slot, workers in demand.items()],
     )
     insert(
         db,

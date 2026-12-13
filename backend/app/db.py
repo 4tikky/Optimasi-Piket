@@ -30,14 +30,19 @@ class Database:
             yield conn
 
 
-def migrate(dsn):
+def migrate(dsn, *, through=None):
+    migrations = sorted((ROOT / "supabase/migrations").glob("*.sql"))
+    if through is not None:
+        if through not in {file.name for file in migrations}:
+            raise ValueError("Unknown migration boundary")
+        migrations = [file for file in migrations if file.name <= through]
     with psycopg.connect(dsn) as conn:
         conn.execute("SELECT pg_advisory_xact_lock(60510001)")
         conn.execute("CREATE SCHEMA IF NOT EXISTS piketopt_meta")
         conn.execute("REVOKE ALL ON SCHEMA piketopt_meta FROM PUBLIC")
         conn.execute("CREATE TABLE IF NOT EXISTS piketopt_meta.migrations (name text PRIMARY KEY)")
         applied = {row[0] for row in conn.execute("SELECT name FROM piketopt_meta.migrations")}
-        for file in sorted((ROOT / "supabase/migrations").glob("*.sql")):
+        for file in migrations:
             if file.name not in applied:
                 conn.execute(file.read_text())
                 conn.execute("INSERT INTO piketopt_meta.migrations VALUES (%s)", (file.name,))

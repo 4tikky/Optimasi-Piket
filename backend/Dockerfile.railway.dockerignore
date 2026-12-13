@@ -13,7 +13,7 @@
 !configs/selected_regular.json
 !configs/selected_roan.json
 !data/b_with_history/config.json
-!supabase/migrations/202612120001_backend.sql
+!supabase/migrations/*.sql
 !results/phase4/standard/phase4_summary.md
 !results/phase4/standard/statistical_analysis.csv
 !results/phase4/standard/selected_configurations.json

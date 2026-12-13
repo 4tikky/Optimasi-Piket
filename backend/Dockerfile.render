@@ -17,7 +17,7 @@ cp /repo/scripts/dataset.py /repo/scripts/run_backend.py \
     /repo/scripts/inspect_hosted_supabase.py /repo/scripts/verify_hosted_auth.py scripts/
 cp /repo/configs/selected_regular.json /repo/configs/selected_roan.json configs/
 cp /repo/data/b_with_history/config.json data/b_with_history/
-cp /repo/supabase/migrations/202612120001_backend.sql supabase/migrations/
+cp /repo/supabase/migrations/*.sql supabase/migrations/
 python - <<'PY'
 from pathlib import Path
 from shutil import copyfile

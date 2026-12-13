@@ -138,7 +138,7 @@ def test_dashboard_end_to_end(server, fresh):
     with psycopg.connect(server.get_uri(), autocommit=True) as conn:
         conn.execute("CREATE DATABASE manual_reference")
     reference = server.get_uri(database="manual_reference")
-    migrate(reference)
+    migrate(reference, through="202612120001_backend.sql")
     with Database(reference).transaction() as db:
         assert seed(db)["historical_executions"] == 583
     assert snapshot(reference) == expected
@@ -151,7 +151,7 @@ def test_dashboard_end_to_end(server, fresh):
         return [line for line in output.splitlines() if line.startswith("catalog_")]
     assert structural(reference_checks) == structural(run(fresh, "02"))
     assert_checks_pass("\n".join(structural(reference_checks)))
-    migrate(fresh)
+    migrate(fresh, through="202612120001_backend.sql")
     assert query(fresh, "TABLE piketopt_meta.migrations") == [("202612120001_backend.sql",)]
 
     # Check actual enforcement, not merely the presence of foreign key definitions.

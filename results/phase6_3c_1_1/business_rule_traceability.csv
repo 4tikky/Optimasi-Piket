@@ -1,0 +1,8 @@
+requirement,layer,phase,status
+Kapasitas per semester dan kelompok,DDL dan trigger,B,implemented
+Pemisahan kapasitas komitmen dan maksimal dua pekerja,CHECK untuk tulis baru,B,implemented
+Periode pendaftaran dan arsip semester,Kolom semester,B,implemented
+Penempatan bantuan,Tabel privat,B,implemented
+Komitmen langsung dan manajemen lifecycle,API dan UI,CD,pending
+Inisialisasi mingguan dan kekurangan staf,API dan UI,EF,pending
+Draf multi-minggu,API dan UI,G,pending

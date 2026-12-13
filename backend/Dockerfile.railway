@@ -5,7 +5,7 @@ COPY scripts/dataset.py scripts/run_backend.py scripts/inspect_hosted_supabase.p
 COPY configs/selected_regular.json /app/configs/selected_regular.json
 COPY configs/selected_roan.json /app/configs/selected_roan.json
 COPY data/b_with_history/config.json /app/data/b_with_history/config.json
-COPY supabase/migrations/202612120001_backend.sql /app/supabase/migrations/202612120001_backend.sql
+COPY supabase/migrations/*.sql /app/supabase/migrations/
 COPY results/phase4/standard/phase4_summary.md /app/results/phase4/standard/phase4_summary.md
 COPY results/phase4/standard/statistical_analysis.csv /app/results/phase4/standard/statistical_analysis.csv
 COPY results/phase4/standard/selected_configurations.json /app/results/phase4/standard/selected_configurations.json
