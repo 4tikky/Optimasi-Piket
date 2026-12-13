@@ -20,3 +20,5 @@ Semua path berikut relatif terhadap `/api/v1`. Rute metadata FastAPI tetap berad
 Pagination memakai `items`, `limit`, `offset`, dan `next_offset`. Optimasi mengirim `Idempotency-Key`. Kesalahan 401 memicu penanganan sesi, sedangkan 403, 404, 409, dan 422 dibaca dari envelope error. Pesan server 500 ditampilkan dalam bentuk umum. Aksi mutasi mengambil status backend sebelum mengonfirmasi hasil pada UI.
 
 [Kontrak backend](api_contract.md) · [Tipe yang dihasilkan](../frontend/src/api/schema.ts)
+
+Phase 6.3C.1.1 menggunakan endpoint matriks dan bantuan penempatan pada Komitmen Semester dan Komitmen Saya. Dialog konfirmasi Santri mengirim `confirmed: true` setelah kotak persetujuan dipilih. Data Induk menampilkan status lifecycle semester dan memasukkan nama tampil melalui endpoint Santri. Kontrak lengkap ada di `api_contract.md`.

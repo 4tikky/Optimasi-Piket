@@ -11,9 +11,11 @@ export interface Semester {
   ends: string
   active?: boolean
   commitment_open?: boolean
+  status?: "PREPARATION" | "ACTIVE" | "ENDED" | "ARCHIVED"
 }
 export interface Student {
   id: string
+  display_name?: string | null
   complex_id: string
   active: boolean
 }

@@ -128,3 +128,13 @@ Daftar berikut mengikuti rute yang tampil di OpenAPI. Peran terperinci tersedia 
 | PUT | `/api/v1/schedules/{schedule_id}/assignments/{assignment_id}/lock` | Lock |
 | GET | `/api/v1/executions` | Executions |
 | POST | `/api/v1/schedules/{schedule_id}/executions/{assignment_id}/confirm` | Confirm |
+
+## Phase 6.3C.1.1 · Komitmen dan lifecycle
+
+Daftar semester menyertakan status berdasarkan WIB. Pengurus dapat mengarsipkan semester berakhir melalui POST `/semesters/{id}/archive` dengan konfirmasi dan alasan. PUT `/semesters/{id}/commitment-period` menerima `open`, `opens_at`, dan `closes_at`.
+
+- GET `/semesters/{id}/commitments/eligible` memberikan matriks kelompok milik Santri dengan nama tampilan anggota slot.
+- GET `/semesters/{id}/commitments/matrix?group=AB` memberi Pengurus matriks dan roster grup.
+- POST `/semesters/{id}/commitments` membutuhkan `slot_id` dan `confirmed: true`. `replace: true` diperlukan untuk mengganti pilihan. Hasil sah berstatus APPROVED.
+- PUT `/semesters/{id}/commitments/capacity/{group}`, PUT `.../commitments/slots/{slot_id}`, dan PUT `.../commitments/manual` memerlukan Pengurus dan alasan.
+- GET/POST `/semesters/{id}/placement-requests` mendukung daftar dan pengajuan. PATCH pada ID pengajuan memerlukan Pengurus dan alasan.

@@ -1,7 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { z } from 'zod'
 import { id, queryPath, useRead, useWrite, weekPath, type Page } from './api/client'
-import type { Commitment, Contract, Semester, Slot, Student, Weekly } from './api/types'
+import type { Contract, Semester, Student, Weekly } from './api/types'
 import { usePeriod } from './app'
 import { ReasonDialog } from './operations'
 import {
@@ -21,235 +20,13 @@ import {
   number,
 } from './ui'
 
-const reserveSchema = z.object({ slot_id: z.string().trim().min(1).max(80) })
-export function canChoose(open: boolean, slot: Slot | undefined) {
-  return open && !!slot && (slot.remaining ?? 0) > 0
-}
+export { canChoose, Commitments } from './commitments'
+
 function Toast({ message }: { message: string }) {
   return (
     <div className="notice success" role="status">
       {message}
     </div>
-  )
-}
-export function Commitments({ student = false }: { student?: boolean }) {
-  const { semester } = usePeriod()
-  const base = semester ? `/semesters/${id(semester)}` : ''
-  const [offset, setOffset] = useState(0)
-  const [choice, setChoice] = useState('')
-  const [confirm, setConfirm] = useState(false)
-  const [review, setReview] = useState<{ item: Commitment; approve: boolean } | null>(null)
-  const [message, setMessage] = useState('')
-  const info = useRead<Semester>(student ? null : '/semesters/active')
-  const eligible = useRead<{ open: boolean; items: Slot[] }>(
-    student && base ? `${base}/commitments/eligible` : null,
-  )
-  const mine = useRead<Commitment[]>(student && base ? `${base}/commitments/me` : null)
-  const all = useRead<Page<Commitment> & { distribution: { slot_id: string; approved: number }[] }>(
-    !student && base ? queryPath(`${base}/commitments`, { limit: 15, offset }) : null,
-  )
-  const write = useWrite()
-  const labels = useRead<Page<Slot>>('/regular-slots?limit=100')
-  const slot = eligible.data?.items.find((x) => x.id === choice)
-  const select = () => {
-    const parsed = reserveSchema.safeParse({ slot_id: choice })
-    if (!parsed.success || !canChoose(!!eligible.data?.open, slot)) return
-    write.mutate(
-      { path: `${base}/commitments`, body: parsed.data },
-      {
-        onSuccess: () => {
-          setConfirm(false)
-          setMessage('Pilihan komitmen diajukan.')
-        },
-      },
-    )
-  }
-  return (
-    <>
-      <PageTitle
-        title={student ? 'Komitmen Saya' : 'Komitmen Semester'}
-        detail="Lihat status komitmen dan kapasitas slot untuk semester aktif."
-      />
-      <div className="stack">
-        {!semester ? (
-          <Empty label="Semester belum tersedia" />
-        ) : student ? (
-          <>
-            <Panel title="Komitmen tercatat">
-              <Load query={mine}>
-                {(data) => (
-                  <Table
-                    head={['Slot', 'Status', 'Mulai berlaku']}
-                    rows={data.map((x) => [
-                      x.slot_id,
-                      <Status value={x.status} />,
-                      x.effective_from ? date(x.effective_from) : '—',
-                    ])}
-                  />
-                )}
-              </Load>
-            </Panel>
-            <Panel title="Pilih slot komitmen">
-              <Load query={eligible}>
-                {(data) => (
-                  <div className="stack">
-                    <div className="row">
-                      <Badge tone={data.open ? 'positive' : 'warning'}>
-                        Periode {data.open ? 'dibuka' : 'ditutup'}
-                      </Badge>
-                      <small>{semester}</small>
-                    </div>
-                    <Table
-                      head={['Slot', 'Jadwal', 'Tersedia', '']}
-                      rows={data.items.map((x) => [
-                        x.id,
-                        `${x.payload.hari}, ${x.payload.jam} · ${x.payload.lokasi}`,
-                        x.remaining ?? '—',
-                        <Button
-                          variant="outline"
-                          disabled={!canChoose(data.open, x)}
-                          onClick={() => {
-                            write.reset()
-                            setChoice(x.id)
-                            setConfirm(true)
-                          }}
-                        >
-                          Pilih slot
-                        </Button>,
-                      ])}
-                    />
-                  </div>
-                )}
-              </Load>
-            </Panel>
-          </>
-        ) : (
-          <>
-            <Panel title="Periode pemilihan">
-              <div className="row">
-                <Badge>{semester}</Badge>
-                {info.data?.id === semester && (
-                  <Button
-                    variant="outline"
-                    disabled={write.isPending}
-                    onClick={() =>
-                      write.mutate(
-                        {
-                          path: `${base}/commitment-period`,
-                          method: 'PUT',
-                          body: { open: !info.data?.commitment_open },
-                        },
-                        { onSuccess: () => setMessage('Periode pemilihan diperbarui.') },
-                      )
-                    }
-                  >
-                    {info.data.commitment_open ? 'Tutup periode' : 'Buka periode'}
-                  </Button>
-                )}
-              </div>
-            </Panel>
-            <Panel title="Daftar komitmen">
-              <Load query={all}>
-                {(data) => (
-                  <>
-                    <Table
-                      head={['Santri', 'Slot', 'Status', '']}
-                      rows={data.items.map((x) => [
-                        x.student_id,
-                        x.slot_id,
-                        <Status value={x.status} />,
-                        x.status === 'PENDING' ? (
-                          <div className="row">
-                            <Button
-                              variant="outline"
-                              onClick={() => {
-                                write.reset()
-                                setReview({ item: x, approve: true })
-                              }}
-                            >
-                              Setujui
-                            </Button>
-                            <Button
-                              variant="plain"
-                              onClick={() => {
-                                write.reset()
-                                setReview({ item: x, approve: false })
-                              }}
-                            >
-                              Tolak
-                            </Button>
-                          </div>
-                        ) : (
-                          '—'
-                        ),
-                      ])}
-                    />
-                    <Pagination page={data} change={setOffset} />
-                  </>
-                )}
-              </Load>
-            </Panel>
-            <Panel title="Distribusi slot">
-              <Load query={all}>
-                {(data) => (
-                  <Table
-                    head={['Slot', 'Waktu', 'Disetujui']}
-                    rows={data.distribution.map((x) => [
-                      x.slot_id,
-                      labels.data?.items.find((s) => s.id === x.slot_id)?.payload.jam ?? '—',
-                      x.approved,
-                    ])}
-                  />
-                )}
-              </Load>
-            </Panel>
-          </>
-        )}
-        {confirm && (
-          <Dialog title="Konfirmasi pilihan slot" close={() => setConfirm(false)}>
-            <div className="stack">
-              <p>
-                Ajukan komitmen untuk slot <b>{choice}</b>?
-              </p>
-              {write.error && <Failure error={write.error} />}
-              <div className="row">
-                <Button variant="outline" onClick={() => setConfirm(false)}>
-                  Batal
-                </Button>
-                <Button disabled={write.isPending} onClick={select}>
-                  Ajukan komitmen
-                </Button>
-              </div>
-            </div>
-          </Dialog>
-        )}
-        {review && (
-          <ReasonDialog
-            title={review.approve ? 'Setujui komitmen' : 'Tolak komitmen'}
-            action="Simpan keputusan"
-            pending={write.isPending}
-            error={write.error}
-            close={() => setReview(null)}
-            submit={(reason) =>
-              write.mutate(
-                {
-                  path: `${base}/commitments/${id(review.item.id)}/review`,
-                  body: { approve: review.approve, reason },
-                },
-                {
-                  onSuccess: () => {
-                    setReview(null)
-                    setMessage('Keputusan komitmen tersimpan.')
-                  },
-                },
-              )
-            }
-          />
-        )}
-        {write.error && !confirm && !review && <Failure error={write.error} />}
-        {message && <Toast message={message} />}
-      </div>
-    </>
   )
 }
 type MasterTab = 'santri' | 'semester' | 'kompleks' | 'slot' | 'katalog'
@@ -276,7 +53,7 @@ const fields: Record<Exclude<MasterTab, 'santri'>, MasterForm[]> = {
     { key: 'hari', label: 'Hari', options: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'] },
     { key: 'lokasi', label: 'Lokasi', options: ['Ndalem Ibu', 'Ndalem Umi'] },
     { key: 'kelompok_piket', label: 'Kelompok piket', options: ['AB', 'DS'] },
-    { key: 'shift', label: 'Shift' },
+    { key: 'shift', label: 'Shift', options: ['Pagi', 'Sore'] },
     { key: 'jam', label: 'Jam', type: 'time' },
   ],
   katalog: [
@@ -300,6 +77,8 @@ const masterTabs: Record<MasterTab, { label: string; path: string }> = {
 }
 type MasterRow = {
   id: string
+  status?: Semester["status"]
+  display_name?: string | null
   active?: boolean
   complex_id?: string
   starts?: string
@@ -314,6 +93,7 @@ export function Master() {
   const [open, setOpen] = useState(false)
   const [edit, setEdit] = useState<Student | null>(null)
   const [membership, setMembership] = useState<MasterRow | null>(null)
+  const [archiving, setArchiving] = useState<MasterRow | null>(null)
   const [activate, setActivate] = useState<MasterRow | null>(null)
   const [success, setSuccess] = useState('')
   const list = useRead<Page<MasterRow>>(
@@ -334,6 +114,7 @@ export function Master() {
     const body: Record<string, unknown> = Object.fromEntries(form)
     if (tab === 'santri') {
       body.active = form.has('active')
+      body.display_name = String(form.get('display_name') ?? '').trim() || null
       if (edit) delete body.id
     } else
       for (const field of fields[tab])
@@ -353,7 +134,7 @@ export function Master() {
     )
   }
   const headers: Record<MasterTab, string[]> = {
-    santri: ['ID Santri', 'Kompleks', 'Status', ''],
+    santri: ['ID Santri', 'Nama', 'Kompleks', 'Status', ''],
     semester: ['Semester', 'Mulai', 'Selesai', 'Status', ''],
     kompleks: ['Kompleks', 'Kelompok'],
     slot: ['Slot', 'Hari', 'Lokasi', 'Jam'],
@@ -366,6 +147,7 @@ export function Master() {
     if (tab === 'santri')
       return [
         item.id,
+        item.display_name ?? item.id,
         item.complex_id,
         active,
         <Button
@@ -384,7 +166,7 @@ export function Master() {
         item.id,
         item.starts,
         item.ends,
-        active,
+        <Badge>{item.status ? { PREPARATION: "Persiapan", ACTIVE: "Aktif", ENDED: "Berakhir", ARCHIVED: "Diarsipkan" }[item.status] : "Tidak tersedia"}</Badge>,
         <div className="row">
           <Button
             variant="outline"
@@ -395,7 +177,7 @@ export function Master() {
           >
             Keanggotaan
           </Button>
-          {!item.active && (
+          {!item.active && item.status === "PREPARATION" && (
             <Button
               variant="outline"
               onClick={() => {
@@ -406,6 +188,7 @@ export function Master() {
               Aktifkan
             </Button>
           )}
+          {item.status === 'ENDED' && <Button variant="outline" onClick={() => { write.reset(); setArchiving(item) }}>Arsipkan</Button>}
         </div>,
       ]
     if (tab === 'kompleks') return [item.id, item.duty_group]
@@ -481,6 +264,7 @@ export function Master() {
             <form className="stack" onSubmit={submit}>
               {tab === 'santri' ? (
                 <>
+                  <Field label="Nama tampilan"><input name="display_name" defaultValue={edit?.display_name ?? ''} maxLength={120} /></Field>
                   {!edit && (
                     <Field label="ID santri">
                       <input name="id" maxLength={80} required />
@@ -575,6 +359,10 @@ export function Master() {
             </form>
           </Dialog>
         )}
+        {archiving && <ReasonDialog title="Arsipkan semester" detail={archiving.id} action="Konfirmasi pengarsipan" pending={write.isPending}
+          error={write.error} close={() => setArchiving(null)} submit={(reason) => write.mutate({
+            path: `/semesters/${id(archiving.id)}/archive`, body: { approve: true, reason },
+          }, { onSuccess: () => { setSuccess('Semester diarsipkan.'); setArchiving(null) } })} />}
         {activate && (
           <Dialog title="Aktifkan semester" close={() => setActivate(null)}>
             <div className="stack">

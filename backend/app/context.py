@@ -58,9 +58,10 @@ def context(db, semester_id, number, *, active=True):
             """
         SELECT DISTINCT ON (student_id) student_id,slot_id FROM commitments
         WHERE semester_id=%s AND status IN ('APPROVED','SUPERSEDED') AND effective_from<=%s
+        AND (effective_until IS NULL OR effective_until >= %s)
         ORDER BY student_id,effective_from DESC, reviewed_at DESC NULLS LAST, id DESC
     """,
-            (semester_id, monday),
+            (semester_id, monday, monday),
         )
     }
     demand = {

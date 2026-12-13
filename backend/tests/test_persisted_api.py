@@ -457,30 +457,22 @@ def test_database_integrity_rollback_and_commitment_concurrency(demo):
         assert ok(client.put(f"{prefix}/commitment-period", json={"open": True}, headers=admin))[
             "commitment_open"
         ]
-        committed = [
-            ok(
-                client.post(
-                    f"{prefix}/commitments",
-                    json={"slot_id": slot},
-                    headers=demo.headers(r["student_id"]),
-                ),
-                201,
-            )
-            for r in candidates
-        ]
 
-    def approve(request):
+    def enroll(candidate):
         with demo.client() as client:
             return client.post(
-                f"{prefix}/commitments/{request['id']}/review",
-                json={"approve": True, **EXPLANATION},
-                headers=admin,
+                f"{prefix}/commitments",
+                json={"slot_id": slot, "confirmed": True, "replace": True},
+                headers=demo.headers(candidate["student_id"]),
             )
 
     with ThreadPoolExecutor(2) as workers:
-        results = list(workers.map(approve, committed))
-    assert sorted(result.status_code for result in results) == [200, 409], [r.text for r in results]
-    winning = next(item.json() for item in results if item.status_code == 200)
+        results = list(workers.map(enroll, candidates))
+    assert sorted(result.status_code for result in results) == [201, 409], [r.text for r in results]
+    winning = next(item.json() for item in results if item.status_code == 201)
+    assert winning["status"] == "APPROVED"
+    winner = next(candidate for candidate in candidates if candidate["student_id"] == winning["student_id"])
+    assert ok(enroll(winner), 201)["id"] == winning["id"]
     with store.transaction() as db:
         assert (
             db.execute(
@@ -489,17 +481,21 @@ def test_database_integrity_rollback_and_commitment_concurrency(demo):
             ).fetchone()["n"]
             == 5
         )
-        with pytest.raises(psycopg.errors.UniqueViolation):
-            with db.transaction():
-                db.execute(
-                    """INSERT INTO commitments(id,semester_id,student_id,slot_id,status,submitted_at)
-                    VALUES ('duplicate',%s,%s,%s,'PENDING',now())""",
-                    (
-                        SEMESTER,
-                        next(item["student_id"] for item in committed if item["id"] != winning["id"]),
-                        slot,
-                    ),
-                )
+        losing = next(item["student_id"] for item in candidates if item["student_id"] != winning["student_id"])
+        original = db.execute(
+            "SELECT slot_id FROM commitments WHERE semester_id=%s AND student_id=%s AND status='APPROVED'",
+            (SEMESTER, losing),
+        ).fetchone()
+        assert original["slot_id"] != slot
+        db.execute(
+            """INSERT INTO commitments(id,semester_id,student_id,slot_id,status,submitted_at)
+               VALUES ('legacy-pending',%s,%s,%s,'PENDING',now())""", (SEMESTER, losing, slot),
+        )
+        with pytest.raises(psycopg.errors.UniqueViolation), db.transaction():
+            db.execute(
+                """INSERT INTO commitments(id,semester_id,student_id,slot_id,status,submitted_at)
+                   VALUES ('duplicate',%s,%s,%s,'PENDING',now())""", (SEMESTER, losing, slot),
+            )
 
 
 def test_week_fencing_late_approval_cross_slot_and_frozen(demo):
@@ -710,3 +706,56 @@ def test_archive_isolation_and_new_student_without_history(demo):
         assert set(week.people) == {"BARU-001"} and not ledger.records
         state = ledger.state(week, True)["BARU-001"]
         assert (state.workload, state.frequency, state.last_roan) == (0, 0, "")
+
+
+def test_upcoming_semester_commitments_and_placement(demo):
+    demo.clock = datetime(2026, 3, 16, 15, tzinfo=WIB)
+    path = f"{BASE}/semesters/NEXT"
+    admin = demo.headers()
+    with demo.client() as client:
+        ok(client.post(f"{BASE}/semesters", headers=admin, json={
+            "id": "NEXT", "starts": "2026-03-23", "ends": "2026-04-19",
+        }), 201)
+        with Database(demo.settings.dsn).transaction() as db:
+            students = db.execute(
+                """SELECT DISTINCT ON (c.duty_group) s.id,c.duty_group
+                   FROM students s JOIN complexes c ON c.id=s.complex_id WHERE s.synthetic
+                   ORDER BY c.duty_group,s.id"""
+            ).fetchall()
+            slots = db.execute(
+                """SELECT DISTINCT ON (payload->>'kelompok_piket') id,payload->>'kelompok_piket' AS duty_group
+                   FROM slots ORDER BY payload->>'kelompok_piket',id"""
+            ).fetchall()
+        people = {row["duty_group"]: row["id"] for row in students}
+        selected = {row["duty_group"]: row["id"] for row in slots}
+        for student in people.values():
+            ok(client.put(f"{path}/memberships", headers=admin, json={"student_id": student}))
+        ab, ds = demo.headers(people["AB"]), demo.headers(people["DS"])
+        payload = {"confirmed": True, "slot_id": selected["AB"]}
+        assert client.post(f"{path}/commitments", headers=ab, json=payload).status_code == 409
+        ok(client.put(f"{path}/commitment-period", headers=admin, json={"open": True}))
+        ok(client.put(f"{path}/commitments/capacity/AB", headers=admin, json={"capacity": 7, **EXPLANATION}))
+        assert client.post(f"{path}/commitments", headers=ds, json=payload).status_code == 422
+        assert client.post(f"{path}/commitments", headers=ab, json={"slot_id": selected["AB"]}).status_code == 422
+        accepted = ok(client.post(f"{path}/commitments", headers=ab, json=payload), 201)
+        assert (accepted["status"], accepted["effective_from"]) == ("APPROVED", "2026-03-23")
+        matrix = ok(client.get(f"{path}/commitments/eligible", headers=ab))
+        assert all(slot["payload"]["kelompok_piket"] == "AB" for slot in matrix["items"])
+        assert matrix["items"][0]["members"] == [people["AB"]]
+        assert matrix["items"][0]["capacity"] == 7
+        assert client.get(f"{path}/commitments/matrix?group=DS", headers=ab).status_code == 403
+        request = ok(client.post(f"{path}/placement-requests", headers=ds, json={
+            "preferred_days": ["Sabtu"], "preferred_shifts": ["SORE"], "explanation": "Jadwal kuliah",
+        }), 201)
+        assert ok(client.get(f"{path}/placement-requests", headers=ab))["items"] == []
+        ok(client.put(f"{path}/commitments/manual", headers=admin, json={
+            "student_id": people["DS"], "slot_id": selected["DS"], **EXPLANATION,
+        }))
+        ok(client.patch(f"{path}/placement-requests/{request['id']}", headers=admin, json={
+            "status": "RESOLVED", **EXPLANATION,
+        }))
+        demo.clock = datetime(2026, 4, 20, 0, tzinfo=WIB)
+        assert client.post(f"{path}/commitments", headers=ab, json=payload).status_code == 409
+        assert ok(client.post(f"{path}/archive", headers=admin, json={"approve": True, **EXPLANATION}))[
+            "status"
+        ] == "ARCHIVED"

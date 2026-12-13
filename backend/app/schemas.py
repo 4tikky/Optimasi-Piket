@@ -2,7 +2,7 @@ from datetime import date, time
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints
 
 Id = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
 Reason = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
@@ -24,9 +24,11 @@ class StudentInput(Body):
     id: Id
     complex_id: Id
     active: bool = True
+    display_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)] | None = None
 
 
 class StudentPatch(Body):
+    display_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)] | None = None
     complex_id: Id | None = None
     active: bool | None = None
 
@@ -66,10 +68,44 @@ class CatalogInput(Body):
 
 class PeriodInput(Body):
     open: bool
+    opens_at: AwareDatetime | None = None
+    closes_at: AwareDatetime | None = None
 
 
 class ChooseSlot(Body):
     slot_id: Id
+    confirmed: Literal[True]
+    replace: bool = False
+
+
+class ManualCommitment(Body):
+    student_id: Id
+    slot_id: Id | None = None
+    reason: Reason
+
+
+class GroupCapacity(Body):
+    capacity: int = Field(ge=1, le=250)
+    reason: Reason
+
+
+class SlotSettings(Body):
+    capacity: int | None = Field(default=None, ge=1, le=250)
+    enrollment_open: bool
+    operational_active: bool
+    reason: Reason
+
+
+class PlacementInput(Body):
+    preferred_days: list[Literal["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"]] = Field(max_length=6)
+    preferred_shifts: list[Literal["PAGI", "SORE"]] = Field(max_length=2)
+    explanation: Reason
+
+
+class PlacementDecision(Body):
+    status: Literal["IN_PROGRESS", "RESOLVED", "CLOSED"]
+    reason: Reason
+
 
 
 class Review(Body):
