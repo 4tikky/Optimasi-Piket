@@ -12,7 +12,7 @@ function password(email: string) {
 const adminEmail = 'pengurus@piketopt.test'
 async function shot(page: Page, name: string) {
   await page.screenshot({
-    path: `../results/phase6_2/screenshots/${name}.png`,
+    path: `${process.env.PIKETOPT_SCREENSHOT_DIR ?? '../results/phase6_2/screenshots'}/${name}.png`,
     animations: 'disabled',
     fullPage: false,
   })
@@ -92,6 +92,12 @@ test('alur jadwal reguler, izin, revisi, eksekusi, Roan dan riset pada PostgreSQ
   const draft = await api<ScheduleDetail>(page, `/schedules/${regularId}`)
   const affected = draft.snapshot.assignments.find((row) => row.tanggal === '2026-02-03')!
   expect(draft.published).toBe(false)
+  const workersBySlot = new Map<string, number>()
+  for (const row of draft.snapshot.assignments) {
+    workersBySlot.set(row.key, (workersBySlot.get(row.key) ?? 0) + 1)
+  }
+  expect(workersBySlot.size).toBeGreaterThan(0)
+  expect(Math.max(...workersBySlot.values())).toBeLessThanOrEqual(2)
   const studentContext = await browser.newContext({ viewport: { width: 1440, height: 1000 } })
   const student = await studentContext.newPage()
   await login(student, `${affected.santri_id.toLowerCase()}@piketopt.test`)
@@ -204,6 +210,7 @@ test('alur jadwal reguler, izin, revisi, eksekusi, Roan dan riset pada PostgreSQ
   await expect(student.getByRole('cell', { name: '2026-GENAP' })).toBeVisible()
   await student.reload()
   await expect(student.getByRole('heading', { name: 'Statistik Beban' })).toBeVisible()
+  await shot(student, '15-statistik-beban-santri')
   await page.goto('/pengurus/analitik')
   await expect(page.getByRole('heading', { name: 'Konvergensi', exact: true })).toBeVisible()
   await expect(page.getByRole('cell', { name: 'ROAN', exact: true }).first()).toBeVisible()

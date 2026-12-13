@@ -29,7 +29,7 @@ async function adminSetup(page: Page) {
 }
 
 async function shot(page: Page, name: string) {
-  await page.screenshot({ path: `../results/phase6_3c_1_1/screenshots/${name}.png`, animations: 'disabled' })
+  await page.screenshot({ path: `${process.env.PIKETOPT_SCREENSHOT_DIR ?? '../results/phase6_3c_1_1/screenshots'}/${name}.png`, animations: 'disabled' })
 }
 
 test('semester persiapan, matriks per kelompok, komitmen langsung, dan bantuan', async ({ page, browser }) => {
