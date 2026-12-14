@@ -10,6 +10,7 @@ from .errors import APIError
 from .optimizer import diagnostics
 from .schemas import DecisionInput, InitializeWeek, PresenceInput, RoanWeeklyInput, WeeklyInput, WeekNumber
 from .workflow import pending_regular
+from .planning import regular_planning
 
 router = APIRouter(prefix="/semesters/{semester_id}/weeks", tags=["Input mingguan"])
 
@@ -67,7 +68,7 @@ def write_roan(db, args, body):
         )
 
 
-def serialize(db, semester_id, week, *, include_rows=True):
+def serialize(db, semester_id, week, *, include_rows=True, planning_at=None):
     current, ledger, stamp = context(db, semester_id, week, active=False)
     result = {
         "semester_id": semester_id,
@@ -78,6 +79,9 @@ def serialize(db, semester_id, week, *, include_rows=True):
         "regular": diagnostics(current, ledger, REGULAR),
         "roan": diagnostics(current, ledger, ROAN) | pending_regular(db, semester_id, week),
     }
+    if planning_at is not None:
+        _, _, planning = regular_planning(db, current, ledger, stamp, planning_at)
+        result["regular"]["planning"] = planning
     attendance = db.execute(
         "SELECT attendance_confirmed,historical_roster IS NOT NULL AS frozen FROM weeks WHERE semester_id=%s AND number=%s",
         (semester_id, week),
@@ -134,7 +138,7 @@ def weekly(semester_id: str, week: WeekNumber, app: App, user: Admin):
 @router.get("/{week}/feasibility")
 def feasibility(semester_id: str, week: WeekNumber, app: App, user: Admin):
     with app.db.transaction() as db:
-        return serialize(db, semester_id, week, include_rows=False)
+        return serialize(db, semester_id, week, include_rows=False, planning_at=app.clock())
 
 
 @router.put("/{week}")

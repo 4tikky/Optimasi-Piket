@@ -15,6 +15,7 @@ from piketopt.roan import RoanProblem
 from .context import audit, context, semester_row
 from .db import ROOT, document
 from .errors import APIError
+from .planning import STALE_DRAFT, regular_planning
 from .workflow import load_service, new_schedule, pending_regular
 
 LOGGER = logging.getLogger(__name__)
@@ -60,7 +61,7 @@ def reduced_regular_plan(week, reason):
     return replace(week, demand=demand)
 
 
-def diagnostics(week, ledger, kind, *, eligibility_week=None):
+def diagnostics(week, ledger, kind, *, eligibility_week=None, planning_state=None):
     info = {"roster": len(week.people)}
     if kind == REGULAR:
         info["slots"] = [
@@ -81,7 +82,7 @@ def diagnostics(week, ledger, kind, *, eligibility_week=None):
             ),
         )
     try:
-        problem_for(week, ledger.state(week, kind == ROAN), kind)
+        problem_for(week, planning_state if planning_state is not None else ledger.state(week, kind == ROAN), kind)
     except (InfeasibleProblem, ValueError) as exc:
         return info | {"feasible": False, "reason": str(exc)}
     if kind == REGULAR:
@@ -187,6 +188,10 @@ def run(app, user, kind, settings, request_key):
             (settings.semester_id, settings.week),
         ).fetchone()["attendance_confirmed"]:
             raise APIError(409, "ATTENDANCE_UNCONFIRMED", "Konfirmasi grid kehadiran sebelum optimasi.")
+        planning_state = None
+        extra = {}
+        if kind == REGULAR:
+            stamp, planning_state, extra["planning"] = regular_planning(db, week, ledger, stamp, now)
         db.execute(
             """UPDATE optimization_runs SET status='FAILED',finished_at=%s,diagnostics=%s
                     WHERE semester_id=%s AND week=%s AND kind=%s AND status='RUNNING' AND created_at<%s""",
@@ -206,7 +211,8 @@ def run(app, user, kind, settings, request_key):
                         409, "IDEMPOTENCY_MISMATCH", "Kunci sudah dipakai untuk permintaan berbeda."
                     )
                 if prior["input_stamp"] != stamp:
-                    raise APIError(409, "STALE_INPUT", "Input berubah. Jalankan draf dengan permintaan baru.")
+                    raise APIError(409, "STALE_INPUT", STALE_DRAFT if kind == REGULAR
+                                   else "Input berubah. Jalankan draf dengan permintaan baru.")
                 return prior
         if db.execute(
             "SELECT 1 FROM schedules WHERE semester_id=%s AND week=%s AND kind=%s AND published", key
@@ -217,7 +223,6 @@ def run(app, user, kind, settings, request_key):
             key,
         ).fetchone():
             raise APIError(409, "RUN_IN_PROGRESS", "Optimasi untuk konteks ini sedang berjalan.")
-        extra = {}
         original_week = week
         if kind == ROAN:
             if settings.shortage_reason:
@@ -229,7 +234,8 @@ def run(app, user, kind, settings, request_key):
             week = reduced_regular_plan(week, settings.shortage_reason)
             extra["shortage_reason"] = settings.shortage_reason
         cfg["request"] = settings.model_dump(mode="json", exclude={"shortage_reason"} if settings.shortage_reason is None else None)
-        info = diagnostics(week, ledger, kind, eligibility_week=original_week if kind == REGULAR else None) | extra
+        info = diagnostics(week, ledger, kind, eligibility_week=original_week if kind == REGULAR else None,
+                           planning_state=planning_state) | extra
         status = "RUNNING" if info["feasible"] else "INFEASIBLE"
         record = db.execute(
             """
@@ -254,13 +260,15 @@ def run(app, user, kind, settings, request_key):
     if status == "INFEASIBLE":
         return record
     status, outcome = bounded_solve(
-        app.settings.timeout_seconds, week, ledger.state(week, kind == ROAN), kind, cfg
+        app.settings.timeout_seconds, week, planning_state if kind == REGULAR else ledger.state(week, True), kind, cfg
     )
     finished = app.clock()
     with app.db.transaction() as db:
         semester_row(db, settings.semester_id, write=True)
         if status == "COMPLETED":
-            _, _, current_stamp = context(db, settings.semester_id, settings.week, active=False)
+            latest_week, latest_ledger, current_stamp = context(db, settings.semester_id, settings.week, active=False)
+            if kind == REGULAR:
+                current_stamp, _, _ = regular_planning(db, latest_week, latest_ledger, current_stamp, finished)
             if current_stamp != stamp:
                 status, outcome = "FAILED", "STALE_INPUT"
         if status == "COMPLETED":

@@ -37,7 +37,7 @@ async function prepare(page: Page, restore = false) {
   }, restore)
 }
 
-test('draf beberapa minggu menangani minggu kosong dan publikasi independen', async ({ page }) => {
+test('draf beberapa minggu menangani minggu kosong dan publikasi independen', async ({ page, request }) => {
   await page.goto('/masuk')
   await page.getByLabel('Email', { exact: true }).fill('pengurus@piketopt.test')
   await page.getByLabel('Kata sandi', { exact: true }).fill(process.env.PIKETOPT_DEMO_ADMIN!)
@@ -54,6 +54,8 @@ test('draf beberapa minggu menangani minggu kosong dan publikasi independen', as
     await page.getByRole('button', { name: 'Buat draf beberapa minggu' }).click()
     await expect(page.getByRole('button', { name: 'Buka draf minggu 4' })).toBeVisible({ timeout: 60000 })
     await expect(page.getByText('Input belum disiapkan', { exact: true })).toBeVisible()
+    await expect(page.getByText('0 aktual · 1 proyeksi', { exact: true })).toBeVisible()
+    await expect(page.getByText('0 aktual · 2 proyeksi', { exact: true })).toBeVisible()
     await page.screenshot({ path: '../results/phase6_3c_1_1/screenshots/multiweek-drafts.png', animations: 'disabled' })
     await page.getByRole('button', { name: 'Buka draf minggu 2' }).click()
     await expect(page.getByRole('button', { name: 'Terbitkan jadwal' })).toBeEnabled()
@@ -67,6 +69,26 @@ test('draf beberapa minggu menangani minggu kosong dan publikasi independen', as
     await publish.getByLabel('Alasan').fill('Publikasi minggu kedua fixture')
     await publish.getByRole('button', { name: 'Konfirmasi penerbitan' }).click()
     await expect(page.getByText('Jadwal berhasil diterbitkan')).toBeVisible()
+    await page.getByRole('button', { name: 'Buka draf minggu 4' }).click()
+    await expect(page.getByText('Minggu 3 belum memiliki jadwal yang dapat dipakai sebagai proyeksi.')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Terbitkan jadwal' })).toBeEnabled()
+
+    const clock = await request.post('http://127.0.0.1:8764/__fixture/clock', {
+      data: { at: '2026-01-31T10:00:00+07:00' },
+      headers: { 'X-Fixture-Key': process.env.PIKETOPT_E2E_CONTROL! },
+    })
+    expect(clock.ok()).toBeTruthy()
+    const [regenerated] = await Promise.all([
+      page.waitForResponse((response) =>
+        response.url().endsWith('/optimization/regular') && response.request().method() === 'POST',
+        { timeout: 25000 },
+      ),
+      page.getByRole('button', { name: 'Buat draf Piket Reguler' }).click({ timeout: 10000 }),
+    ])
+    expect((await regenerated.json()).status).toBe('COMPLETED')
+    await page.getByRole('button', { name: 'Buka draf minggu 4' }).click({ timeout: 10000 })
+    await expect(page.getByRole('button', { name: 'Terbitkan jadwal' })).toBeDisabled()
+    await expect(page.getByText(/Input atau proyeksi minggu sebelumnya berubah/)).toBeVisible()
   } finally {
     await prepare(page, true)
   }

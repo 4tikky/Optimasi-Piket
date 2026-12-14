@@ -59,7 +59,7 @@ export interface Run {
     raw?: Record<string, number>
     [key: string]: unknown
   }
-  diagnostics?: Record<string, unknown>
+  diagnostics?: Record<string, unknown> & { planning?: RegularPlanning }
   config?: {
     source: string
     ga: { random_seed: number; population_size: number; generations: number }
@@ -75,7 +75,15 @@ export interface Generation {
   feasibility_rate?: number
   diversity?: number
 }
+export interface RegularPlanning {
+  actual_assignments: number
+  projected_assignments: number
+  sources: { week: number; published: boolean; version: number; projected_assignments: number }[]
+  unavailable_weeks: number[]
+  ignored_draft_weeks: number[]
+}
 export interface Feasible {
+  planning?: RegularPlanning
   feasible: boolean
   reason?: string
   slots?: { slot_id: string; required: number; eligible: number; effective?: number; unfilled?: number }[]

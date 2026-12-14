@@ -28,6 +28,7 @@ from . import optimizer
 from .common import Admin, App, Limit, Offset, Student, User, page
 from .context import audit, context, monday_for, semester_row
 from .errors import APIError
+from .planning import STALE_DRAFT, regular_planning
 from .schemas import (
     CatalogApprovalInput,
     CrossInput,
@@ -226,6 +227,9 @@ def schedule_detail(schedule_id: UUID, app: App, user: User):
                 (row["semester_id"], row["week"]),
             ).fetchone()
             stamp = [term["roster_version"], week["input_version"], term["history_version"]]
+            if row["kind"] == REGULAR and not row["published"]:
+                planning_week, ledger, _ = context(db, row["semester_id"], row["week"], active=False)
+                stamp, _, _ = regular_planning(db, planning_week, ledger, stamp, app.clock())
             occupied = db.execute(
                 """SELECT 1 FROM schedules WHERE semester_id=%s AND week=%s AND kind=%s AND published AND id<>%s""",
                 (row["semester_id"], row["week"], row["kind"], schedule_id),
@@ -238,7 +242,7 @@ def schedule_detail(schedule_id: UUID, app: App, user: User):
             elif not term["active"]:
                 reason = "Semester tidak aktif."
             elif stamp != row["input_stamp"]:
-                reason = "Input berubah setelah optimasi. Buat draf baru."
+                reason = STALE_DRAFT if row["kind"] == REGULAR else "Input berubah setelah optimasi. Buat draf baru."
             elif occupied:
                 reason = "Jadwal lain untuk minggu ini sudah diterbitkan."
             publication = {"deadline": deadline, "monday": start,
@@ -343,9 +347,12 @@ def publish(schedule_id: UUID, body: DecisionInput, app: App, user: Admin):
         snapshot = decode(Snapshot, versions(db, schedule_id)[0]["snapshot"])
         if regular_limit_exceeded(snapshot):
             raise APIError(409, "REGULAR_WORKER_LIMIT", "Draf melebihi dua pekerja per slot.")
-        _, _, stamp = context(db, row["semester_id"], row["week"])
+        week, ledger, stamp = context(db, row["semester_id"], row["week"])
+        if row["kind"] == REGULAR:
+            stamp, _, _ = regular_planning(db, week, ledger, stamp, app.clock())
         if stamp != row["input_stamp"]:
-            raise APIError(409, "STALE_DRAFT", "Input berubah setelah optimasi. Buat optimasi baru.")
+            raise APIError(409, "STALE_DRAFT", STALE_DRAFT if row["kind"] == REGULAR
+                           else "Input berubah setelah optimasi. Buat optimasi baru.")
         if db.execute(
             """SELECT 1 FROM schedules WHERE semester_id=%s AND week=%s AND kind=%s AND published""",
             (row["semester_id"], row["week"], row["kind"]),

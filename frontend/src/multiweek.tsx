@@ -4,17 +4,18 @@ import { ApiError, request } from './api/client'
 import type { Run, WeekOption } from './api/types'
 import { Button, Field, Panel, Status, Table, date } from './ui'
 
-type Entry = { week: number; status: string; run?: Run; error?: string }
+type Entry = { week: number; status: string; run?: Run; error?: string; errorCode?: string }
 type BatchProps = {
   semester: string
   current: number
   weeks: WeekOption[]
   seed: number
   shortage: string
+  individualRunning: boolean
   onOpen: (value: string) => void
   onRunning: (running: boolean) => void
 }
-export function MultiweekDrafts({ semester, current, weeks, seed, shortage, onOpen, onRunning }: BatchProps) {
+export function MultiweekDrafts({ semester, current, weeks, seed, shortage, individualRunning, onOpen, onRunning }: BatchProps) {
   const cache = useQueryClient()
   const [mode, setMode] = useState<'four' | 'selected'>('four')
   const [selected, setSelected] = useState<number[]>([])
@@ -35,7 +36,7 @@ export function MultiweekDrafts({ semester, current, weeks, seed, shortage, onOp
     return ''
   }
   async function runBatch(input: number[], retry: boolean = false) {
-    if (controller.current.running || !input.length || input.length > 4 || !Number.isInteger(seed)) return
+    if (individualRunning || controller.current.running || !input.length || input.length > 4 || !Number.isInteger(seed)) return
     controller.current = { running: true, stop: false }
     setRunning(true)
     onRunning(true)
@@ -56,7 +57,7 @@ export function MultiweekDrafts({ semester, current, weeks, seed, shortage, onOp
           ...(shortage.trim() ? { shortage_reason: shortage.trim() } : {}) }
         const fingerprint = JSON.stringify(body)
         const previous = results.find((item) => item.week === entry.week)
-        if (retry && (['FAILED','INFEASIBLE'].includes(previous?.status ?? '') || previous?.error === 'STALE_INPUT')) {
+        if (!retry || ['FAILED','INFEASIBLE'].includes(previous?.status ?? '') || previous?.errorCode === 'STALE_INPUT') {
           keys.current.delete(fingerprint)
         }
         const key = keys.current.get(fingerprint) ?? crypto.randomUUID()
@@ -66,7 +67,9 @@ export function MultiweekDrafts({ semester, current, weeks, seed, shortage, onOp
           const run = await request<Run>('/optimization/regular', { method: 'POST', body, key })
           update({ week: entry.week, status: run.status, run })
         } catch (error) {
-          update({ week: entry.week, status: 'GAGAL', error: error instanceof ApiError ? error.code : 'NETWORK' })
+          update({ week: entry.week, status: 'GAGAL',
+            error: error instanceof ApiError ? error.message : 'Permintaan belum selesai. Periksa hasil sebelum mengulang.',
+            errorCode: error instanceof ApiError ? error.code : 'NETWORK' })
         }
       }
       await cache.invalidateQueries({ queryKey: ['api'] })
@@ -80,7 +83,7 @@ export function MultiweekDrafts({ semester, current, weeks, seed, shortage, onOp
     && !unavailable(row.week)).map((row) => row.week)
   return <Panel title="Draf beberapa minggu">
     <div className="stack">
-      <p>Optimasi berjalan berurutan. Tiap minggu menghasilkan draf terpisah untuk ditinjau dan diterbitkan.</p>
+      <p>Optimasi berjalan dari minggu paling awal. Penugasan pada jadwal sebelumnya menjadi proyeksi rotasi sampai ada hasil aktual. Tiap minggu menghasilkan draf terpisah.</p>
       <Field label="Cakupan draf"><select value={mode} disabled={running} onChange={(event) => setMode(event.target.value as typeof mode)}>
         <option value="four">Empat minggu berturut-turut</option>
         <option value="selected">Pilih hingga empat minggu</option>
@@ -93,13 +96,18 @@ export function MultiweekDrafts({ semester, current, weeks, seed, shortage, onOp
       </label>)}</div>}
       {mode === 'four' && <ul>{choices.map((week) => <li key={week}>Minggu {week}{unavailable(week) && ` · ${unavailable(week)}`}</li>)}</ul>}
       <div className="row">
-        <Button disabled={running || !choices.some((week) => !unavailable(week))} onClick={() => void runBatch(choices)}>Buat draf beberapa minggu</Button>
+        <Button disabled={individualRunning || running || !choices.some((week) => !unavailable(week))} onClick={() => void runBatch(choices)}>Buat draf beberapa minggu</Button>
         {running && <Button variant="outline" onClick={() => { controller.current.stop = true }}>Hentikan setelah proses aktif</Button>}
-        {retryable.length > 0 && <Button variant="outline" disabled={running} onClick={() => void runBatch(retryable, true)}>Ulangi minggu yang belum berhasil</Button>}
+        {retryable.length > 0 && <Button variant="outline" disabled={individualRunning || running} onClick={() => void runBatch(retryable, true)}>Ulangi minggu yang belum berhasil</Button>}
       </div>
       {results.length > 0 && <div aria-live="polite"><Table head={['Minggu','Status','Keterangan','Tindakan']}
         rows={results.map((row) => [row.week, <Status value={row.status} />,
-          row.error ?? String(row.run?.diagnostics?.reason ?? ''),
+          row.error ?? (row.run?.diagnostics?.reason === 'STALE_INPUT'
+            ? 'Input atau proyeksi berubah. Ulangi minggu ini.'
+            : row.run?.diagnostics?.reason ? String(row.run.diagnostics.reason)
+            : row.run?.diagnostics?.planning
+              ? `${row.run.diagnostics.planning.actual_assignments} aktual · ${row.run.diagnostics.planning.projected_assignments} proyeksi`
+              : ''),
           row.run?.schedule_id && <Button variant="outline" onClick={() => onOpen(row.run!.schedule_id!)}>Buka draf minggu {row.week}</Button>,
         ])} /></div>}
     </div>

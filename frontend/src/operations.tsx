@@ -1,13 +1,14 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { CalendarDays, Download, Play, Send } from 'lucide-react'
-import { type Page, exportSchedule, id, queryPath, useRead, useWrite, weekPath } from './api/client'
+import { ApiError, type Page, exportSchedule, id, queryPath, useRead, useWrite, weekPath } from './api/client'
 import type {
   Assignment,
   Contract,
   Feasible,
   Generation,
   LeaveRow,
+  RegularPlanning,
   Run,
   RunKind,
   Schedule,
@@ -327,6 +328,7 @@ function Feasibility({ weekly, kind }: { weekly: Weekly; kind: RunKind }) {
           {date(weekly.monday)}–{date(weekly.sunday)}
         </small>
       </div>
+      {kind === 'regular' && data.planning && <PlanningHistory data={data.planning} />}
       {data.reason && <p className="notice">{data.reason}</p>}
       {kind === 'roan' ? (
         <p className="muted">
@@ -346,6 +348,20 @@ function Feasibility({ weekly, kind }: { weekly: Weekly; kind: RunKind }) {
     </div>
   )
 }
+function PlanningHistory({ data }: { data: RegularPlanning }) {
+  return <div className="stack">
+    <p><strong>Histori aktual</strong> {data.actual_assignments} · <strong>Proyeksi penugasan</strong> {data.projected_assignments}</p>
+    {data.sources.length > 0 && <p className="muted">Dasar proyeksi: {data.sources.map((source) =>
+      `minggu ${source.week} (${source.published ? 'terbit' : 'draf'}, ${source.projected_assignments} proyeksi)`).join(', ')}.</p>}
+    {data.unavailable_weeks.length > 0 && <p className="notice">
+      Minggu {data.unavailable_weeks.join(', ')} belum memiliki jadwal yang dapat dipakai sebagai proyeksi.
+    </p>}
+    {data.ignored_draft_weeks.length > 0 && <p className="notice">
+      Draf minggu {data.ignored_draft_weeks.join(', ')} yang usang atau tidak valid dilewati. Buat ulang dari minggu paling awal yang terdampak.
+    </p>}
+  </div>
+}
+
 export function RunSummary({ run }: { run: Run }) {
   const q = useRead<Generation[]>(`/optimization/runs/${id(run.id)}/convergence`)
   const metrics = useRead<{ status: string; metrics: Run['metrics']; diagnostics: Run['diagnostics'] }>(
@@ -392,6 +408,7 @@ export function RunSummary({ run }: { run: Run }) {
                   </div>
                 </div>
               )}
+              {data.diagnostics?.planning && <PlanningHistory data={data.diagnostics.planning} />}
               {typeof data.diagnostics?.reason === 'string' && (
                 <p className="notice">{data.diagnostics.reason}</p>
               )}
@@ -467,8 +484,12 @@ export function Schedules({ kind, student = false }: { kind?: RunKind; student?:
       { path: `/optimization/${kind}`, body, key: key.current.uuid },
       {
         onSuccess: (data) => {
+          if (kind === 'regular') key.current = null
           setRun(data)
           pick(data.schedule_id ?? '')
+        },
+        onError: (error) => {
+          if (kind === 'regular' && error instanceof ApiError && error.code === 'STALE_INPUT') key.current = null
         },
       },
     )
@@ -537,7 +558,9 @@ export function Schedules({ kind, student = false }: { kind?: RunKind; student?:
               {result && result.status !== 'COMPLETED' && (
                 <div className="notice">
                   <Status value={result.status} />{' '}
-                  {String(result.diagnostics?.reason ?? 'Lihat diagnosis run pada analitik.')}
+                  {result.diagnostics?.reason === 'STALE_INPUT'
+                    ? 'Input atau proyeksi sebelumnya berubah. Buat ulang draf Reguler.'
+                    : String(result.diagnostics?.reason ?? 'Lihat diagnosis run pada analitik.')}
                 </div>
               )}
               {kind === 'roan' && (
@@ -561,9 +584,9 @@ export function Schedules({ kind, student = false }: { kind?: RunKind; student?:
             </div>
           </Panel>
         )}
-        {!student && kind === 'regular' && semester && weeks && !optimize.isPending && <MultiweekDrafts
+        {!student && kind === 'regular' && semester && weeks && <MultiweekDrafts
           key={semester} semester={semester} current={week} weeks={weeks.items} seed={seed} shortage={shortage}
-          onOpen={pick} onRunning={setBatchRunning} />}
+          individualRunning={optimize.isPending} onOpen={pick} onRunning={setBatchRunning} />}
         {result && <RunSummary run={result} />}
         <Panel
           title={student ? 'Daftar jadwal terbit' : 'Daftar jadwal'}
