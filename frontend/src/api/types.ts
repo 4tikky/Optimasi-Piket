@@ -129,6 +129,7 @@ export interface LeaveRow {
   payload: Leave
 }
 export interface Commitment {
+  admin_assigned?: boolean
   id: string
   student_id?: string
   slot_id: string

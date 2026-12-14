@@ -11,6 +11,7 @@ from scripts.dataset import COMPLEX_GROUP
 
 from .common import Admin, App, Limit, Offset, Student, User, page
 from .context import audit, semester_row
+from .commitment_bulk import ADMIN_PLACEMENT, plan_commitments
 from .db import document
 from .errors import APIError
 from .integrity import (
@@ -27,6 +28,8 @@ from .schemas import (
     SlotEdit,
     CatalogInput,
     ChooseSlot,
+    CommitmentBatch,
+    ConfirmCommitmentBatch,
     ComplexInput,
     Group,
     GroupCapacity,
@@ -637,9 +640,10 @@ def admin_matrix(semester_id: str, group: Group, app: App, user: Admin):
 def my_commitments(semester_id: str, app: App, user: Student):
     with app.db.transaction() as db:
         return db.execute(
-            """SELECT id,slot_id,status,reason,effective_from,effective_until,submitted_at,reviewed_at
+            """SELECT id,slot_id,status,reason,effective_from,effective_until,submitted_at,reviewed_at,
+                      (reviewed_by IS NOT NULL AND starts_with(coalesce(reason,''),%s)) AS admin_assigned
                FROM commitments WHERE semester_id=%s AND student_id=%s
-               ORDER BY submitted_at DESC,id DESC""", (semester_id, user.student_id),
+               ORDER BY submitted_at DESC,id DESC""", (ADMIN_PLACEMENT, semester_id, user.student_id),
         ).fetchall()
 
 
@@ -647,8 +651,9 @@ def my_commitments(semester_id: str, app: App, user: Student):
 def commitment_list(semester_id: str, app: App, user: Admin, limit: Limit = 50, offset: Offset = 0):
     with app.db.transaction() as db:
         semester_row(db, semester_id)
-        result = page(db, "SELECT * FROM commitments WHERE semester_id=%s ORDER BY submitted_at DESC,id",
-                      (semester_id,), limit, offset)
+        result = page(db, """SELECT *, (reviewed_by IS NOT NULL AND starts_with(coalesce(reason,''),%s)) AS admin_assigned
+                              FROM commitments WHERE semester_id=%s ORDER BY submitted_at DESC,id""",
+                      (ADMIN_PLACEMENT, semester_id), limit, offset)
         result["distribution"] = db.execute(
             """SELECT slot_id,count(*) AS approved FROM commitments
                WHERE semester_id=%s AND status='APPROVED' GROUP BY slot_id ORDER BY slot_id""",
@@ -657,7 +662,7 @@ def commitment_list(semester_id: str, app: App, user: Admin, limit: Limit = 50, 
         return result
 
 
-def change_commitment(db, term, student_id, slot_id, actor, now, reason, *, allow_replace, admin, pending_id=None):
+def change_commitment(db, term, student_id, slot_id, actor, now, reason, *, allow_replace, admin, pending_id=None, recheck=True):
     semester_id = term["id"]
     date = effective_date(term, now)
     group = membership_group(db, semester_id, student_id)
@@ -710,7 +715,8 @@ def change_commitment(db, term, student_id, slot_id, actor, now, reason, *, allo
             raise
         raise APIError(409, "SLOT_FULL",
                        "Kapasitas slot tidak mencukupi pada periode efektif. Periksa perpindahan yang sudah dijadwalkan.") from None
-    recheck_weeks(db, semester_id, date)
+    if recheck:
+        recheck_weeks(db, semester_id, date)
     audit(db, actor, now, result["id"], "COMMITMENT_CHANGED",
           {"semester_id": semester_id, "student_id": student_id, "previous_slot": previous["slot_id"] if previous else None,
            "new_slot": slot_id, "effective_from": date, "reason": reason})
@@ -735,6 +741,64 @@ def manual_commitment(semester_id: str, body: ManualCommitment, app: App, user: 
         term = semester_row(db, semester_id, write=True)
         return change_commitment(db, term, body.student_id, body.slot_id, user.subject, app.clock(),
                                  body.reason, allow_replace=True, admin=True)
+
+
+@router.get("/semesters/{semester_id}/commitments/bulk/options")
+def bulk_commitment_options(semester_id: str, app: App, user: Admin):
+    with app.db.transaction() as db:
+        term = semester_row(db, semester_id)
+        now = app.clock()
+        try:
+            date = effective_date(term, now)
+        except APIError:
+            date = None
+        roster = db.execute(
+            """SELECT s.id,coalesce(s.display_name,s.id) AS display_name,s.complex_id,c.duty_group,
+                      EXISTS (SELECT 1 FROM commitment_intervals(%s) k WHERE k.student_id=s.id
+                         AND k.span @> %s::date) AS assigned
+               FROM memberships m JOIN students s ON s.id=m.student_id JOIN complexes c ON c.id=s.complex_id
+               WHERE m.semester_id=%s AND m.active AND s.active ORDER BY s.id""",
+            (semester_id, date or min(term["ends"], now.astimezone(WIB).date()), semester_id),
+        ).fetchall()
+        return {"status": lifecycle(term, now), "effective_from": date, "roster": roster,
+                "slots": db.execute("SELECT id,payload FROM slots ORDER BY id").fetchall(),
+                "sources": [row["id"] for row in db.execute(
+                    "SELECT id FROM semesters WHERE starts<%s ORDER BY starts DESC,id", (term["starts"],)
+                )]}
+
+
+@router.post("/semesters/{semester_id}/commitments/bulk/preview")
+def preview_commitment_batch(semester_id: str, body: CommitmentBatch, app: App, user: Admin):
+    with app.db.transaction() as db:
+        term = semester_row(db, semester_id)
+        now = app.clock()
+        return plan_commitments(db, term, effective_date(term, now), now.astimezone(WIB).date(), body)
+
+
+@router.post("/semesters/{semester_id}/commitments/bulk")
+def apply_commitment_batch(semester_id: str, body: ConfirmCommitmentBatch, app: App, user: Admin):
+    with app.db.transaction() as db:
+        if body.source_semester_id:
+            db.execute("SELECT id FROM semesters WHERE id=ANY(%s) ORDER BY id FOR UPDATE",
+                       ([semester_id, body.source_semester_id],)).fetchall()
+        term = semester_row(db, semester_id, write=True)
+        now = app.clock()
+        date = effective_date(term, now)
+        plan = plan_commitments(db, term, date, now.astimezone(WIB).date(), body)
+        if plan["conflicts"]:
+            raise APIError(409, "COMMITMENT_BATCH_CONFLICT", "Selesaikan konflik sebelum menyimpan penempatan.", plan)
+        if plan["preview_token"] != body.preview_token:
+            raise APIError(409, "COMMITMENT_PREVIEW_CHANGED", "Data sudah berubah. Buat pratinjau baru.", plan)
+        reason = ADMIN_PLACEMENT + body.reason
+        if plan["source"]:
+            reason += f" (Sumber: {plan['source']})"
+        for row in plan["rows"]:
+            if row["state"] == "proposed":
+                change_commitment(db, term, row["student_id"], row["slot_id"], user.subject, now,
+                                  reason, allow_replace=False, admin=True, recheck=False)
+        if plan["proposed"]:
+            recheck_weeks(db, semester_id, date)
+        return plan | {"added": plan["proposed"]}
 
 
 @router.post("/semesters/{semester_id}/commitments/{commitment_id}/review")

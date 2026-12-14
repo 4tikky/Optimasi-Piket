@@ -629,6 +629,57 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/semesters/{semester_id}/commitments/bulk/options': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Bulk Commitment Options */
+    get: operations['bulk_commitment_options_api_v1_semesters__semester_id__commitments_bulk_options_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/semesters/{semester_id}/commitments/bulk/preview': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Preview Commitment Batch */
+    post: operations['preview_commitment_batch_api_v1_semesters__semester_id__commitments_bulk_preview_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/semesters/{semester_id}/commitments/bulk': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Apply Commitment Batch */
+    post: operations['apply_commitment_batch_api_v1_semesters__semester_id__commitments_bulk_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/semesters/{semester_id}/commitments/{commitment_id}/review': {
     parameters: {
       query?: never
@@ -1451,6 +1502,24 @@ export interface components {
        */
       replace: boolean
     }
+    /** CommitmentBatch */
+    CommitmentBatch: {
+      /** Source Semester Id */
+      source_semester_id?: string | null
+      /** Excluded Student Ids */
+      excluded_student_ids?: string[]
+      /** Reserve Student Id */
+      reserve_student_id?: string | null
+      /** Assignments */
+      assignments?: components['schemas']['CommitmentPlacement'][]
+    }
+    /** CommitmentPlacement */
+    CommitmentPlacement: {
+      /** Student Id */
+      student_id: string
+      /** Slot Id */
+      slot_id: string
+    }
     /** ComplexEdit */
     ComplexEdit: {
       /** Reason */
@@ -1472,6 +1541,21 @@ export interface components {
        * @enum {string}
        */
       duty_group: 'AB' | 'DS'
+    }
+    /** ConfirmCommitmentBatch */
+    ConfirmCommitmentBatch: {
+      /** Source Semester Id */
+      source_semester_id?: string | null
+      /** Excluded Student Ids */
+      excluded_student_ids?: string[]
+      /** Reserve Student Id */
+      reserve_student_id?: string | null
+      /** Assignments */
+      assignments?: components['schemas']['CommitmentPlacement'][]
+      /** Reason */
+      reason: string
+      /** Preview Token */
+      preview_token: string
     }
     /** CrossInput */
     CrossInput: {
@@ -5397,6 +5481,215 @@ export interface operations {
     requestBody: {
       content: {
         'application/json': components['schemas']['ManualCommitment']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+      /** @description Autentikasi diperlukan */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Akses ditolak */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Data tidak ditemukan */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Konflik data atau status */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Input tidak sah */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  bulk_commitment_options_api_v1_semesters__semester_id__commitments_bulk_options_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        semester_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+      /** @description Autentikasi diperlukan */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Akses ditolak */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Data tidak ditemukan */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Konflik data atau status */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Input tidak sah */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  preview_commitment_batch_api_v1_semesters__semester_id__commitments_bulk_preview_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        semester_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CommitmentBatch']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+      /** @description Autentikasi diperlukan */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Akses ditolak */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Data tidak ditemukan */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Konflik data atau status */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Input tidak sah */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  apply_commitment_batch_api_v1_semesters__semester_id__commitments_bulk_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        semester_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ConfirmCommitmentBatch']
       }
     }
     responses: {

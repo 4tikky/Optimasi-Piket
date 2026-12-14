@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { BulkCommitments } from './bulk-commitments'
 import { id, queryPath, useRead, useWrite, type Page } from './api/client'
 import type { Commitment, Semester, Slot } from './api/types'
 import { usePeriod } from './app'
@@ -66,6 +67,7 @@ export function Commitments({ student = false }: { student?: boolean }) {
           </select>
         </Field>
       )}
+      {!student && <BulkCommitments term={term} />}
       {term ? <CommitmentWorkspace key={term} term={term} student={student} /> : <Empty label="Semester belum tersedia" />}
     </>
   )
@@ -122,7 +124,7 @@ function CommitmentWorkspace({ term, student }: { term: string; student: boolean
           {student ? <Panel title="Komitmen tercatat">
             <Load query={mine}>{(records) => <Table head={['Jadwal','Status','Mulai berlaku']} rows={records.map((row) => [
               matrix.items.find((slot) => slot.id === row.slot_id) ? slotLabel(matrix.items.find((slot) => slot.id === row.slot_id)!) : row.slot_id,
-              <Status value={row.status} />, row.effective_from ? date(row.effective_from) : '—',
+              <div><Status value={row.status} />{row.admin_assigned && <Badge>Penempatan Pengurus</Badge>}</div>, row.effective_from ? date(row.effective_from) : '—',
             ])} />}</Load>
           </Panel> : <AdminRoster base={base} matrix={matrix} />}
           {selected && (student
@@ -244,7 +246,7 @@ function AdminRoster({ base, matrix }: { base: string; matrix: Matrix }) {
     </Panel>
     <Panel title="Riwayat komitmen dan permintaan lama">
       <Load query={history}>{(page) => <>
-        <Table head={['Santri','Slot','Status','Tindakan']} rows={page.items.map((row) => [row.student_id, row.slot_id, <Status value={row.status} />,
+        <Table head={['Santri','Slot','Status','Tindakan']} rows={page.items.map((row) => [row.student_id, row.slot_id, <div><Status value={row.status} />{row.admin_assigned && <Badge>Penempatan Pengurus</Badge>}</div>,
           row.status === 'PENDING' && matrix.status !== 'ARCHIVED' && <div className="row">
             <Button variant="outline" disabled={matrix.status === 'ENDED'} onClick={() => setLegacy({ id: row.id, approve: true })}>Setujui permintaan lama</Button>
             <Button variant="outline" onClick={() => setLegacy({ id: row.id, approve: false })}>Tolak permintaan lama</Button>

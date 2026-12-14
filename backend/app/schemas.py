@@ -135,6 +135,32 @@ class ManualCommitment(Body):
     reason: Reason
 
 
+class CommitmentPlacement(Body):
+    student_id: Id
+    slot_id: Id
+
+
+class CommitmentBatch(Body):
+    source_semester_id: Id | None = None
+    excluded_student_ids: list[Id] = Field(default_factory=list, max_length=5000)
+    reserve_student_id: Id | None = None
+    assignments: list[CommitmentPlacement] = Field(default_factory=list, max_length=500)
+
+    @model_validator(mode="after")
+    def validate_batch(self):
+        if self.source_semester_id:
+            if self.assignments:
+                raise ValueError("Gunakan satu cara penempatan.")
+        elif not self.assignments or self.excluded_student_ids or self.reserve_student_id:
+            raise ValueError("Isi penempatan manual atau pilih semester sumber.")
+        return self
+
+
+class ConfirmCommitmentBatch(CommitmentBatch):
+    reason: Reason
+    preview_token: Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
+
+
 class GroupCapacity(Body):
     capacity: int = Field(ge=1, le=250)
     reason: Reason
