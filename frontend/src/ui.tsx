@@ -206,10 +206,12 @@ export function Dialog({
   title,
   close,
   children,
+  className,
 }: {
   title: string
   close: () => void
   children: ReactNode
+  className?: string
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {
@@ -218,6 +220,7 @@ export function Dialog({
   return (
     <dialog
       ref={dialog}
+      className={className}
       aria-label={title}
       onCancel={(e) => {
         e.preventDefault()

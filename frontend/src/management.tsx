@@ -3,6 +3,7 @@ import { ApiError, id, queryPath, useRead, useWrite, weekPath, type Page } from 
 import type { Contract, Semester, Slot, Weekly } from './api/types'
 import { usePeriod } from './app'
 import { ReasonDialog } from './operations'
+import { SemesterMemberships } from './semester-memberships'
 import {
   Badge,
   Button,
@@ -101,9 +102,6 @@ export function Master() {
     queryPath(masterTabs[tab].path, { limit: 15, offset, q: tab === 'santri' ? filter : undefined }),
   )
   const complexes = useRead<Page<MasterRow>>(tab === 'santri' ? '/complexes?limit=100' : null)
-  const members = useRead<Page<{ student_id: string; active: boolean }>>(
-    membership ? `/semesters/${id(membership.id)}/memberships?limit=100` : null,
-  )
   const write = useWrite()
   const close = () => {
     setOpen(false)
@@ -337,53 +335,7 @@ export function Master() {
             setSuccess('Data induk dihapus.')
           } })}
         />}
-        {membership && (
-          <Dialog title={`Keanggotaan ${membership.id}`} close={() => setMembership(null)}>
-            <Load query={members}>
-              {(data) => (
-                <Table
-                  head={['Santri', 'Keanggotaan']}
-                  rows={data.items.map((x) => [x.student_id, x.active ? 'Aktif' : 'Tidak aktif'])}
-                />
-              )}
-            </Load>
-            <form
-              className="stack"
-              onSubmit={(e) => {
-                e.preventDefault()
-                const form = new FormData(e.currentTarget)
-                write.mutate(
-                  {
-                    path: `/semesters/${id(membership.id)}/memberships`,
-                    method: 'PUT',
-                    body: { student_id: form.get('student_id'), active: form.has('active'),
-                      reason: String(form.get('reason') ?? '').trim() || null },
-                  },
-                  {
-                    onSuccess: () => {
-                      setSuccess('Keanggotaan diperbarui.')
-                      setMembership(null)
-                    },
-                  },
-                )
-              }}
-            >
-              <Field label="ID santri">
-                <input name="student_id" required />
-              </Field>
-              <label className="row">
-                <input name="active" type="checkbox" defaultChecked /> Keanggotaan aktif
-              </label>
-              <Field label="Alasan penonaktifan keanggotaan">
-                <input name="reason" maxLength={500} />
-              </Field>
-              {write.error && <Failure error={write.error} />}
-              <Button type="submit" disabled={write.isPending}>
-                Simpan keanggotaan
-              </Button>
-            </form>
-          </Dialog>
-        )}
+        {membership && <SemesterMemberships semesterId={membership.id} close={() => setMembership(null)} />}
         {archiving && <ReasonDialog title="Arsipkan semester" detail={archiving.id} action="Konfirmasi pengarsipan" pending={write.isPending}
           error={write.error} close={() => setArchiving(null)} submit={(reason) => write.mutate({
             path: `/semesters/${id(archiving.id)}/archive`, body: { approve: true, reason },

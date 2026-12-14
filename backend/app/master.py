@@ -17,7 +17,9 @@ from .integrity import (
     check_capacity, end_commitment, preserve_historical_rosters, recheck_weeks, require_published_resolution,
 )
 from .master_integrity import lock_master_data, require_unused
+from .membership_bulk import apply_memberships, membership_plan
 from .schemas import (
+    BulkMembershipInput,
     CatalogEdit,
     ComplexEdit,
     MasterChange,
@@ -30,6 +32,7 @@ from .schemas import (
     GroupCapacity,
     ManualCommitment,
     MembershipInput,
+    MembershipSelection,
     PeriodInput,
     PlacementDecision,
     PlacementInput,
@@ -271,22 +274,59 @@ def set_membership(semester_id: str, body: MembershipInput, app: App, user: Admi
                              (semester_id, body.student_id)).fetchone()
         if current and current["active"] == body.active:
             return current
-        today = now.astimezone(WIB).date()
-        if not body.active and current:
-            if not body.reason:
-                raise APIError(422, "MEMBERSHIP_STATUS_REASON", "Isi alasan untuk menonaktifkan keanggotaan.")
-            require_published_resolution(db, body.student_id, [semester_id], today)
-            end_commitment(db, semester_id, body.student_id, today, user.subject, now, body.reason)
-        preserve_historical_rosters(db, [semester_id], today)
-        row = db.execute(
-            """INSERT INTO memberships VALUES (%s,%s,%s)
-            ON CONFLICT (semester_id,student_id) DO UPDATE SET active=EXCLUDED.active RETURNING *""",
-            (semester_id, body.student_id, body.active),
-        ).fetchone()
-        recheck_weeks(db, semester_id, today)
-        audit(db, user.subject, now, semester_id, "MEMBERSHIP_UPDATED",
-              {"student_id": body.student_id, "active": body.active, "effective_date": today, "reason": body.reason})
-        return row
+        if not body.active and current and not body.reason:
+            raise APIError(422, "MEMBERSHIP_STATUS_REASON", "Isi alasan untuk menonaktifkan keanggotaan.")
+        apply_memberships(db, semester_id, [body.student_id], body.active,
+                          [body.student_id] if current else [], user.subject, now, body.reason)
+        return {"semester_id": semester_id, "student_id": body.student_id, "active": body.active}
+
+
+@router.get("/semesters/{semester_id}/memberships/manage")
+def manage_memberships(semester_id: str, app: App, user: Admin):
+    with app.db.transaction(read_only=True) as db:
+        term = db.execute("SELECT * FROM semesters WHERE id=%s", (semester_id,)).fetchone()
+        if term is None:
+            raise APIError(404, "SEMESTER_NOT_FOUND", "Semester tidak ditemukan.")
+        items = db.execute(
+            """SELECT s.id, coalesce(s.display_name,s.id) AS name, s.complex_id,
+                      s.active AS student_active, m.active AS membership_active
+               FROM students s LEFT JOIN memberships m ON m.student_id=s.id AND m.semester_id=%s
+               ORDER BY lower(coalesce(s.display_name,s.id)),s.id""",
+            (semester_id,),
+        ).fetchall()
+        sources = db.execute("SELECT id FROM semesters WHERE starts<%s ORDER BY starts DESC,id",
+                             (term["starts"],)).fetchall()
+        return {"id": semester_id, "status": lifecycle(term, app.clock()), "items": items,
+                "sources": [row["id"] for row in sources],
+                "active_students": sum(row["student_active"] for row in items),
+                "registered": sum(row["membership_active"] is not None for row in items)}
+
+
+@router.post("/semesters/{semester_id}/memberships/bulk/preview")
+def preview_memberships(semester_id: str, body: MembershipSelection, app: App, user: Admin):
+    with app.db.transaction() as db:
+        term = semester_row(db, semester_id)
+        ensure_preparable(term, app.clock())
+        return membership_plan(db, term, body)[0]
+
+
+@router.post("/semesters/{semester_id}/memberships/bulk")
+def bulk_memberships(semester_id: str, body: BulkMembershipInput, app: App, user: Admin):
+    with app.db.transaction() as db:
+        if body.source_semester_id:
+            db.execute("SELECT id FROM semesters WHERE id=ANY(%s) ORDER BY id FOR UPDATE",
+                       ([semester_id, body.source_semester_id],)).fetchall()
+        term = semester_row(db, semester_id, write=True)
+        now = app.clock()
+        ensure_preparable(term, now)
+        result, changes = membership_plan(db, term, body, write=True)
+        active = body.mode != "deactivate"
+        reason = body.reason or {"all": "Pendaftaran massal santri aktif.",
+                                 "copy": f"Salin keanggotaan dari {body.source_semester_id}.",
+                                 "selected": "Pendaftaran massal santri terpilih."}[body.mode]
+        apply_memberships(db, semester_id, changes, active, [] if active else changes,
+                          user.subject, now, reason)
+        return result
 
 
 @router.get("/regular-slots")

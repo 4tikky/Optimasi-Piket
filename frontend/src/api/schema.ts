@@ -350,6 +350,57 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/semesters/{semester_id}/memberships/manage': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Manage Memberships */
+    get: operations['manage_memberships_api_v1_semesters__semester_id__memberships_manage_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/semesters/{semester_id}/memberships/bulk/preview': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Preview Memberships */
+    post: operations['preview_memberships_api_v1_semesters__semester_id__memberships_bulk_preview_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/semesters/{semester_id}/memberships/bulk': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Bulk Memberships */
+    post: operations['bulk_memberships_api_v1_semesters__semester_id__memberships_bulk_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/regular-slots': {
     parameters: {
       query?: never
@@ -1270,6 +1321,25 @@ export interface components {
       /** Available */
       available: boolean
     }
+    /** BulkMembershipInput */
+    BulkMembershipInput: {
+      /**
+       * Mode
+       * @enum {string}
+       */
+      mode: 'all' | 'copy' | 'selected' | 'deactivate'
+      /** Student Ids */
+      student_ids?: string[]
+      /** Source Semester Id */
+      source_semester_id?: string | null
+      /**
+       * Reactivate
+       * @default false
+       */
+      reactivate: boolean
+      /** Reason */
+      reason?: string | null
+    }
     /** CandidateInfo */
     CandidateInfo: {
       /** Assignment Id */
@@ -1639,6 +1709,23 @@ export interface components {
       active: boolean
       /** Reason */
       reason?: string | null
+    }
+    /** MembershipSelection */
+    MembershipSelection: {
+      /**
+       * Mode
+       * @enum {string}
+       */
+      mode: 'all' | 'copy' | 'selected' | 'deactivate'
+      /** Student Ids */
+      student_ids?: string[]
+      /** Source Semester Id */
+      source_semester_id?: string | null
+      /**
+       * Reactivate
+       * @default false
+       */
+      reactivate: boolean
     }
     /** MergeInput */
     MergeInput: {
@@ -3702,6 +3789,215 @@ export interface operations {
     requestBody: {
       content: {
         'application/json': components['schemas']['MembershipInput']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+      /** @description Autentikasi diperlukan */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Akses ditolak */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Data tidak ditemukan */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Konflik data atau status */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Input tidak sah */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  manage_memberships_api_v1_semesters__semester_id__memberships_manage_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        semester_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+      /** @description Autentikasi diperlukan */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Akses ditolak */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Data tidak ditemukan */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Konflik data atau status */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Input tidak sah */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  preview_memberships_api_v1_semesters__semester_id__memberships_bulk_preview_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        semester_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['MembershipSelection']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+      /** @description Autentikasi diperlukan */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Akses ditolak */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Data tidak ditemukan */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Konflik data atau status */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Input tidak sah */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  bulk_memberships_api_v1_semesters__semester_id__memberships_bulk_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        semester_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['BulkMembershipInput']
       }
     }
     responses: {

@@ -1144,3 +1144,34 @@ dialog .actions {
 }
 .regular-cell.ibu { background: #e8f0e8; }
 .regular-cell.umi { background: #f5efe0; }
+
+.membership-dialog {
+  width: min(980px, calc(100vw - 24px));
+}
+.membership-filters, .membership-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: 10px;
+}
+.membership-table {
+  max-height: min(43vh, 420px);
+  overflow: auto;
+}
+.membership-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: #fff;
+  border-top: 1px solid #dce3db;
+  padding-block: 12px 4px;
+}
+.membership-footer .row {
+  align-items: end;
+}
+.membership-summary {
+  margin: 0;
+}
+.membership-summary dd {
+  margin: 0;
+  font-weight: 750;
+}

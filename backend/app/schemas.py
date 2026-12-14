@@ -2,7 +2,7 @@ from datetime import date, time
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 Id = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
 Reason = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
@@ -45,6 +45,33 @@ class MembershipInput(Body):
     student_id: Id
     active: bool = True
     reason: Reason | None = None
+
+
+class MembershipSelection(Body):
+    mode: Literal["all", "copy", "selected", "deactivate"]
+    student_ids: list[Id] = Field(default_factory=list, max_length=5000)
+    source_semester_id: Id | None = None
+    reactivate: bool = False
+
+    @model_validator(mode="after")
+    def validate_selection(self):
+        if (self.mode == "copy") != bool(self.source_semester_id):
+            raise ValueError("Pilih satu semester sumber untuk penyalinan.")
+        if (self.mode in ("selected", "deactivate")) != bool(self.student_ids):
+            raise ValueError("Daftar santri wajib untuk tindakan berdasarkan pilihan.")
+        if self.mode == "deactivate" and self.reactivate:
+            raise ValueError("Penonaktifan tidak dapat mengaktifkan ulang anggota.")
+        return self
+
+
+class BulkMembershipInput(MembershipSelection):
+    reason: Reason | None = None
+
+    @model_validator(mode="after")
+    def require_deactivation_reason(self):
+        if self.mode == "deactivate" and not self.reason:
+            raise ValueError("Isi alasan untuk menonaktifkan keanggotaan.")
+        return self
 
 
 class SlotInput(Body):

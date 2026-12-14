@@ -41,6 +41,12 @@ Semester hanya dapat diubah atau dihapus ketika persiapan, belum aktif, dan belu
 
 ID pendek yang sama dengan nilai dalam snapshot atau audit operasional dapat diblokir secara konservatif. Jika ada transaksi operasional yang sedang mengunci data terkait, API mengembalikan 409 `MASTER_BUSY` dan perubahan dapat dicoba kembali. Semua operasi memakai skema yang sudah ada.
 
+## Keanggotaan semester massal
+
+Rute Pengurus `GET /semesters/{id}/memberships/manage` menyediakan roster, status semester, total, dan kandidat semester sumber. `POST /semesters/{id}/memberships/bulk/preview` menampilkan rencana tanpa penulisan. `POST /semesters/{id}/memberships/bulk` menilai ulang kelayakan semua calon dan menyimpan transaksi tunggal. Path memakai prefiks `/api/v1`. Rute keanggotaan satu per satu tetap tersedia.
+
+Mode `all` mengambil semua profil aktif. Mode `selected` dan `deactivate` menerima `student_ids`. Mode `copy` menerima `source_semester_id` dan menyalin keanggotaan aktif dari semester yang mulai lebih awal, selama profil santri masih aktif. Anggota aktif yang sudah terdaftar dilewati. Kirim `reactivate: true` hanya setelah Pengurus mengonfirmasi pengaktifan ulang. Mode `deactivate` membutuhkan `reason`; jika satu penugasan terbit memerlukan penggantian, seluruh batch tertahan. Status semester berakhir dan diarsipkan hanya dapat dibaca. Penyalinan tidak membawa komitmen, jadwal, atau histori.
+
 ## Katalog endpoint
 
 Daftar berikut mengikuti rute yang tampil di OpenAPI. Peran terperinci tersedia di [otorisasi](auth_and_authorization.md).

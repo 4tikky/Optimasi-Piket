@@ -53,17 +53,21 @@ def recheck_weeks(db, semester_id, boundary):
 
 
 def require_published_resolution(db, student_id, semesters, boundary):
+    require_published_resolution_for_students(db, [student_id], semesters, boundary)
+
+
+def require_published_resolution_for_students(db, students, semesters, boundary):
     conflicts = db.execute(
-        """SELECT s.semester_id,s.week,s.kind,s.id AS schedule_id,a.id AS assignment_id,a.work_date
+        """SELECT s.semester_id,s.week,s.kind,s.id AS schedule_id,a.id AS assignment_id,a.work_date,a.student_id
            FROM schedules s
            JOIN LATERAL (
                SELECT id FROM schedule_versions WHERE schedule_id=s.id ORDER BY version DESC LIMIT 1
            ) v ON true JOIN assignments a ON a.version_id=v.id
-           WHERE s.published AND s.semester_id=ANY(%s) AND a.student_id=%s AND a.work_date >= %s
+           WHERE s.published AND s.semester_id=ANY(%s) AND a.student_id=ANY(%s) AND a.work_date >= %s
            AND NOT EXISTS (SELECT 1 FROM execution_events e WHERE e.schedule_id=s.id
                            AND e.assignment_id=a.id AND e.terminal)
            ORDER BY a.work_date,s.semester_id,s.kind LIMIT 25""",
-        (semesters, student_id, boundary),
+        (semesters, students, boundary),
     ).fetchall()
     if conflicts:
         first = conflicts[0]
@@ -76,15 +80,19 @@ def require_published_resolution(db, student_id, semesters, boundary):
 
 
 def end_commitment(db, semester_id, student_id, boundary, actor, now, reason):
+    end_commitments(db, semester_id, [student_id], boundary, actor, now, reason)
+
+
+def end_commitments(db, semester_id, students, boundary, actor, now, reason):
     rows = db.execute(
         """UPDATE commitments
            SET status=CASE WHEN effective_from<%s THEN 'SUPERSEDED' ELSE 'REVOKED' END,
                effective_until=CASE WHEN effective_from<%s THEN least(effective_until,%s::date-1) ELSE NULL END
            WHERE id IN (
                SELECT commitment_id FROM commitment_intervals(%s)
-               WHERE student_id=%s AND upper(span)>%s
+               WHERE student_id=ANY(%s) AND upper(span)>%s
            ) RETURNING id,status""",
-        (boundary, boundary, boundary, semester_id, student_id, boundary),
+        (boundary, boundary, boundary, semester_id, students, boundary),
     ).fetchall()
     for row in rows:
         audit(db, actor, now, row["id"], "COMMITMENT_ENDED",
