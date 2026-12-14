@@ -224,7 +224,7 @@ function ScheduleView({
     <div className="stack">
       <div className="row between">
         <div className="row">
-          <Status value={schedule.published ? 'TERBIT' : 'DRAF'} />
+          <Status value={schedule.withdrawn ? 'PUBLIKASI_DITARIK' : schedule.published ? 'TERBIT' : 'DRAF'} />
           <Badge>Versi {version ?? schedule.version}</Badge>
           <small>
             {snapshot.semester_id} · Minggu {snapshot.minggu} · WIB
@@ -436,6 +436,7 @@ export function Schedules({ kind, student = false }: { kind?: RunKind; student?:
   const [catalog, setCatalog] = useState(params.get('katalog') ?? '')
   const [run, setRun] = useState<Run | null>(null)
   const [publish, setPublish] = useState(false)
+  const [withdrawalTarget, setWithdrawalTarget] = useState<string | null>(null)
   const [leave, setLeave] = useState<Assignment | null>(null)
   const [message, setMessage] = useState('')
   const schedules = useRead<Page<Schedule>>(
@@ -454,6 +455,7 @@ export function Schedules({ kind, student = false }: { kind?: RunKind; student?:
   )
   const optimize = useWrite<Run>()
   const publishReq = useWrite()
+  const withdrawReq = useWrite()
   const submit = useWrite()
   const openWindow = useWrite<{ id: string }>()
   const key = useRef<{ input: string; uuid: string } | null>(null)
@@ -618,7 +620,7 @@ export function Schedules({ kind, student = false }: { kind?: RunKind; student?:
                     s.semester_id,
                     s.week,
                     s.kind,
-                    <Status value={s.published ? 'TERBIT' : 'DRAF'} />,
+                    <Status value={s.withdrawn ? 'PUBLIKASI_DITARIK' : s.published ? 'TERBIT' : 'DRAF'} />,
                     <Button variant="outline" onClick={() => pick(s.id)}>
                       Buka jadwal
                     </Button>,
@@ -633,9 +635,18 @@ export function Schedules({ kind, student = false }: { kind?: RunKind; student?:
           <Panel
             title="Detail jadwal"
             action={
-              !student &&
-              detail.data &&
-              !detail.data.published && (
+              !student && detail.data && (detail.data.withdrawal ? (
+                <Button
+                  variant="danger"
+                  disabled={!detail.data.withdrawal.allowed || withdrawReq.isPending}
+                  onClick={() => {
+                    withdrawReq.reset()
+                    setWithdrawalTarget(detail.data!.id)
+                  }}
+                >
+                  Tarik Publikasi
+                </Button>
+              ) : !detail.data.published && !detail.data.withdrawn && (
                 <Button
                   disabled={detail.data.publication?.allowed === false}
                   onClick={() => {
@@ -645,13 +656,14 @@ export function Schedules({ kind, student = false }: { kind?: RunKind; student?:
                 >
                   <Send size={15} /> Terbitkan jadwal
                 </Button>
-              )
+              ))
             }
           >
             <Load query={detail}>
               {(data) => (<>
+                {!student && data.withdrawal?.reason && <p className="notice">{data.withdrawal.reason}</p>}
                 {!student && !data.published && data.publication && <div className="notice">
-                  {data.publication.deadline && <p>Batas penerbitan {new Intl.DateTimeFormat('id-ID', {
+                  {!data.withdrawn && data.publication.deadline && <p>Batas penerbitan {new Intl.DateTimeFormat('id-ID', {
                     dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta',
                   }).format(new Date(data.publication.deadline))} WIB</p>}
                   {data.publication.reason && <p>{data.publication.reason}</p>}
@@ -685,6 +697,28 @@ export function Schedules({ kind, student = false }: { kind?: RunKind; student?:
                   onSuccess: () => {
                     setPublish(false)
                     setMessage('Jadwal berhasil diterbitkan.')
+                  },
+                },
+              )
+            }
+          />
+        )}
+        {withdrawalTarget && (
+          <ReasonDialog
+            title="Tarik Publikasi"
+            action="Ya, tarik publikasi"
+            detail="Jadwal ini tidak akan terlihat lagi sebagai jadwal terbit bagi santri. Buat dan terbitkan jadwal pengganti. Draf yang bergantung pada jadwal ini mungkin perlu dibuat ulang. Riwayat versi tetap tersedia."
+            destructive
+            pending={withdrawReq.isPending}
+            error={withdrawReq.error}
+            close={() => setWithdrawalTarget(null)}
+            submit={(reason) =>
+              withdrawReq.mutate(
+                { path: `/schedules/${id(withdrawalTarget)}/withdraw`, body: { reason, confirmed: true } },
+                {
+                  onSuccess: () => {
+                    setWithdrawalTarget(null)
+                    setMessage('Publikasi berhasil ditarik. Buat dan terbitkan jadwal pengganti.')
                   },
                 },
               )

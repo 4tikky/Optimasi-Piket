@@ -1108,6 +1108,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/schedules/{schedule_id}/withdraw': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Withdraw */
+    post: operations['withdraw_api_v1_schedules__schedule_id__withdraw_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/leave-requests': {
     parameters: {
       query?: never
@@ -2261,6 +2278,16 @@ export interface components {
       availability: components['schemas']['Availability'][]
       /** Demand */
       demand: components['schemas']['Demand'][]
+    }
+    /** WithdrawalInput */
+    WithdrawalInput: {
+      /** Reason */
+      reason: string
+      /**
+       * Confirmed
+       * @constant
+       */
+      confirmed: true
     }
   }
   responses: never
@@ -7667,6 +7694,77 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['Snapshot']
+        }
+      }
+      /** @description Autentikasi diperlukan */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Akses ditolak */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Data tidak ditemukan */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Konflik data atau status */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Input tidak sah */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  withdraw_api_v1_schedules__schedule_id__withdraw_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        schedule_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['WithdrawalInput']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
         }
       }
       /** @description Autentikasi diperlukan */

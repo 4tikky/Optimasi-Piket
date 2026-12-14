@@ -42,6 +42,7 @@ export function Status({ value }: { value: string }) {
     MENUNGGU_KONFIRMASI: 'Menunggu konfirmasi',
     TIDAK_HADIR_TANPA_IZIN: 'Tidak hadir tanpa izin',
     TERBIT: 'Terbit',
+    PUBLIKASI_DITARIK: 'Publikasi ditarik',
     DRAF: 'Draf',
   }
   const tone =

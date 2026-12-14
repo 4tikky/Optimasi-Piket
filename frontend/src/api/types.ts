@@ -25,6 +25,7 @@ export interface Schedule {
   week: number
   kind: 'REGULER' | 'ROAN'
   published: boolean
+  withdrawn?: boolean
   anchor: boolean
 }
 export type Assignment = Contract['Assignment']
@@ -33,6 +34,8 @@ export interface ScheduleDetail {
   id: string
   version: number
   published: boolean
+  withdrawn?: boolean
+  withdrawal?: { allowed: boolean; reason: string | null } | null
   snapshot: Snapshot
   names?: Record<string, string>
   slots?: Record<string, Slot['payload']>

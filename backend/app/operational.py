@@ -27,6 +27,7 @@ from piketopt.rescheduling.models import (
 from . import optimizer
 from .common import Admin, App, Limit, Offset, Student, User, page
 from .context import audit, context, monday_for, semester_row
+from .db import document
 from .errors import APIError
 from .planning import STALE_DRAFT, regular_planning
 from .schemas import (
@@ -40,9 +41,11 @@ from .schemas import (
     PreviewInput,
     ScopeInput,
     Target,
+    WithdrawalInput,
 )
 from .schemas import LeaveInput as LeaveBody
 from .weekly import templates, validate_catalog
+from .withdrawal import WITHDRAWN, withdrawal_blocker
 from .workflow import (
     actor_of,
     decode,
@@ -159,6 +162,8 @@ def is_visible(db, row, user):
 
 def visible_root(db, schedule_id, user):
     row = root(db, schedule_id)
+    semester_row(db, row["semester_id"])
+    row = root(db, schedule_id)
     if not is_visible(db, row, user):
         raise APIError(404, "SCHEDULE_NOT_FOUND", "Jadwal tidak ditemukan.")
     return row
@@ -189,7 +194,8 @@ def list_schedules(
     limit: Limit = 50,
     offset: Offset = 0,
 ):
-    query = """SELECT id,semester_id,week,kind,published,anchor FROM schedules s
+    query = """SELECT id,semester_id,week,kind,published,anchor,(workflow ? 'withdrawal') AS withdrawn
+           FROM schedules s
            WHERE (%s::text IS NULL OR semester_id=%s) AND (%s::integer IS NULL OR week=%s)
            AND (%s::text IS NULL OR kind=%s)"""
     target = KINDS.get(kind)
@@ -221,13 +227,15 @@ def schedule_detail(schedule_id: UUID, app: App, user: User):
         deadline = min((item.starts for item in stored.assignments), default=None)
         conflict = regular_limit_exceeded(stored)
         publication = None
+        withdrawal = None
+        withdrawn = row["workflow"].get("withdrawal")
         if user.role == "ADMIN":
             week = db.execute(
                 "SELECT input_version FROM weeks WHERE semester_id=%s AND number=%s",
                 (row["semester_id"], row["week"]),
             ).fetchone()
             stamp = [term["roster_version"], week["input_version"], term["history_version"]]
-            if row["kind"] == REGULAR and not row["published"]:
+            if row["kind"] == REGULAR and not row["published"] and not withdrawn:
                 planning_week, ledger, _ = context(db, row["semester_id"], row["week"], active=False)
                 stamp, _, _ = regular_planning(db, planning_week, ledger, stamp, app.clock())
             occupied = db.execute(
@@ -235,7 +243,9 @@ def schedule_detail(schedule_id: UUID, app: App, user: User):
                 (row["semester_id"], row["week"], row["kind"], schedule_id),
             ).fetchone()
             reason = None
-            if conflict:
+            if withdrawn:
+                reason = WITHDRAWN
+            elif conflict:
                 reason = "Jadwal melampaui batas dua pekerja Reguler."
             elif not deadline or deadline <= app.clock():
                 reason = "Batas penerbitan sudah lewat atau tidak ada tugas. Draf historis hanya untuk simulasi."
@@ -247,9 +257,13 @@ def schedule_detail(schedule_id: UUID, app: App, user: User):
                 reason = "Jadwal lain untuk minggu ini sudah diterbitkan."
             publication = {"deadline": deadline, "monday": start,
                            "allowed": bool(not row["published"] and row["run_id"] and not reason), "reason": reason}
+            if row["kind"] == REGULAR and row["published"]:
+                blocker = withdrawal_blocker(db, row, term, latest, app.clock())
+                withdrawal = {"allowed": blocker is None, "reason": blocker.message if blocker else None}
         return {
             "id": schedule_id, "version": latest["version"], "published": row["published"],
             "snapshot": snapshot, "names": names, "publication": publication,
+            "withdrawn": bool(withdrawn), "withdrawal": withdrawal,
             "slots": {key: value for key, value in baseline.get("slots", {}).items()
                       if user.role == "ADMIN" or key in used_slots},
             "demand": baseline.get("demand", {}) if user.role == "ADMIN" else {},
@@ -342,6 +356,8 @@ def export(schedule_id: UUID, app: App, user: User):
 def publish(schedule_id: UUID, body: DecisionInput, app: App, user: Admin):
     with app.db.transaction() as db:
         row = root(db, schedule_id, mutable=True)
+        if row["workflow"].get("withdrawal"):
+            raise APIError(409, "SCHEDULE_WITHDRAWN", WITHDRAWN)
         if row["published"] or not row["run_id"]:
             raise APIError(409, "NOT_PUBLISHABLE", "Hanya draf hasil optimasi yang dapat diterbitkan.")
         snapshot = decode(Snapshot, versions(db, schedule_id)[0]["snapshot"])
@@ -398,6 +414,34 @@ def publish(schedule_id: UUID, body: DecisionInput, app: App, user: Admin):
             {"reason": body.reason, "revision": published.revision_id},
         )
         return published
+
+
+@router.post("/schedules/{schedule_id}/withdraw")
+def withdraw(schedule_id: UUID, body: WithdrawalInput, app: App, user: Admin):
+    with app.db.transaction() as db:
+        # All publication, leave, lock, execution, repair and optimization writes
+        # for this semester take the same semester lock before touching a schedule.
+        row = root(db, schedule_id, mutable=True)
+        semester = semester_row(db, row["semester_id"])
+        latest = versions(db, schedule_id)[-1]
+        now = app.clock()
+        blocker = withdrawal_blocker(db, row, semester, latest, now)
+        if blocker:
+            raise blocker
+        withdrawal = {"at": now.isoformat(), "revision": latest["id"]}
+        db.execute(
+            "UPDATE schedules SET published=false,workflow=%s WHERE id=%s",
+            (document(row["workflow"] | {"withdrawal": withdrawal}), schedule_id),
+        )
+        # Invalidate same-week alternatives (including provisional Roan drafts).
+        # Later Regular drafts detect the removed source through their planning stamp.
+        db.execute(
+            "UPDATE weeks SET input_version=input_version+1 WHERE semester_id=%s AND number=%s",
+            (row["semester_id"], row["week"]),
+        )
+        audit(db, user.subject, now, schedule_id, "SCHEDULE_PUBLICATION_WITHDRAWN",
+              {"reason": body.reason, "revision": latest["id"]})
+        return {"id": schedule_id, "withdrawn": True}
 
 
 def leave_row(db, leave_id, user):

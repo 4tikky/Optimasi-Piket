@@ -261,6 +261,10 @@ class DecisionInput(Body):
     reason: Reason
 
 
+class WithdrawalInput(DecisionInput):
+    confirmed: Literal[True]
+
+
 class LeaveInput(Body):
     schedule_id: UUID
     assignment_id: Id | None = None

@@ -116,6 +116,8 @@ def actor_of(user):
 
 
 def load_service(db, row):
+    if row["workflow"].get("withdrawal"):
+        raise APIError(409, "SCHEDULE_WITHDRAWN", "Publikasi jadwal ini sudah ditarik. Gunakan jadwal pengganti.")
     week, ledger, stamp = context(db, row["semester_id"], row["week"], active=False)
     schedule_id = row["id"]
     stored = versions(db, schedule_id)

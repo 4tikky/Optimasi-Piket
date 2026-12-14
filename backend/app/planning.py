@@ -63,7 +63,7 @@ def regular_planning(db, week, ledger, base_stamp, now):
                    ORDER BY version DESC LIMIT 1
                ) v ON true
                WHERE s.semester_id=%s AND s.week<%s AND s.kind='REGULER'
-                 AND (s.published OR (NOT s.anchor AND r.status='COMPLETED'))
+                 AND (s.published OR (NOT s.anchor AND NOT (s.workflow ? 'withdrawal') AND r.status='COMPLETED'))
                ORDER BY s.week,s.published DESC,r.created_at DESC NULLS LAST,s.id DESC""",
             (week.semester, week.number),
         ):

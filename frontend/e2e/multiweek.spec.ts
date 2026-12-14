@@ -93,3 +93,49 @@ test('draf beberapa minggu menangani minggu kosong dan publikasi independen', as
     await prepare(page, true)
   }
 })
+
+test('pengurus menarik publikasi secara mundur dan tetap dapat membuka riwayat', async ({ page }) => {
+  await page.goto('/masuk')
+  await page.getByLabel('Email', { exact: true }).fill('pengurus@piketopt.test')
+  await page.getByLabel('Kata sandi', { exact: true }).fill(process.env.PIKETOPT_DEMO_ADMIN!)
+  await page.getByRole('button', { name: 'Masuk', exact: true }).click()
+  await expect(page).toHaveURL(/\/pengurus$/)
+  await prepare(page)
+  try {
+    await page.goto('/pengurus/reguler')
+    await expect(page.getByLabel('Minggu operasional')).toHaveValue('1')
+    await page.getByLabel('Alasan jika menyetujui kekurangan petugas').fill('Gladi penarikan publikasi')
+    await page.getByRole('button', { name: 'Buat draf beberapa minggu' }).click()
+    await expect(page.getByRole('button', { name: 'Buka draf minggu 4' })).toBeVisible({ timeout: 60000 })
+
+    for (const week of [1, 2]) {
+      await page.getByRole('button', { name: `Buka draf minggu ${week}` }).click()
+      await page.getByRole('button', { name: 'Terbitkan jadwal' }).click()
+      const publish = page.getByRole('dialog', { name: 'Terbitkan jadwal' })
+      await publish.getByLabel('Alasan').fill('Publikasi untuk uji penarikan')
+      await publish.getByRole('button', { name: 'Konfirmasi penerbitan' }).click()
+      await expect(page.getByText('Jadwal berhasil diterbitkan.')).toBeVisible()
+    }
+    await page.getByRole('button', { name: 'Buka draf minggu 1' }).click()
+    await expect(page.getByRole('button', { name: 'Tarik Publikasi', exact: true })).toBeDisabled()
+    await expect(page.getByText(/Tarik publikasi Reguler minggu 2 terlebih dahulu/)).toBeVisible()
+
+    for (const week of [2, 1]) {
+      await page.getByRole('button', { name: `Buka draf minggu ${week}` }).click()
+      await page.getByRole('button', { name: 'Tarik Publikasi', exact: true }).click()
+      const dialog = page.getByRole('dialog', { name: 'Tarik Publikasi' })
+      await expect(dialog.getByText(/Riwayat versi tetap tersedia/)).toBeVisible()
+      const confirm = dialog.getByRole('button', { name: 'Ya, tarik publikasi' })
+      await expect(confirm).toBeDisabled()
+      await dialog.getByLabel('Alasan').fill('Buat ulang jadwal dengan rotasi terbaru')
+      await confirm.click()
+      await expect(page.getByText(/Publikasi berhasil ditarik/)).toBeVisible()
+      await expect(page.getByText('Publikasi ditarik', { exact: true }).last()).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Terbitkan jadwal' })).toHaveCount(0)
+    }
+    await page.getByRole('button', { name: 'Riwayat versi' }).click()
+    await expect(page.getByRole('button', { name: 'Versi 1' })).toBeVisible()
+  } finally {
+    await prepare(page, true)
+  }
+})
