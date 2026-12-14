@@ -254,7 +254,8 @@ export interface paths {
     get: operations['student_detail_api_v1_students__student_id__get']
     put?: never
     post?: never
-    delete?: never
+    /** Delete Student */
+    delete: operations['delete_student_api_v1_students__student_id__delete']
     options?: never
     head?: never
     /** Edit Student */
@@ -383,6 +384,78 @@ export interface paths {
     options?: never
     head?: never
     patch?: never
+    trace?: never
+  }
+  '/api/v1/semesters/{semester_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /** Delete Semester */
+    delete: operations['delete_semester_api_v1_semesters__semester_id__delete']
+    options?: never
+    head?: never
+    /** Edit Semester */
+    patch: operations['edit_semester_api_v1_semesters__semester_id__patch']
+    trace?: never
+  }
+  '/api/v1/complexes/{complex_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /** Delete Complex */
+    delete: operations['delete_complex_api_v1_complexes__complex_id__delete']
+    options?: never
+    head?: never
+    /** Edit Complex */
+    patch: operations['edit_complex_api_v1_complexes__complex_id__patch']
+    trace?: never
+  }
+  '/api/v1/regular-slots/{slot_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /** Delete Slot */
+    delete: operations['delete_slot_api_v1_regular_slots__slot_id__delete']
+    options?: never
+    head?: never
+    /** Edit Slot */
+    patch: operations['edit_slot_api_v1_regular_slots__slot_id__patch']
+    trace?: never
+  }
+  '/api/v1/roan/tasks/{task_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /** Delete Task */
+    delete: operations['delete_task_api_v1_roan_tasks__task_id__delete']
+    options?: never
+    head?: never
+    /** Edit Task */
+    patch: operations['edit_task_api_v1_roan_tasks__task_id__patch']
     trace?: never
   }
   '/api/v1/semesters/{semester_id}/archive': {
@@ -1243,6 +1316,32 @@ export interface components {
       /** Merges */
       merges?: components['schemas']['MergeInput'][]
     }
+    /** CatalogEdit */
+    CatalogEdit: {
+      /** Reason */
+      reason: string
+      /** Tugas Id */
+      tugas_id: string
+      /** Lokasi */
+      lokasi: string
+      /** Kategori Pekerjaan */
+      kategori_pekerjaan: string
+      /** Jenis Pekerjaan */
+      jenis_pekerjaan: string
+      /** Estimasi Durasi */
+      estimasi_durasi: number
+      /** Tingkat Kesulitan */
+      tingkat_kesulitan: number
+      /** Bobot Beban */
+      bobot_beban: number
+      /**
+       * Prioritas Pekerjaan
+       * @enum {string}
+       */
+      prioritas_pekerjaan: 'UTAMA' | 'BIASA'
+      /** Kapasitas Default */
+      kapasitas_default: number
+    }
     /** CatalogInput */
     CatalogInput: {
       /** Tugas Id */
@@ -1281,6 +1380,18 @@ export interface components {
        * @default false
        */
       replace: boolean
+    }
+    /** ComplexEdit */
+    ComplexEdit: {
+      /** Reason */
+      reason: string
+      /** Id */
+      id: string
+      /**
+       * Duty Group
+       * @enum {string}
+       */
+      duty_group: 'AB' | 'DS'
     }
     /** ComplexInput */
     ComplexInput: {
@@ -1512,6 +1623,11 @@ export interface components {
       /** Reason */
       reason: string
     }
+    /** MasterChange */
+    MasterChange: {
+      /** Reason */
+      reason: string
+    }
     /** MembershipInput */
     MembershipInput: {
       /** Student Id */
@@ -1717,6 +1833,23 @@ export interface components {
       /** Assignment Ids */
       assignment_ids: string[]
     }
+    /** SemesterEdit */
+    SemesterEdit: {
+      /** Reason */
+      reason: string
+      /** Id */
+      id: string
+      /**
+       * Starts
+       * Format: date
+       */
+      starts: string
+      /**
+       * Ends
+       * Format: date
+       */
+      ends: string
+    }
     /** SemesterInput */
     SemesterInput: {
       /** Id */
@@ -1736,6 +1869,35 @@ export interface components {
        * @default false
        */
       active: boolean
+    }
+    /** SlotEdit */
+    SlotEdit: {
+      /** Reason */
+      reason: string
+      /** Slot Id */
+      slot_id: string
+      /**
+       * Hari
+       * @enum {string}
+       */
+      hari: 'Senin' | 'Selasa' | 'Rabu' | 'Kamis' | 'Jumat' | 'Sabtu'
+      /**
+       * Lokasi
+       * @enum {string}
+       */
+      lokasi: 'Ndalem Ibu' | 'Ndalem Umi'
+      /**
+       * Kelompok Piket
+       * @enum {string}
+       */
+      kelompok_piket: 'AB' | 'DS'
+      /** Shift */
+      shift: string
+      /**
+       * Jam
+       * Format: time
+       */
+      jam: string
     }
     /** SlotInput */
     SlotInput: {
@@ -2910,6 +3072,77 @@ export interface operations {
       }
     }
   }
+  delete_student_api_v1_students__student_id__delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        student_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['MasterChange']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+      /** @description Autentikasi diperlukan */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Akses ditolak */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Data tidak ditemukan */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Konflik data atau status */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Input tidak sah */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
   edit_student_api_v1_students__student_id__patch: {
     parameters: {
       query?: never
@@ -3748,6 +3981,574 @@ export interface operations {
     responses: {
       /** @description Successful Response */
       201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+      /** @description Autentikasi diperlukan */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Akses ditolak */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Data tidak ditemukan */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Konflik data atau status */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Input tidak sah */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  delete_semester_api_v1_semesters__semester_id__delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        semester_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['MasterChange']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+      /** @description Autentikasi diperlukan */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Akses ditolak */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Data tidak ditemukan */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Konflik data atau status */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Input tidak sah */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  edit_semester_api_v1_semesters__semester_id__patch: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        semester_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SemesterEdit']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+      /** @description Autentikasi diperlukan */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Akses ditolak */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Data tidak ditemukan */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Konflik data atau status */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Input tidak sah */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  delete_complex_api_v1_complexes__complex_id__delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        complex_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['MasterChange']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+      /** @description Autentikasi diperlukan */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Akses ditolak */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Data tidak ditemukan */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Konflik data atau status */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Input tidak sah */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  edit_complex_api_v1_complexes__complex_id__patch: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        complex_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ComplexEdit']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+      /** @description Autentikasi diperlukan */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Akses ditolak */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Data tidak ditemukan */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Konflik data atau status */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Input tidak sah */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  delete_slot_api_v1_regular_slots__slot_id__delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        slot_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['MasterChange']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+      /** @description Autentikasi diperlukan */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Akses ditolak */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Data tidak ditemukan */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Konflik data atau status */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Input tidak sah */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  edit_slot_api_v1_regular_slots__slot_id__patch: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        slot_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SlotEdit']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+      /** @description Autentikasi diperlukan */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Akses ditolak */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Data tidak ditemukan */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Konflik data atau status */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Input tidak sah */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  delete_task_api_v1_roan_tasks__task_id__delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        task_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['MasterChange']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+      /** @description Autentikasi diperlukan */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Akses ditolak */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Data tidak ditemukan */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Konflik data atau status */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Input tidak sah */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  edit_task_api_v1_roan_tasks__task_id__patch: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        task_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CatalogEdit']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
         headers: {
           [name: string]: unknown
         }

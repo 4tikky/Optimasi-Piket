@@ -68,6 +68,28 @@ class CatalogInput(Body):
     kapasitas_default: int = Field(ge=1, le=200)
 
 
+class MasterChange(Body):
+    reason: Reason
+
+
+class SemesterEdit(MasterChange):
+    id: Id
+    starts: date
+    ends: date
+
+
+class ComplexEdit(ComplexInput, MasterChange):
+    pass
+
+
+class SlotEdit(SlotInput, MasterChange):
+    pass
+
+
+class CatalogEdit(CatalogInput, MasterChange):
+    pass
+
+
 class PeriodInput(Body):
     open: bool
     opens_at: AwareDatetime | None = None

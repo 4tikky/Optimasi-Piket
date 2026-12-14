@@ -3,6 +3,7 @@ from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Query
 from fastapi.encoders import jsonable_encoder
+from psycopg import sql
 from psycopg.errors import CheckViolation
 
 from piketopt.rescheduling.models import WIB
@@ -15,7 +16,13 @@ from .errors import APIError
 from .integrity import (
     check_capacity, end_commitment, preserve_historical_rosters, recheck_weeks, require_published_resolution,
 )
+from .master_integrity import lock_master_data, require_unused
 from .schemas import (
+    CatalogEdit,
+    ComplexEdit,
+    MasterChange,
+    SemesterEdit,
+    SlotEdit,
     CatalogInput,
     ChooseSlot,
     ComplexInput,
@@ -68,7 +75,7 @@ def add_student(body: StudentInput, app: App, user: Admin):
             "INSERT INTO students(id,complex_id,active,display_name) VALUES (%s,%s,%s,%s) RETURNING *",
             (body.id, body.complex_id, body.active, body.display_name),
         ).fetchone()
-        audit(db, user.subject, app.clock(), body.id, "STUDENT_CREATED")
+        audit(db, user.subject, app.clock(), body.id, "STUDENT_CREATED", {"reason": "Penambahan data induk."})
         return row
 
 
@@ -146,7 +153,7 @@ def edit_student(student_id: str, body: StudentPatch, app: App, user: Admin):
         ).fetchone()
         audit(db, user.subject, now, student_id, "STUDENT_EDITED",
               {"old_complex": original["complex_id"], "new_complex": chosen, "active": active,
-               "effective_date": today, "reason": body.reason})
+               "effective_date": today, "reason": body.reason or "Pembaruan profil santri."})
         return row
 
 
@@ -158,13 +165,12 @@ def complexes(app: App, user: User, limit: Limit = 50, offset: Offset = 0):
 
 @router.post("/complexes", status_code=201)
 def add_complex(body: ComplexInput, app: App, user: Admin):
-    if COMPLEX_GROUP.get(body.id) != body.duty_group:
-        raise APIError(422, "COMPLEX_GROUP", "Kompleks dan kelompok harus mengikuti pemetaan Ndalem.")
+    validate_complex(body)
     with app.db.transaction() as db:
         row = db.execute(
             "INSERT INTO complexes VALUES (%s,%s) RETURNING *", (body.id, body.duty_group)
         ).fetchone()
-        audit(db, user.subject, app.clock(), body.id, "COMPLEX_CREATED")
+        audit(db, user.subject, app.clock(), body.id, "COMPLEX_CREATED", {"reason": "Penambahan data induk."})
         return row
 
 
@@ -210,8 +216,7 @@ def active_semester(app: App, user: User):
 
 @router.post("/semesters", status_code=201)
 def add_semester(body: SemesterInput, app: App, user: Admin):
-    if body.starts.weekday() != 0 or not 7 <= (body.ends - body.starts).days + 1 <= 420:
-        raise APIError(422, "SEMESTER_DATES", "Semester mulai Senin dan mencakup hingga 60 minggu.")
+    validate_semester_dates(body)
     with app.db.transaction() as db:
         db.execute("SELECT pg_advisory_xact_lock(60510003)")
         if body.active:
@@ -222,7 +227,7 @@ def add_semester(body: SemesterInput, app: App, user: Admin):
             "INSERT INTO semesters(id,starts,ends,active) VALUES (%s,%s,%s,%s) RETURNING *",
             (body.id, body.starts, body.ends, body.active),
         ).fetchone()
-        audit(db, user.subject, app.clock(), body.id, "SEMESTER_CREATED")
+        audit(db, user.subject, app.clock(), body.id, "SEMESTER_CREATED", {"reason": "Penambahan data induk."})
         return row
 
 
@@ -292,28 +297,14 @@ def slots(app: App, user: User, limit: Limit = 50, offset: Offset = 0):
 
 @router.post("/regular-slots", status_code=201)
 def add_slot(body: SlotInput, app: App, user: Admin):
-    if (
-        (body.kelompok_piket == "AB") != (body.lokasi == "Ndalem Ibu")
-        or body.jam.tzinfo
-        or (body.shift, body.jam.isoformat()) not in {("Pagi", "07:00:00"), ("Sore", "16:00:00")}
-    ):
-        raise APIError(422, "SLOT_RULE", "Lokasi harus sesuai kelompok dan waktu memakai jam-menit WIB.")
-    data = body.model_dump(mode="json") | {
-        "jam": body.jam.isoformat(timespec="minutes"),
-        "kapasitas_komitmen": 5,
-    }
+    data = slot_payload(body)
     with app.db.transaction() as db:
         db.execute("SELECT pg_advisory_xact_lock(60510004)")
-        if db.execute(
-            """SELECT 1 FROM slots WHERE payload->>'hari'=%s AND payload->>'lokasi'=%s
-               AND payload->>'jam'=%s""",
-            (body.hari, body.lokasi, data["jam"]),
-        ).fetchone():
-            raise APIError(409, "SLOT_EXISTS", "Kombinasi slot kanonis sudah tersedia.")
+        require_unique_slot(db, body, data)
         row = db.execute(
             "INSERT INTO slots VALUES (%s,%s) RETURNING *", (body.slot_id, document(data))
         ).fetchone()
-        audit(db, user.subject, app.clock(), body.slot_id, "SLOT_CREATED")
+        audit(db, user.subject, app.clock(), body.slot_id, "SLOT_CREATED", {"reason": "Penambahan data induk."})
         return row
 
 
@@ -330,8 +321,150 @@ def add_task(body: CatalogInput, app: App, user: Admin):
             "INSERT INTO tasks VALUES (%s,%s) RETURNING *",
             (body.tugas_id, document(body.model_dump(mode="json"))),
         ).fetchone()
-        audit(db, user.subject, app.clock(), body.tugas_id, "TASK_CREATED")
+        audit(db, user.subject, app.clock(), body.tugas_id, "TASK_CREATED", {"reason": "Penambahan data induk."})
         return row
+
+
+def validate_complex(body):
+    if body.id in COMPLEX_GROUP and COMPLEX_GROUP[body.id] != body.duty_group:
+        raise APIError(409, "COMPLEX_GROUP", "Kompleks kanonis harus tetap berada di kelompok AB atau DS sesuai pemetaan Ndalem.")
+
+
+def validate_semester_dates(body):
+    if body.starts.weekday() != 0 or not 7 <= (body.ends - body.starts).days + 1 <= 420:
+        raise APIError(422, "SEMESTER_DATES", "Semester mulai Senin dan mencakup 1 hingga 60 minggu.")
+
+
+def slot_payload(body):
+    if (
+        (body.kelompok_piket == "AB") != (body.lokasi == "Ndalem Ibu")
+        or body.jam.tzinfo
+        or (body.shift, body.jam.isoformat()) not in {("Pagi", "07:00:00"), ("Sore", "16:00:00")}
+    ):
+        raise APIError(422, "SLOT_RULE", "Gunakan Ndalem Ibu untuk AB, Ndalem Umi untuk DS, serta Pagi 07.00 atau Sore 16.00 WIB.")
+    return body.model_dump(mode="json", exclude={"reason"}) | {
+        "jam": body.jam.isoformat(timespec="minutes"), "kapasitas_komitmen": 5,
+    }
+
+
+def require_unique_slot(db, body, data, exclude=None):
+    if db.execute(
+        """SELECT 1 FROM slots WHERE (%s::text IS NULL OR id<>%s)
+           AND payload->>'hari'=%s AND payload->>'lokasi'=%s
+           AND (payload->>'shift'=%s OR left(payload->>'jam',5)=%s) LIMIT 1""",
+        (exclude, exclude, body.hari, body.lokasi, body.shift, data["jam"]),
+    ).fetchone():
+        raise APIError(409, "SLOT_EXISTS", "Kombinasi hari, lokasi, dan shift sudah tersedia.")
+
+
+def require_preparation(row, now):
+    if row["active"] or lifecycle(row, now) != "PREPARATION":
+        raise APIError(409, "SEMESTER_READ_ONLY", "Hanya semester persiapan yang belum aktif dan belum digunakan yang dapat diubah atau dihapus.")
+
+
+def unused_record(db, table, record_id, now):
+    if table == "slots":
+        db.execute("SELECT pg_advisory_xact_lock(60510004)")
+    lock_master_data(db)
+    row = db.execute(sql.SQL("SELECT * FROM {} WHERE id=%s").format(sql.Identifier(table)), (record_id,)).fetchone()
+    if row is None:
+        raise APIError(404, "MASTER_NOT_FOUND", "Data induk tidak ditemukan.")
+    if table == "semesters":
+        require_preparation(row, now)
+    require_unused(db, table, record_id)
+    return row
+
+
+def remove_master(table, kind, record_id, body, app, user):
+    with app.db.transaction() as db:
+        now = app.clock()
+        original = unused_record(db, table, record_id, now)
+        db.execute(sql.SQL("DELETE FROM {} WHERE id=%s").format(sql.Identifier(table)), (record_id,))
+        audit(db, user.subject, now, record_id, f"{kind}_DELETED", {"reason": body.reason, "before": original})
+        return {"id": record_id, "deleted": True}
+
+
+@router.delete("/students/{student_id}")
+def delete_student(student_id: str, body: MasterChange, app: App, user: Admin):
+    return remove_master("students", "STUDENT", student_id, body, app, user)
+
+
+@router.patch("/semesters/{semester_id}")
+def edit_semester(semester_id: str, body: SemesterEdit, app: App, user: Admin):
+    validate_semester_dates(body)
+    with app.db.transaction() as db:
+        now = app.clock()
+        original = unused_record(db, "semesters", semester_id, now)
+        if body.ends < now.astimezone(WIB).date():
+            raise APIError(409, "SEMESTER_ENDED", "Semester persiapan tidak dapat diubah menjadi periode yang sudah berakhir.")
+        row = db.execute("UPDATE semesters SET id=%s,starts=%s,ends=%s WHERE id=%s RETURNING *",
+                         (body.id, body.starts, body.ends, semester_id)).fetchone()
+        audit(db, user.subject, now, semester_id, "SEMESTER_EDITED",
+              {"reason": body.reason, "before": original, "after": row})
+        return row | {"status": lifecycle(row, now)}
+
+
+@router.delete("/semesters/{semester_id}")
+def delete_semester(semester_id: str, body: MasterChange, app: App, user: Admin):
+    return remove_master("semesters", "SEMESTER", semester_id, body, app, user)
+
+
+@router.patch("/complexes/{complex_id}")
+def edit_complex(complex_id: str, body: ComplexEdit, app: App, user: Admin):
+    validate_complex(body)
+    with app.db.transaction() as db:
+        now = app.clock()
+        original = unused_record(db, "complexes", complex_id, now)
+        row = db.execute("UPDATE complexes SET id=%s,duty_group=%s WHERE id=%s RETURNING *",
+                         (body.id, body.duty_group, complex_id)).fetchone()
+        audit(db, user.subject, now, complex_id, "COMPLEX_EDITED",
+              {"reason": body.reason, "before": original, "after": row})
+        return row
+
+
+@router.delete("/complexes/{complex_id}")
+def delete_complex(complex_id: str, body: MasterChange, app: App, user: Admin):
+    return remove_master("complexes", "COMPLEX", complex_id, body, app, user)
+
+
+@router.patch("/regular-slots/{slot_id}")
+def edit_slot(slot_id: str, body: SlotEdit, app: App, user: Admin):
+    data = slot_payload(body)
+    with app.db.transaction() as db:
+        now = app.clock()
+        original = unused_record(db, "slots", slot_id, now)
+        require_unique_slot(db, body, data, slot_id)
+        payload = original["payload"] | data | {
+            "kapasitas_komitmen": original["payload"].get("kapasitas_komitmen", 5),
+        }
+        row = db.execute("UPDATE slots SET id=%s,payload=%s WHERE id=%s RETURNING *",
+                         (body.slot_id, document(payload), slot_id)).fetchone()
+        audit(db, user.subject, now, slot_id, "SLOT_EDITED",
+              {"reason": body.reason, "before": original, "after": row})
+        return row
+
+
+@router.delete("/regular-slots/{slot_id}")
+def delete_slot(slot_id: str, body: MasterChange, app: App, user: Admin):
+    return remove_master("slots", "SLOT", slot_id, body, app, user)
+
+
+@router.patch("/roan/tasks/{task_id}")
+def edit_task(task_id: str, body: CatalogEdit, app: App, user: Admin):
+    with app.db.transaction() as db:
+        now = app.clock()
+        original = unused_record(db, "tasks", task_id, now)
+        payload = original["payload"] | body.model_dump(mode="json", exclude={"reason"})
+        row = db.execute("UPDATE tasks SET id=%s,payload=%s WHERE id=%s RETURNING *",
+                         (body.tugas_id, document(payload), task_id)).fetchone()
+        audit(db, user.subject, now, task_id, "TASK_EDITED",
+              {"reason": body.reason, "before": original, "after": row})
+        return row
+
+
+@router.delete("/roan/tasks/{task_id}")
+def delete_task(task_id: str, body: MasterChange, app: App, user: Admin):
+    return remove_master("tasks", "TASK", task_id, body, app, user)
 
 
 def ensure_preparable(semester, now):
@@ -349,6 +482,10 @@ def effective_date(semester, now):
 
 
 def window_open(semester, now):
+    try:
+        effective_date(semester, now)
+    except APIError:
+        return False
     return (
         semester["commitment_open"]
         and (semester["commitment_opens_at"] is None or semester["commitment_opens_at"] <= now)
@@ -431,6 +568,7 @@ def eligible_slots(semester_id: str, app: App, user: Student):
         except APIError:
             date = None
         return {"open": bool(date and window_open(term, now)), "effective_from": date, "group": group,
+                "status": lifecycle(term, now),
                 "items": matrix_slots(db, semester_id, group)}
 
 

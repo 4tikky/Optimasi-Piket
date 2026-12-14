@@ -123,6 +123,14 @@ input[type='checkbox'] {
   background: #fff;
   color: var(--forest);
 }
+.btn-danger {
+  border-color: #d7a7a4;
+  background: #fff;
+  color: #982f2a;
+}
+.btn-danger:hover {
+  background: #faeeed;
+}
 .btn-outline:hover,
 .btn-plain:hover {
   background: var(--pale);

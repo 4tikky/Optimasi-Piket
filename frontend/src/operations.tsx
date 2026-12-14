@@ -152,6 +152,7 @@ export function ReasonDialog({
   close,
   submit,
   detail,
+  destructive = false,
 }: {
   title: string
   action: string
@@ -160,6 +161,7 @@ export function ReasonDialog({
   close: () => void
   submit: (reason: string) => void
   detail?: string
+  destructive?: boolean
 }) {
   const [reason, setReason] = useState('')
   return (
@@ -180,7 +182,7 @@ export function ReasonDialog({
           <Button variant="outline" onClick={close} disabled={pending}>
             Batal
           </Button>
-          <Button type="submit" disabled={!reason.trim() || pending}>
+          <Button variant={destructive ? 'danger' : 'primary'} type="submit" disabled={!reason.trim() || pending}>
             {pending ? 'Menyimpan…' : action}
           </Button>
         </div>

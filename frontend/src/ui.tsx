@@ -15,7 +15,7 @@ export const date = (value: string) =>
 export function Button({
   variant = 'primary',
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'outline' | 'plain' }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'outline' | 'plain' | 'danger' }) {
   return <button type="button" {...props} className={`btn btn-${variant} ${props.className ?? ''}`} />
 }
 export function Badge({

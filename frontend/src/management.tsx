@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { ApiError, id, queryPath, useRead, useWrite, weekPath, type Page } from './api/client'
-import type { Contract, Semester, Slot, Student, Weekly } from './api/types'
+import type { Contract, Semester, Slot, Weekly } from './api/types'
 import { usePeriod } from './app'
 import { ReasonDialog } from './operations'
 import {
@@ -91,7 +91,8 @@ export function Master() {
   const [offset, setOffset] = useState(0)
   const [filter, setFilter] = useState('')
   const [open, setOpen] = useState(false)
-  const [edit, setEdit] = useState<Student | null>(null)
+  const [edit, setEdit] = useState<MasterRow | null>(null)
+  const [deleting, setDeleting] = useState<MasterRow | null>(null)
   const [membership, setMembership] = useState<MasterRow | null>(null)
   const [archiving, setArchiving] = useState<MasterRow | null>(null)
   const [activate, setActivate] = useState<MasterRow | null>(null)
@@ -110,6 +111,7 @@ export function Master() {
   }
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    if (write.isPending) return
     const form = new FormData(e.currentTarget)
     const body: Record<string, unknown> = Object.fromEntries(form)
     if (tab === 'santri') {
@@ -124,7 +126,7 @@ export function Master() {
         if (field.type === 'number') body[field.key] = Number(body[field.key])
     write.mutate(
       {
-        path: edit ? `/students/${id(edit.id)}` : masterTabs[tab].path,
+        path: edit ? `${masterTabs[tab].path}/${id(edit.id)}` : masterTabs[tab].path,
         method: edit ? 'PATCH' : 'POST',
         body,
       },
@@ -137,33 +139,21 @@ export function Master() {
     )
   }
   const headers: Record<MasterTab, string[]> = {
-    santri: ['ID Santri', 'Nama', 'Kompleks', 'Status', ''],
-    semester: ['Semester', 'Mulai', 'Selesai', 'Status', ''],
-    kompleks: ['Kompleks', 'Kelompok'],
-    slot: ['Slot', 'Hari', 'Lokasi', 'Jam'],
-    katalog: ['Tugas', 'Lokasi', 'Jenis pekerjaan', 'Kapasitas'],
+    santri: ['ID Santri', 'Nama', 'Kompleks', 'Status', 'Aksi'],
+    semester: ['Semester', 'Mulai', 'Selesai', 'Status', 'Aksi'],
+    kompleks: ['Kompleks', 'Kelompok', 'Aksi'],
+    slot: ['Slot', 'Hari', 'Lokasi', 'Jam', 'Aksi'],
+    katalog: ['Tugas', 'Lokasi', 'Jenis pekerjaan', 'Kapasitas', 'Aksi'],
   }
   const row = (item: MasterRow): ReactNode[] => {
     const active = (
       <Badge tone={item.active ? 'positive' : 'neutral'}>{item.active ? 'Aktif' : 'Tidak aktif'}</Badge>
     )
-    if (tab === 'santri')
-      return [
-        item.id,
-        item.display_name ?? item.id,
-        item.complex_id,
-        active,
-        <Button
-          variant="outline"
-          onClick={() => {
-            write.reset()
-            setEdit(item as Student)
-            setOpen(true)
-          }}
-        >
-          Ubah
-        </Button>,
-      ]
+    const actions = (tab !== 'semester' || (!item.active && item.status === 'PREPARATION')) && <>
+      <Button variant="outline" onClick={() => { write.reset(); setSuccess(''); setEdit(item); setOpen(true) }}>Ubah</Button>
+      <Button variant="danger" onClick={() => { write.reset(); setSuccess(''); setDeleting(item) }}>Hapus</Button>
+    </>
+    if (tab === 'santri') return [item.id, item.display_name ?? item.id, item.complex_id, active, <div className="row">{actions}</div>]
     if (tab === 'semester')
       return [
         item.id,
@@ -171,6 +161,7 @@ export function Master() {
         item.ends,
         <Badge>{item.status ? { PREPARATION: "Persiapan", ACTIVE: "Aktif", ENDED: "Berakhir", ARCHIVED: "Diarsipkan" }[item.status] : "Tidak tersedia"}</Badge>,
         <div className="row">
+          {actions}
           <Button
             variant="outline"
             onClick={() => {
@@ -194,9 +185,10 @@ export function Master() {
           {item.status === 'ENDED' && <Button variant="outline" onClick={() => { write.reset(); setArchiving(item) }}>Arsipkan</Button>}
         </div>,
       ]
-    if (tab === 'kompleks') return [item.id, item.duty_group]
-    if (tab === 'slot') return [item.id, item.payload?.hari, item.payload?.lokasi, item.payload?.jam]
-    return [item.id, item.payload?.lokasi, item.payload?.jenis_pekerjaan, item.payload?.kapasitas_default]
+    const buttons = <div className="row">{actions}</div>
+    if (tab === 'kompleks') return [item.id, item.duty_group, buttons]
+    if (tab === 'slot') return [item.id, item.payload?.hari, item.payload?.lokasi, item.payload?.jam, buttons]
+    return [item.id, item.payload?.lokasi, item.payload?.jenis_pekerjaan, item.payload?.kapasitas_default, buttons]
   }
   return (
     <>
@@ -261,7 +253,7 @@ export function Master() {
         {success && <Toast message={success} />}
         {open && (
           <Dialog
-            title={edit ? 'Ubah santri' : `Tambah ${masterTabs[tab].label.toLowerCase()}`}
+            title={`${edit ? 'Ubah' : 'Tambah'} ${masterTabs[tab].label.toLowerCase()}`}
             close={close}
           >
             <form className="stack" onSubmit={submit}>
@@ -287,15 +279,17 @@ export function Master() {
                     <input type="checkbox" name="active" defaultChecked={edit?.active ?? true} /> Santri
                     aktif
                   </label>
-                  {edit && <Field label="Alasan perubahan status aktif">
-                    <input name="reason" maxLength={500} />
+                  {edit && <Field label="Alasan perubahan">
+                    <input name="reason" maxLength={500} required />
                   </Field>}
                 </>
               ) : (
-                fields[tab].map((f) => (
-                  <Field key={f.key} label={f.label}>
+                fields[tab].map((f) => {
+                  const value = edit?.payload?.[f.key] ?? edit?.[f.key as keyof MasterRow]
+                  const initial = typeof value === 'string' || typeof value === 'number' ? value : undefined
+                  return <Field key={f.key} label={f.label}>
                     {f.options ? (
-                      <select name={f.key} required>
+                      <select name={f.key} defaultValue={initial} required>
                         {f.options.map((v) => (
                           <option key={v}>{v}</option>
                         ))}
@@ -304,6 +298,7 @@ export function Master() {
                       <input
                         type={f.type ?? 'text'}
                         name={f.key}
+                        defaultValue={initial}
                         required
                         min={f.min}
                         max={f.max}
@@ -311,17 +306,37 @@ export function Master() {
                       />
                     )}
                   </Field>
-                ))
+                })
               )}
+              {edit && tab !== 'santri' && <Field label="Alasan perubahan">
+                <input name="reason" maxLength={500} required />
+              </Field>}
               {write.error && <Failure error={write.error} />}
               <div className="actions">
+                <Button variant="outline" onClick={close} disabled={write.isPending}>Batal</Button>
                 <Button type="submit" disabled={write.isPending}>
-                  Simpan
+                  {write.isPending ? 'Menyimpan…' : 'Simpan'}
                 </Button>
               </div>
             </form>
           </Dialog>
         )}
+        {deleting && <ReasonDialog
+          title={`Hapus ${masterTabs[tab].label.toLowerCase()} ${deleting.id}`}
+          detail={`Hapus permanen ${deleting.id}? Data yang masih digunakan akan dipertahankan.`}
+          action="Hapus"
+          destructive
+          pending={write.isPending}
+          error={write.error}
+          close={() => { if (!write.isPending) setDeleting(null) }}
+          submit={(reason) => write.mutate({
+            path: `${masterTabs[tab].path}/${id(deleting.id)}`, method: 'DELETE', body: { reason },
+          }, { onSuccess: () => {
+            setDeleting(null)
+            if (list.data?.items.length === 1 && offset > 0) setOffset(Math.max(0, offset - 15))
+            setSuccess('Data induk dihapus.')
+          } })}
+        />}
         {membership && (
           <Dialog title={`Keanggotaan ${membership.id}`} close={() => setMembership(null)}>
             <Load query={members}>

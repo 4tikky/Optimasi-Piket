@@ -58,7 +58,7 @@ def create_app(settings=None, *, test_clock=None, test_key_resolver=None):
             CORSMiddleware,
             allow_origins=list(settings.cors),
             allow_credentials=False,
-            allow_methods=["GET", "POST", "PUT", "PATCH", "OPTIONS"],
+            allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
             allow_headers=["Authorization", "Content-Type", "Idempotency-Key"],
         )
 

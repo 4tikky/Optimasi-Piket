@@ -205,6 +205,12 @@ function Shell({ role }: { role: 'ADMIN' | 'STUDENT' }) {
   const dash = useRead<{ week: number | null }>(role === 'ADMIN' ? queryPath('/dashboard/admin', { semester_id: dashboardSemester }) : null)
   const weeks = useRead<WeekOptions>(role === 'ADMIN' && semester ? `/semesters/${id(semester)}/weeks` : null)
   const target = week ?? weeks.data?.default_week ?? dash.data?.week ?? 0
+  useEffect(() => {
+    if (selected && semesters.data && !semesters.data.items.some((term) => term.id === selected)) {
+      setSelected(null)
+      setWeek(null)
+    }
+  }, [selected, semesters.data])
   useEffect(() => setOpen(false), [location.pathname])
   useEffect(() => {
     const key = (event: KeyboardEvent) => {

@@ -40,6 +40,12 @@ export function canChoose(open: boolean, slot: (Slot & { enrollment_open?: boole
   return open && !!slot && slot.enrollment_open !== false && (slot.remaining ?? 0) > 0
 }
 
+function enrollmentLabel(matrix: Matrix) {
+  if (matrix.status === 'ARCHIVED') return 'Semester diarsipkan'
+  if (matrix.status === 'ENDED') return 'Semester berakhir'
+  return matrix.open ? 'Periode dibuka' : 'Periode ditutup'
+}
+
 function slotLabel(slot: Slot) {
   const { hari, shift, jam, lokasi } = slot.payload
   return `${hari} · ${shift} ${jam} WIB · ${lokasi}`
@@ -90,7 +96,7 @@ function CommitmentWorkspace({ term, student }: { term: string; student: boolean
       </div>}
       <Load query={query}>
         {(matrix) => <>
-          <Panel title={`Komitmen ${matrix.group} — ${locations[matrix.group]}`} action={<Badge>{matrix.open ? 'Periode dibuka' : 'Periode ditutup'}</Badge>}>
+          <Panel title={`Komitmen ${matrix.group} — ${locations[matrix.group]}`} action={<Badge>{enrollmentLabel(matrix)}</Badge>}>
             {matrix.effective_from && <p className="muted">Berlaku mulai {date(matrix.effective_from)}</p>}
             {!student && <GroupControls base={base} matrix={matrix} />}
             <div className="commitment-grid">

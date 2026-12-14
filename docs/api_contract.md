@@ -33,6 +33,14 @@ Pratinjau menerima `{"method":"exact"}` atau metode `local`/ `ga` dalam ruang li
 
 Optimasi Roan memakai body target yang sama. `provisional_reason` mengotorisasi draf provisional ketika diagnosis menunjukkan reguler masih menunggu. `catalog_id` dapat menunjuk keputusan katalog jendela pra-publikasi untuk kapasitas yang berubah.
 
+## Ubah dan hapus Data Induk
+
+Pengurus dapat mengirim `PATCH` atau `DELETE` ke detail `/students/{id}`, `/semesters/{id}`, `/complexes/{id}`, `/regular-slots/{id}`, dan `/roan/tasks/{id}` di bawah `/api/v1`. Penghapusan menerima JSON `{"reason":"Alasan keputusan"}` dan mengembalikan `{"id":"...","deleted":true}`. Edit baru menggunakan bidang formulir dan `reason`. Edit santri tetap menerima kontrak PATCH sebelumnya. Perubahan status aktif tetap memerlukan alasan.
+
+Semester hanya dapat diubah atau dihapus ketika persiapan, belum aktif, dan belum memiliki rujukan. Santri yang sudah terhubung profil atau catatan operasional hanya dapat dinonaktifkan. Kompleks, slot, dan katalog Roan dapat diubah atau dihapus jika belum digunakan. Rujukan relasional, payload dan snapshot historis diperiksa sebelum perubahan. Jika ditemukan rujukan, API mengembalikan 409 `MASTER_IN_USE`. Jadwal terbit, akun Supabase Auth dan catatan audit dipertahankan. Gunakan pengaturan slot per semester atau input Roan mingguan untuk menyesuaikan kebutuhan tanpa mengubah master yang sudah dipakai.
+
+ID pendek yang sama dengan nilai dalam snapshot atau audit operasional dapat diblokir secara konservatif. Jika ada transaksi operasional yang sedang mengunci data terkait, API mengembalikan 409 `MASTER_BUSY` dan perubahan dapat dicoba kembali. Semua operasi memakai skema yang sudah ada.
+
 ## Katalog endpoint
 
 Daftar berikut mengikuti rute yang tampil di OpenAPI. Peran terperinci tersedia di [otorisasi](auth_and_authorization.md).
