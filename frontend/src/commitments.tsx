@@ -4,7 +4,7 @@ import { id, queryPath, useRead, useWrite, type Page } from './api/client'
 import type { Commitment, Semester, Slot } from './api/types'
 import { usePeriod } from './app'
 import { ReasonDialog } from './operations'
-import { Badge, Button, Dialog, Empty, Failure, Field, Load, PageTitle, Pagination, Panel, Status, Table, date } from './ui'
+import { Badge, Button, Dialog, Empty, Failure, Field, Load, PageTitle, Pagination, Panel, Table, date } from './ui'
 
 const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu']
 type Group = 'AB' | 'DS'
@@ -52,6 +52,49 @@ function slotLabel(slot: Slot) {
   return `${hari} · ${shift} ${jam} WIB · ${lokasi}`
 }
 
+function CommitmentStatus({ value }: { value: string }) {
+  const labels: Record<string, string> = {
+    APPROVED: 'Disetujui',
+    PENDING: 'Menunggu persetujuan',
+    REJECTED: 'Ditolak',
+    REVOKED: 'Dicabut',
+    SUPERSEDED: 'Digantikan',
+  }
+  return <Badge tone={value === 'APPROVED' ? 'positive' : value === 'PENDING' ? 'warning' : 'neutral'}>
+    {labels[value] ?? value}
+  </Badge>
+}
+
+function commitmentSlotLabel(record: Commitment) {
+  return record.slot ? slotLabel({ id: record.slot_id, payload: record.slot }) : record.slot_id
+}
+
+function CurrentCommitment({ records, open, cancel }: {
+  records: Commitment[]; open: boolean; cancel: (record: Commitment) => void
+}) {
+  const current = records.find((record) => record.is_current)
+  const scheduled = records.find((record) => record.is_scheduled)
+  const active = [current, scheduled].filter((record): record is Commitment => record !== undefined)
+  return <Panel title="Komitmen saat ini">
+    {active.length ? <div className="stack">
+      {active.map((record) => <div className="stack" key={record.id}>
+        <strong>{commitmentSlotLabel(record)}</strong>
+        <div className="row">
+          <CommitmentStatus value={record.status} />
+          {record.admin_assigned && <Badge>Penempatan Pengurus</Badge>}
+          {record.is_scheduled && <Badge>Terjadwal</Badge>}
+          {record.effective_from && <span>Berlaku mulai {date(record.effective_from)}</span>}
+          {record.current_until && <span>Masih berlaku sampai {date(record.current_until)}</span>}
+          {record.status === 'APPROVED' && <Button variant="danger" disabled={!open} onClick={() => cancel(record)}>
+            Batalkan komitmen
+          </Button>}
+        </div>
+      </div>)}
+      {!open && <small>Periode perubahan tutup. Hubungi Pengurus jika perlu menyesuaikan komitmen.</small>}
+    </div> : <Empty label="Belum memilih komitmen" />}
+  </Panel>
+}
+
 export function Commitments({ student = false }: { student?: boolean }) {
   const { semester } = usePeriod()
   const [chosenSemester, setChosenSemester] = useState('')
@@ -80,6 +123,9 @@ function CommitmentWorkspace({ term, student }: { term: string; student: boolean
   const mine = useRead<Commitment[]>(student ? `${base}/commitments/me` : null)
   const write = useWrite()
   const [selected, setSelected] = useState<MatrixSlot | null>(null)
+  const [cancelling, setCancelling] = useState<Commitment | null>(null)
+  const current = mine.data?.find((record) => record.is_current)
+  const approved = mine.data?.find((record) => record.status === 'APPROVED' && (record.is_current || record.is_scheduled))
   const [consent, setConsent] = useState(false)
   const [message, setMessage] = useState('')
   const [assistance, setAssistance] = useState(false)
@@ -98,6 +144,8 @@ function CommitmentWorkspace({ term, student }: { term: string; student: boolean
       </div>}
       <Load query={query}>
         {(matrix) => <>
+          {student && <Load query={mine}>{(records) => <CurrentCommitment records={records} open={matrix.open}
+            cancel={(record) => { write.reset(); setMessage(''); setCancelling(record) }} />}</Load>}
           <Panel title={`Komitmen ${matrix.group} — ${locations[matrix.group]}`} action={<Badge>{enrollmentLabel(matrix)}</Badge>}>
             {matrix.effective_from && <p className="muted">Berlaku mulai {date(matrix.effective_from)}</p>}
             {!student && <GroupControls base={base} matrix={matrix} />}
@@ -113,26 +161,49 @@ function CommitmentWorkspace({ term, student }: { term: string; student: boolean
                     <Badge tone={slot.enrollment_open && slot.remaining ? 'positive' : 'warning'}>
                       {!slot.enrollment_open ? 'Ditutup' : slot.remaining ? `${slot.remaining} tempat tersedia` : 'Penuh'}
                     </Badge>
+                    {student && approved?.slot_id !== slot.id && current?.slot_id === slot.id && <Badge>Masih berlaku</Badge>}
                     {!slot.operational_active && <small>Slot operasional nonaktif</small>}
-                    <Button variant="outline" disabled={student ? !canChoose(matrix.open, slot) : ['ENDED','ARCHIVED'].includes(matrix.status ?? '')} onClick={() => choose(slot)}>
-                      {student ? 'Pilih jadwal' : 'Pengaturan slot'}
-                    </Button>
+                    {student && approved?.slot_id === slot.id ? <Badge tone="positive">Jadwal pilihan Anda</Badge> :
+                      <Button variant="outline" disabled={student ? !mine.isSuccess || !canChoose(matrix.open, slot) : ['ENDED','ARCHIVED'].includes(matrix.status ?? '')} onClick={() => choose(slot)}>
+                        {student ? (approved ? 'Ganti jadwal' : 'Pilih jadwal') : 'Pengaturan slot'}
+                      </Button>}
+
                   </div>)}
               </section>)}
             </div>
           </Panel>
-          {student ? <Panel title="Komitmen tercatat">
-            <Load query={mine}>{(records) => <Table head={['Jadwal','Status','Mulai berlaku']} rows={records.map((row) => [
-              matrix.items.find((slot) => slot.id === row.slot_id) ? slotLabel(matrix.items.find((slot) => slot.id === row.slot_id)!) : row.slot_id,
-              <div><Status value={row.status} />{row.admin_assigned && <Badge>Penempatan Pengurus</Badge>}</div>, row.effective_from ? date(row.effective_from) : '—',
-            ])} />}</Load>
+          {student ? <Panel title="Riwayat komitmen">
+            <Load query={mine}>{(records) => {
+              const history = records.filter((record) => !record.is_current && !record.is_scheduled)
+              return history.length ? <Table head={['Jadwal','Status','Mulai berlaku']} rows={history.map((row) => [
+                commitmentSlotLabel(row),
+                <div><CommitmentStatus value={row.status} />{row.admin_assigned && <Badge>Penempatan Pengurus</Badge>}</div>,
+                row.effective_from ? date(row.effective_from) : '—',
+              ])} /> : <Empty label="Belum ada riwayat komitmen" />
+            }}</Load>
           </Panel> : <AdminRoster base={base} matrix={matrix} />}
+          {cancelling && <Dialog title="Batalkan komitmen" close={() => { if (!write.isPending) setCancelling(null) }}>
+            <div className="stack">
+              <strong>{commitmentSlotLabel(cancelling)}</strong>
+              <p>Tempat pada slot ini tersedia kembali mulai {matrix.effective_from ? date(matrix.effective_from) : 'tanggal efektif pembatalan'}.
+                Anda mungkin perlu memilih komitmen lain. Catatan piket sebelumnya tetap tersimpan.</p>
+              {write.error && <Failure error={write.error} />}
+              <div className="actions">
+                <Button variant="outline" disabled={write.isPending} onClick={() => setCancelling(null)}>Batal</Button>
+                <Button variant="danger" disabled={write.isPending || !matrix.open} onClick={() => write.mutate({
+                  path: `${base}/commitments/${id(cancelling.id)}/cancel`,
+                }, {
+                  onSuccess: () => { setCancelling(null); setMessage('Komitmen dibatalkan.') },
+                })}>Ya, batalkan</Button>
+              </div>
+            </div>
+          </Dialog>}
           {selected && (student
             ? <Dialog title="Konfirmasi komitmen" close={() => setSelected(null)}>
               <div className="stack">
                 <strong>{slotLabel(selected)}</strong>
                 <p>{selected.occupied}/{selected.capacity} terisi</p>
-                {mine.data?.some((row) => row.status === 'APPROVED' && row.slot_id !== selected.id) && <p>Komitmen sebelumnya berlaku hingga perubahan ini efektif.</p>}
+                {approved && approved.slot_id !== selected.id && <p>Komitmen sebelumnya berlaku hingga perubahan ini efektif.</p>}
                 <p>InsyaAllah, saya berkomitmen untuk melaksanakan piket pada jadwal yang telah dipilih dan akan melakukan konfirmasi atau mencari pengganti sesuai ketentuan apabila berhalangan.</p>
                 <Field label="Saya yakin dengan pilihan jadwal ini dan bersedia menjalankan komitmen.">
                   <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
@@ -141,7 +212,7 @@ function CommitmentWorkspace({ term, student }: { term: string; student: boolean
                 <div className="row">
                   <Button variant="outline" onClick={() => setSelected(null)}>Batal</Button>
                   <Button disabled={!consent || write.isPending || !mine.isSuccess} onClick={() => write.mutate({
-                    path: `${base}/commitments`, body: { slot_id: selected.id, confirmed: true, replace: mine.data?.some((row) => row.status === 'APPROVED' && row.slot_id !== selected.id) ?? false },
+                    path: `${base}/commitments`, body: { slot_id: selected.id, confirmed: true, replace: Boolean(approved && approved.slot_id !== selected.id) },
                   }, { onSuccess: () => { setSelected(null); setMessage('Komitmen disetujui.') }, onError: () => void query.refetch() })}>
                     Ya, Saya Berkomitmen
                   </Button>
@@ -246,7 +317,7 @@ function AdminRoster({ base, matrix }: { base: string; matrix: Matrix }) {
     </Panel>
     <Panel title="Riwayat komitmen dan permintaan lama">
       <Load query={history}>{(page) => <>
-        <Table head={['Santri','Slot','Status','Tindakan']} rows={page.items.map((row) => [row.student_id, row.slot_id, <div><Status value={row.status} />{row.admin_assigned && <Badge>Penempatan Pengurus</Badge>}</div>,
+        <Table head={['Santri','Slot','Status','Tindakan']} rows={page.items.map((row) => [row.student_id, row.slot_id, <div><CommitmentStatus value={row.status} />{row.admin_assigned && <Badge>Penempatan Pengurus</Badge>}</div>,
           row.status === 'PENDING' && matrix.status !== 'ARCHIVED' && <div className="row">
             <Button variant="outline" disabled={matrix.status === 'ENDED'} onClick={() => setLegacy({ id: row.id, approve: true })}>Setujui permintaan lama</Button>
             <Button variant="outline" onClick={() => setLegacy({ id: row.id, approve: false })}>Tolak permintaan lama</Button>

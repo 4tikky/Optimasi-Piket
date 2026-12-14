@@ -130,6 +130,10 @@ export interface LeaveRow {
 }
 export interface Commitment {
   admin_assigned?: boolean
+  is_current?: boolean
+  is_scheduled?: boolean
+  current_until?: string | null
+  slot?: Slot['payload']
   id: string
   student_id?: string
   slot_id: string

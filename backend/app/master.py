@@ -600,6 +600,26 @@ def matrix_slots(db, semester_id, group):
     ).fetchall()
 
 
+def student_matrix_slots(db, semester_id, group, boundary):
+    slots = matrix_slots(db, semester_id, group)
+    slot_ids = [slot["id"] for slot in slots]
+    peaks = {row["slot_id"]: row["occupied"] for row in db.execute(
+        """SELECT slot_id,max(occupied)::int AS occupied FROM commitment_occupancy(%s,%s,%s)
+           GROUP BY slot_id""", (semester_id, slot_ids, boundary)
+    )}
+    members = {row["slot_id"]: row["members"] for row in db.execute(
+        """SELECT k.slot_id,array_agg(coalesce(s.display_name,s.id) ORDER BY coalesce(s.display_name,s.id)) AS members
+           FROM commitment_intervals(%s) k JOIN students s ON s.id=k.student_id
+           WHERE k.slot_id=ANY(%s) AND k.span @> %s::date GROUP BY k.slot_id""",
+        (semester_id, slot_ids, boundary),
+    )}
+    for slot in slots:
+        slot["members"] = members.get(slot["id"], [])
+        slot["occupied"] = len(slot["members"])
+        slot["remaining"] = max(0, slot["capacity"] - peaks.get(slot["id"], 0))
+    return slots
+
+
 @router.get("/semesters/{semester_id}/commitments/eligible")
 def eligible_slots(semester_id: str, app: App, user: Student):
     with app.db.transaction() as db:
@@ -612,7 +632,7 @@ def eligible_slots(semester_id: str, app: App, user: Student):
             date = None
         return {"open": bool(date and window_open(term, now)), "effective_from": date, "group": group,
                 "status": lifecycle(term, now),
-                "items": matrix_slots(db, semester_id, group)}
+                "items": student_matrix_slots(db, semester_id, group, date or now.astimezone(WIB).date())}
 
 
 @router.get("/semesters/{semester_id}/commitments/matrix")
@@ -639,11 +659,19 @@ def admin_matrix(semester_id: str, group: Group, app: App, user: Admin):
 @router.get("/semesters/{semester_id}/commitments/me")
 def my_commitments(semester_id: str, app: App, user: Student):
     with app.db.transaction() as db:
+        today = app.clock().astimezone(WIB).date()
         return db.execute(
-            """SELECT id,slot_id,status,reason,effective_from,effective_until,submitted_at,reviewed_at,
-                      (reviewed_by IS NOT NULL AND starts_with(coalesce(reason,''),%s)) AS admin_assigned
-               FROM commitments WHERE semester_id=%s AND student_id=%s
-               ORDER BY submitted_at DESC,id DESC""", (ADMIN_PLACEMENT, semester_id, user.student_id),
+            """SELECT c.id,c.slot_id,c.status,c.reason,c.effective_from,c.effective_until,c.submitted_at,c.reviewed_at,
+                      (c.reviewed_by IS NOT NULL AND starts_with(coalesce(c.reason,''),%s)) AS admin_assigned,
+                      coalesce(k.span @> %s::date,false) AS is_current,
+                      coalesce(c.status='APPROVED' AND lower(k.span)>%s::date,false) AS is_scheduled,
+                      CASE WHEN c.status='SUPERSEDED' THEN upper(k.span)-1 END AS current_until,
+                      s.payload AS slot
+               FROM commitments c JOIN slots s ON s.id=c.slot_id
+               LEFT JOIN commitment_intervals(%s) k ON k.commitment_id=c.id AND k.student_id=c.student_id
+               WHERE c.semester_id=%s AND c.student_id=%s
+               ORDER BY c.submitted_at DESC,c.id DESC""",
+            (ADMIN_PLACEMENT, today, today, semester_id, semester_id, user.student_id),
         ).fetchall()
 
 
@@ -733,6 +761,37 @@ def submit_commitment(semester_id: str, body: ChooseSlot, app: App, user: Studen
             raise APIError(409, "COMMITMENT_CLOSED", "Periode pemilihan sedang ditutup.")
         return change_commitment(db, term, user.student_id, body.slot_id, user.subject, now,
                                  "Konfirmasi langsung santri", allow_replace=body.replace, admin=False)
+
+
+@router.post("/semesters/{semester_id}/commitments/{commitment_id}/cancel")
+def cancel_student_commitment(semester_id: str, commitment_id: str, app: App, user: Student):
+    with app.db.transaction() as db:
+        term = semester_row(db, semester_id, write=True)
+        now = app.clock()
+        date = effective_date(term, now)
+        if not window_open(term, now):
+            raise APIError(409, "COMMITMENT_CLOSED", "Periode pemilihan sedang ditutup. Hubungi Pengurus.")
+        row = db.execute(
+            """SELECT c.status, EXISTS (
+                   SELECT 1 FROM commitment_intervals(%s) k
+                   WHERE k.commitment_id=c.id AND k.student_id=c.student_id AND upper(k.span)>%s
+               ) AS can_cancel
+               FROM commitments c WHERE c.id=%s AND c.semester_id=%s AND c.student_id=%s""",
+            (semester_id, now.astimezone(WIB).date(), commitment_id, semester_id, user.student_id),
+        ).fetchone()
+        if row is None:
+            raise APIError(404, "COMMITMENT_NOT_FOUND", "Komitmen tidak ditemukan.")
+        if row["status"] != "APPROVED" or not row["can_cancel"]:
+            raise APIError(409, "COMMITMENT_CHANGED", "Komitmen sudah berubah atau dibatalkan. Muat ulang halaman.")
+        try:
+            saved = change_commitment(db, term, user.student_id, None, user.subject, now,
+                                      "Pembatalan langsung oleh santri", allow_replace=True, admin=False)
+        except APIError as exc:
+            if exc.code == "SCHEDULE_PUBLISHED":
+                raise APIError(409, exc.code,
+                               "Komitmen tidak dapat dibatalkan karena jadwal sudah terbit. Hubungi Pengurus untuk penyesuaian.") from None
+            raise
+        return saved | {"cancellation_effective_from": date}
 
 
 @router.put("/semesters/{semester_id}/commitments/manual")

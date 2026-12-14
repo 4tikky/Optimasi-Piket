@@ -47,6 +47,12 @@ Rute Pengurus `GET /semesters/{id}/memberships/manage` menyediakan roster, statu
 
 Mode `all` mengambil semua profil aktif. Mode `selected` dan `deactivate` menerima `student_ids`. Mode `copy` menerima `source_semester_id` dan menyalin keanggotaan aktif dari semester yang mulai lebih awal, selama profil santri masih aktif. Anggota aktif yang sudah terdaftar dilewati. Kirim `reactivate: true` hanya setelah Pengurus mengonfirmasi pengaktifan ulang. Mode `deactivate` membutuhkan `reason`; jika satu penugasan terbit memerlukan penggantian, seluruh batch tertahan. Status semester berakhir dan diarsipkan hanya dapat dibaca. Penyalinan tidak membawa komitmen, jadwal, atau histori.
 
+## Pembatalan komitmen mandiri
+
+`POST /api/v1/semesters/{id}/commitments/{commitment_id}/cancel` hanya tersedia bagi Santri pemilik komitmen selama periode perubahan efektif terbuka. Respons mengembalikan catatan komitmen beserta `cancellation_effective_from`. Komitmen yang belum berlaku menjadi `REVOKED`. Komitmen yang sudah berlaku ditutup pada sehari sebelum tanggal efektif dan dipertahankan dengan status `SUPERSEDED` sesuai model interval yang ada. Endpoint `GET .../commitments/me` menambahkan indikator berlaku atau terjadwal dan rincian slot, dengan nilai status API yang sama.
+
+Jika jadwal Reguler periode terkait sudah terbit, API mengembalikan 409 `SCHEDULE_PUBLISHED` dan mengarahkan Santri ke Pengurus. Pembatalan dengan ID lama juga ditolak ketika jadwal pilihan telah diganti. Pembatalan mencegah draf terdampak diterbitkan sampai input dievaluasi kembali dan menjaga event pelaksanaan sebelum tanggal efektif.
+
 ## Katalog endpoint
 
 Daftar berikut mengikuti rute yang tampil di OpenAPI. Peran terperinci tersedia di [otorisasi](auth_and_authorization.md).
